@@ -82,6 +82,42 @@ def violation(spec, val):
     return min(2.0, max(0.0, r))
 
 
+def raw_violation(spec, val):
+    """Uncapped normalized distance to the spec (same transforms as :func:`violation`).
+
+    Used only to shape search objectives far from feasibility, where the capped
+    violation is flat; pass/fail decisions always use :func:`violation`.
+    """
+    if val is None or (isinstance(val, float) and (math.isnan(val) or math.isinf(val))):
+        return None
+    op, tgt, met = spec["op"], spec["value"], spec["metric"]
+    if op == "range":
+        lo, hi = tgt
+        if lo <= val <= hi:
+            return 0.0
+        if met in LOG_METRICS and lo > 0 and val > 0:
+            return math.log10(lo / val) / 0.05 if val < lo else math.log10(val / hi) / 0.05
+        span = max(hi - lo, 1e-12)
+        return (lo - val) / span if val < lo else (val - hi) / span
+    if met in LOG_METRICS and tgt > 0:
+        v = max(val, 1e-30)
+        r = math.log10(tgt / v) if op == ">=" else math.log10(v / tgt)
+        return max(0.0, r)
+    scale = abs(tgt) if abs(tgt) > 1e-12 else 1.0
+    r = (tgt - val) / scale if op == ">=" else (val - tgt) / scale
+    return max(0.0, r)
+
+
+def shaping_extra(specs, metrics):
+    """Log-compressed distance beyond the violation cap, summed over specs."""
+    extra = 0.0
+    for s in specs:
+        d = raw_violation(s, metrics.get(s["metric"]))
+        if d is not None and d > 2.0:
+            extra += math.log1p(d - 2.0)
+    return extra
+
+
 def check(specs, metrics):
     out, total = {}, 0.0
     for s in specs:

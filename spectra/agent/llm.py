@@ -59,6 +59,12 @@ class LLMError(Exception):
     pass
 
 
+# run_tag prefixes ("method|task|sSEED|") of cells that saw an unrecovered LLM failure.
+# The benchmark runner refuses to record such cells so they are re-run instead of being
+# silently scored with a deterministic fallback.
+FAILED_TAGS: set = set()
+
+
 def call(prompt: str, system: str, model: str = DEFAULT_MODEL, run_tag: str = "", tag: str = "", timeout: int = 900,
          retries: int = 6, effort: str | None = None) -> dict:
     model_id = MODELS.get(model.lower(), model)
@@ -72,7 +78,12 @@ def call(prompt: str, system: str, model: str = DEFAULT_MODEL, run_tag: str = ""
         d["cached"] = True
         return d
     if is_claude:
-        rec = _call_claude(prompt, system, model_id, timeout, retries, effort)
+        try:
+            rec = _call_claude(prompt, system, model_id, timeout, retries, effort)
+        except LLMError:
+            with _lock:
+                FAILED_TAGS.add(run_tag.rsplit("|c", 1)[0] + "|")
+            raise
         _store(cp, rec, tag, run_tag)
         rec["cached"] = False
         return rec
@@ -191,8 +202,12 @@ def _call_claude(prompt: str, system: str, model_id: str, timeout: int, retries:
         cmd += ["--effort", eff]
     request_timeout = int(os.environ.get("SPECTRA_CLAUDE_TIMEOUT", timeout))
     retry_count = int(os.environ.get("SPECTRA_CLAUDE_RETRIES", retries))
+    limit_wait = float(os.environ.get("SPECTRA_RATE_LIMIT_WAIT_H", "6")) * 3600
+    waited = 0.0
     last = ""
-    for attempt in range(retry_count):
+    attempt = 0
+    while attempt < retry_count:
+        attempt += 1
         t0 = time.time()
         with _sem:
             work = tempfile.mkdtemp(prefix="spectra_llm_")
@@ -225,7 +240,14 @@ def _call_claude(prompt: str, system: str, model_id: str, timeout: int, retries:
                             "input_tokens": input_tokens, "output_tokens": output_tokens,
                             "cost_usd": round(float(d.get("total_cost_usd") or 0.0), 8),
                             "reported_models": reported}
-        if attempt + 1 < retry_count:
+        low = last.lower()
+        if ("limit" in low or "rate" in low or "overloaded" in low or "529" in low) and waited < limit_wait:
+            # Usage or rate limit: pause instead of failing the cell.
+            time.sleep(600)
+            waited += 600
+            attempt -= 1
+            continue
+        if attempt < retry_count:
             time.sleep(min(240, 10 * 2 ** attempt))
     raise LLMError(f"Claude CLI call failed after {retry_count} attempts: {last}")
 

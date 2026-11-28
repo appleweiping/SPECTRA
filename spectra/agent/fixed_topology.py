@@ -29,7 +29,7 @@ import numpy as np
 from ..bench.templates import T
 from ..opt.pvt import CornerExchange, cond_pass
 from ..opt.sizing import Var
-from ..sim.evaluate import NOMINAL, PVT, cond_name, spec_key
+from ..sim.evaluate import NOMINAL, PVT, cond_name, shaping_extra, spec_key
 from . import diagnose, llm
 from .common import Budget, Ctx, task_texts
 from .knowledge import render_cards, retrieve_cards
@@ -326,11 +326,16 @@ class FixedSpectra:
         return list(self.cx.active)
 
     def _score(self, ev):
+        """Search objective: (restricted) capped violation plus dense shaping far from feasibility."""
         if ev is None or ev.status != "ok":
             return 50.0
-        if not self.robust:
-            return float(ev.score) if math.isfinite(ev.score) else 50.0
-        return self.cx.restricted_score(ev)
+        base = (float(ev.score) if math.isfinite(ev.score) else 50.0) if not self.robust \
+            else self.cx.restricted_score(ev)
+        extra = 0.0
+        for metrics in ev.per_cond.values():
+            if metrics:
+                extra = max(extra, shaping_extra(self.task.get("specs", []), metrics))
+        return base + 0.25 * extra
 
     def _evaluate_batch(self, ps):
         """Lift, build and simulate a batch of points of the current space."""
@@ -611,6 +616,31 @@ class FixedSpectra:
             break
         return False
 
+    def _global_probe(self, budget):
+        """Latin-hypercube probe of the whole box of the current space (far from feasibility)."""
+        vars_ = self.space.vars
+        cost = len(self._conds())
+        n = min(16, budget // max(1, cost), self.ctx.sims_left() // max(1, cost))
+        if not vars_ or n < 2:
+            return False
+        d = len(vars_)
+        cols = [self.rng.permutation(n) for _ in range(d)]
+        base = dict(self.inc["params"]) if self.inc else self.space.init()
+        ps = []
+        for i in range(n):
+            p = dict(base)
+            for j, v in enumerate(vars_):
+                p[v.name] = v.from_unit(float((cols[j][i] + self.rng.random()) / n))
+            ps.append(p)
+        recs = self._evaluate_batch(ps)
+        key = (self.space.kind, id(self.space), len(vars_))
+        for p, r in zip(ps, recs):
+            self.archive.append((key, np.array([v.to_unit(float(p[v.name])) for v in vars_]), r["score"]))
+        self._update_incumbent(recs)
+        self.ctx.log("global_probe", space=self.space.kind, n=n,
+                     best=round(min(r["score"] for r in recs), 5))
+        return self._maybe_success(recs)
+
     def _local_probe(self, budget):
         """LLM-free fallback search when trust-region refinement is ablated: Gaussian probes."""
         vars_ = self.space.vars
@@ -650,6 +680,7 @@ class FixedSpectra:
                 raw_dims=len(self.raw_vars), score=(self.inc or {}).get("score"))
         done = self._maybe_success(recs)
         it, no_imp, radius, polished = 0, 0, 0.32, False
+        far_stall = self.inc is not None and self.inc["score"] >= 1.5
         total = ctx.budget.sims
         max_revisions = max(0, ctx.budget.llm_calls - 2)
         while not done and ctx.sims_left() >= len(self._conds()):
@@ -660,14 +691,22 @@ class FixedSpectra:
             chunk = max(8 * cost, min((48 if self.robust else 60) * cost if self.robust else 60,
                                       ctx.sims_left() // 2 + 1))
             if self.cfg.use_refine:
-                done = self._search(min(chunk, ctx.sims_left()), radius=radius)
+                if far_stall:
+                    done = self._global_probe(min(chunk, ctx.sims_left()))
+                    far_stall = False
+                if not done:
+                    done = self._search(min(chunk, ctx.sims_left()), radius=radius)
             else:
                 done = self._local_probe(min(chunk, ctx.sims_left()))
             if done:
                 break
             after = self.inc["score"] if self.inc else float("inf")
             improved = after < before * 0.9 - 1e-9 or self.verify_rounds > verify_before
-            radius = min(0.4, radius * 1.25) if improved else max(0.08, radius * 0.7)
+            if after >= 1.0:
+                radius = 0.5          # far from feasibility: search the whole box of the current space
+                far_stall = not improved
+            else:
+                radius = min(0.4, radius * 1.25) if improved else max(0.08, radius * 0.7)
             no_imp = 0 if improved else no_imp + 1
             self.history.append(f"search r={radius:.2f}: score {before:.3f} -> {after:.3f}")
             ctx.log("search_chunk", space=self.space.kind, before=round(before, 5), after=round(after, 5),
@@ -678,7 +717,8 @@ class FixedSpectra:
                 # lifted incumbent so local asymmetric corrections remain reachable.
                 self.space = RawSpace(self.raw_vars)
                 self.inc = dict(self.inc, params=dict(self.inc["x"]))
-                polished, radius = True, 0.12
+                polished, radius = True, (0.5 if self.inc["score"] >= 1.0 else 0.12)
+                far_stall = self.inc["score"] >= 1.0
                 ctx.log("raw_polish", sims_left=ctx.sims_left())
             if ctx.calls_left() > 0 and it < max_revisions and ctx.sims_left() >= 2 * cost:
                 # Hierarchical repair: after every tranche the LLM reads the diagnosis and either keeps

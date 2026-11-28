@@ -920,6 +920,59 @@ RUNNERS = {
     "glova": run_glova,
 }
 
+def _classical(optimizer):
+    """Non-LLM optimizer control on the frozen template (protocol v2 corner handling)."""
+    from ..opt.sizing import OPTIMIZERS
+    from ..sim.evaluate import PVT, cond_name
+
+    def runner(task, model="none", seed=0, budget=None):
+        ctx = Ctx(task=task, model="none", seed=seed, method=f"classical_{optimizer}")
+        ctx.budget = budget or Budget()
+        vars_, build = _vars(task), _template(task)
+        robust = bool(task.get("robust"))
+        conds = list(PRACTITIONER_CORNERS) if robust else [NOMINAL]
+        x0, final, status = None, None, "budget_exhausted"
+        for rnd in range(10):
+            reserve = len(PVT) - len(conds) if robust else 0
+            n = (ctx.sims_left() - reserve) // len(conds)
+            if n < 4:
+                break
+            res = OPTIMIZERS[optimizer](task, build, vars_, budget=n, conds=conds, seed=seed + 13 * rnd, x0=x0,
+                                        stop_on_pass=True)
+            ctx.sims += res.n_evals * len(conds)
+            if res.best_x:
+                x0, final = res.best_x, build(res.best_x)
+            if not (res.best_eval is not None and res.best_eval.passed):
+                if robust and final is not None:
+                    ctx.best = {"score": res.best_score, "netlist": final, "passed": False}
+                continue
+            if not robust:
+                status = "success"
+                break
+            rest = [c for c in PVT if c not in conds]
+            if ctx.sims_left() < len(rest):
+                break
+            evP = evaluate_conds(task, final, rest)
+            ctx.sims += len(rest)
+            if evP.passed:
+                status = "success"
+                break
+            worst = sorted(rest, key=lambda c: -sum(v[2] for v in evP.checks[cond_name(c)].values()))
+            for c in worst[:2]:
+                if c not in conds and len(conds) < 8:
+                    conds.append(c)
+        if final is not None:
+            ctx.best = {"score": 0.0 if status == "success" else ctx.best.get("score", float("inf")),
+                        "netlist": final, "passed": status == "success"}
+        return {"status": status, "final_netlist": final, **ctx.summary(), "events": ctx.events}
+    return runner
+
+
+def evaluate_conds(task, netlist, conds):
+    from ..sim.evaluate import evaluate
+    return evaluate(task, netlist, conds=list(conds))
+
+
 # Component ablations and the frozen v1 adapter (GPT-6.1-sol era) for the fixed-topology track.
 ABLATION_RUNNERS = {
     "spectra_v1": run_spectra,
@@ -930,4 +983,7 @@ ABLATION_RUNNERS = {
     "spectra_pvt_fullgrid": _spectra_v2({"pvt": "fullgrid"}, "spectra_pvt_fullgrid"),
     "spectra_pvt_fixed3": _spectra_v2({"pvt": "fixed3"}, "spectra_pvt_fixed3"),
     "spectra_nopolish": _spectra_v2({"raw_polish": False}, "spectra_nopolish"),
+    "classical_tpe": _classical("tpe"),
+    "classical_cmaes": _classical("cmaes"),
+    "classical_random": _classical("random"),
 }

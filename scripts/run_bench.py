@@ -187,6 +187,10 @@ def main():
             res = runners[m](t, s)
         except Exception as e:
             res = {"status": "crash", "error": traceback.format_exc()[-3000:], "final_netlist": None}
+        from spectra.agent import llm as _llm
+        prefix = f"{m}|{t['id']}|s{s}|"
+        if prefix in _llm.FAILED_TAGS:
+            return f"DEFERRED {tag} {t['id']} s{s}: unrecovered LLM failure, cell not recorded"
         res["verify"] = verify(t, res.get("final_netlist"))
         res["evidence"] = _evidence_record(a.exp, tag, m, t, s, a.model,
                                             budget_for(t, a.strict_sizing), res, res["verify"])
