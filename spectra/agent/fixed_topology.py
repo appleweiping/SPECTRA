@@ -68,6 +68,7 @@ The benchmark builds the netlist with this code; `x[...]` are the template varia
 ```
 Template variables and bounds: {bounds}
 Testbench constants passed to lift() as `spec`: {tb}
+Predict the specified metrics using exactly these names and the spec units: {spec_metrics}
 {robust_note}
 ## Process
 {pdk}
@@ -127,6 +128,7 @@ class FixedConfig:
     capacity: int = 6
     batch: int = 4
     raw_polish: bool = True
+    global_search: str = "tpe"     # tpe | lhs: global stage in the current space (first tranche, far stalls)
 
 
 # ---------------------------------------------------------------------------- spaces
@@ -290,7 +292,8 @@ class FixedSpectra:
                                   doc=tpl.get("doc", ""), source=source, bounds=self._bounds_text(),
                                   tb=json.dumps(self.tb, default=str),
                                   robust_note=("\n" + ROBUST_NOTE + "\n") if self.robust else "",
-                                  pdk=t["pdk"], knowledge=self._knowledge(), lift_doc=LIFT_DOC)
+                                  pdk=t["pdk"], knowledge=self._knowledge(), lift_doc=LIFT_DOC,
+                                  spec_metrics=", ".join(sp["metric"] for sp in self.task.get("specs", [])))
         text = self._ask(prompt, SYSTEM_LIFT, "lift_plan")
         program = llm.extract_block(text, "python")
         for attempt in range(2):
@@ -364,7 +367,9 @@ class FixedSpectra:
             if self.robust and ev is not None:
                 self.cx.learn(ev)
             sc = self._score(ev)
-            rec = {**item, "net": net, "ev": ev, "score": sc}
+            rec = {**item, "net": net, "ev": ev, "score": sc,
+                   "vio": ({n: float(sum(v[2] for v in chk.values())) for n, chk in ev.checks.items()}
+                           if ev is not None and ev.status == "ok" else {})}
             out.append(rec)
             if ev is not None and ev.status == "ok":
                 self._track_robust(rec)
@@ -397,6 +402,37 @@ class FixedSpectra:
                 improved = True
         return improved
 
+    def _rescore(self, rec):
+        """Restricted objective of a record under the *current* active set.
+
+        Conditions simulated for this design (search or verification) use their
+        simulated violation; active conditions it never saw and inactive
+        conditions use the corner-shift forecast (inactive ones discounted).
+        """
+        ev = rec.get("ev")
+        if ev is None or ev.status != "ok":
+            return 50.0
+        tt = ev.per_cond.get(cond_name(NOMINAL)) or {}
+        vio = rec.get("vio", {})
+        active = {cond_name(c) for c in self.cx.active}
+        sim = max([v for k, v in vio.items() if k in active] + [0.0])
+        pred_active, pred_rest = 0.0, 0.0
+        if self.cx.model.n_obs and tt:
+            for c in self.cx.grid:
+                n = cond_name(c)
+                if n in vio:
+                    continue
+                pv = self.cx.model.predict_violation(tt, c)
+                if n in active:
+                    pred_active = max(pred_active, pv)
+                else:
+                    pred_rest = max(pred_rest, pv)
+        extra = 0.0
+        for metrics in ev.per_cond.values():
+            if metrics:
+                extra = max(extra, shaping_extra(self.task.get("specs", []), metrics))
+        return max(sim, pred_active, 0.7 * pred_rest) + 0.25 * extra
+
     # ------------------------------------------------------------- verification (robust)
     def _try_verify(self, rec):
         """Separation oracle on a candidate that clears its active corners."""
@@ -421,15 +457,27 @@ class FixedSpectra:
         self.ctx.log("corner_exchange_verify", round=self.verify_rounds, passed=passed,
                      simulated=len(results), failing=[cond_name(c) for c in failing],
                      active=[cond_name(c) for c in self.cx.active])
+        for name, evc in results.items():
+            chk = evc.checks.get(name) if evc is not None else None
+            if chk:
+                rec.setdefault("vio", {})[name] = float(sum(v[2] for v in chk.values()))
         if passed:
             self.success_net = net
             return True
         if failing:
             self.cx.promote(failing, tt)
-            # Re-score the incumbent under the enlarged active set.  Its failing
-            # corner is now simulated evidence rather than a forecast.
+            # Re-score the verified candidate and the incumbent under the enlarged active
+            # set; corners simulated during verification count as simulated evidence.
+            rec["score"] = self._rescore(rec)
             if self.inc is not None:
-                self.inc = dict(self.inc, score=self.inc["score"] + 1.0)
+                self.inc["score"] = self._rescore(self.inc)
+                if rec["score"] < self.inc["score"]:
+                    self.inc = rec
+            if self.best_robust is not None and rec.get("net") is not None:
+                tt_ok = cond_pass(self.task, rec["ev"], NOMINAL)
+                rank = (0 if tt_ok else 1, float(rec["score"]))
+                if rank < self.best_robust[0] or self.best_robust[1] is rec.get("net"):
+                    self.best_robust = (rank, rec["net"])
         return False
 
     # ------------------------------------------------------------- search
@@ -616,6 +664,47 @@ class FixedSpectra:
             break
         return False
 
+    def _tpe_search(self, budget):
+        """Global Bayesian search (TPE) over the whole box of the current space.
+
+        The incumbent is enqueued first; the study is local to this tranche, so a
+        changed active set or a new program never mixes stale objective values.
+        """
+        import optuna
+        optuna.logging.set_verbosity(optuna.logging.WARNING)
+        vars_ = self.space.vars
+        cost = len(self._conds())
+        n = min(budget // max(1, cost), self.ctx.sims_left() // max(1, cost))
+        if not vars_ or n < 4:
+            return False
+        study = optuna.create_study(direction="minimize", sampler=optuna.samplers.TPESampler(
+            seed=int(self.rng.integers(1, 10_000)), n_startup_trials=min(8, max(3, n // 4)), multivariate=True))
+        base = dict(self.inc["params"]) if self.inc else self.space.init()
+        study.enqueue_trial({v.name: min(v.hi, max(v.lo, float(base.get(v.name, _mid(v))))) for v in vars_})
+        key = (self.space.kind, id(self.space), len(vars_))
+        done, k = False, 0
+        while k < n and self.ctx.sims_left() >= cost and not done:
+            m = min(4, n - k)
+            trials = [study.ask() for _ in range(m)]
+            ps = [{**base, **{v.name: t.suggest_float(v.name, v.lo, v.hi, log=v.log) for v in vars_}} for t in trials]
+            recs = self._evaluate_batch(ps)
+            k += m
+            for t, p, r in zip(trials, ps, recs):
+                study.tell(t, r["score"])
+                self.archive.append((key, np.array([v.to_unit(float(p[v.name])) for v in vars_]), r["score"]))
+            self._update_incumbent(recs)
+            cands = sorted([r for r in recs if self._active_pass(r)], key=lambda r: r["score"])
+            for r in cands:
+                if not self.robust:
+                    self.success_net = r["net"]
+                    return True
+                if self._try_verify(r):
+                    return True
+                return False          # active set changed: end this study
+        self.ctx.log("tpe_search", space=self.space.kind, trials=k,
+                     best=round(self.inc["score"], 5) if self.inc else None)
+        return False
+
     def _global_probe(self, budget):
         """Latin-hypercube probe of the whole box of the current space (far from feasibility)."""
         vars_ = self.space.vars
@@ -681,6 +770,7 @@ class FixedSpectra:
         done = self._maybe_success(recs)
         it, no_imp, radius, polished = 0, 0, 0.32, False
         far_stall = self.inc is not None and self.inc["score"] >= 1.5
+        first_tranche = True
         total = ctx.budget.sims
         max_revisions = max(0, ctx.budget.llm_calls - 2)
         while not done and ctx.sims_left() >= len(self._conds()):
@@ -691,11 +781,15 @@ class FixedSpectra:
             chunk = max(8 * cost, min((48 if self.robust else 60) * cost if self.robust else 60,
                                       ctx.sims_left() // 2 + 1))
             if self.cfg.use_refine:
-                if far_stall:
-                    done = self._global_probe(min(chunk, ctx.sims_left()))
+                if far_stall or (first_tranche and self.cfg.global_search == "tpe"):
+                    if self.cfg.global_search == "tpe":
+                        done = self._tpe_search(min(chunk, ctx.sims_left()))
+                    else:
+                        done = self._global_probe(min(chunk, ctx.sims_left()))
                     far_stall = False
-                if not done:
+                elif not done:
                     done = self._search(min(chunk, ctx.sims_left()), radius=radius)
+                first_tranche = False
             else:
                 done = self._local_probe(min(chunk, ctx.sims_left()))
             if done:

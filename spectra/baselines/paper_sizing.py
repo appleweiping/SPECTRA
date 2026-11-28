@@ -983,6 +983,7 @@ ABLATION_RUNNERS = {
     "spectra_pvt_fullgrid": _spectra_v2({"pvt": "fullgrid"}, "spectra_pvt_fullgrid"),
     "spectra_pvt_fixed3": _spectra_v2({"pvt": "fixed3"}, "spectra_pvt_fixed3"),
     "spectra_nopolish": _spectra_v2({"raw_polish": False}, "spectra_nopolish"),
+    "spectra_lhs": _spectra_v2({"global_search": "lhs"}, "spectra_lhs"),
     "classical_tpe": _classical("tpe"),
     "classical_cmaes": _classical("cmaes"),
     "classical_random": _classical("random"),
