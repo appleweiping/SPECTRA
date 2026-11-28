@@ -1,0 +1,20 @@
+275 runs to do
+genbo@claude-sonnet-5-5 opamp-12                           s0 budget_exhausted   tt=True pvt=False calls=3 sims=600 $0.12 356s
+genbo@claude-sonnet-5-5 opamp-11                           s1 budget_exhausted   tt=False pvt=False calls=3 sims=600 $0.12 495s
+direct@claude-sonnet-5-5 opamp-11                           s0 budget_exhausted   tt=True pvt=False calls=12 sims=192 $0.42 581s
+direct@claude-sonnet-5-5 opamp-11                           s2 budget_exhausted   tt=True pvt=False calls=12 sims=372 $0.54 888s
+genbo@claude-sonnet-5-5 opamp-12                           s2 budget_exhausted   tt=False pvt=False calls=3 sims=600 $0.11 414s
+amsgen@claude-sonnet-5-5 opamp-11                           s2 budget_exhausted   tt=False pvt=False calls=3 sims=600 $0.06 1013s
+amsgen@claude-sonnet-5-5 opamp-11                           s0 budget_exhausted   tt=False pvt=False calls=3 sims=600 $0.05 1083s
+direct@claude-sonnet-5-5 opamp-12                           s1 budget_exhausted   tt=True pvt=False calls=12 sims=372 $0.46 765s
+direct@claude-sonnet-5-5 opamp-13                           s2 success            tt=True pvt=True calls=2 sims=92 $0.07 117s
+amsgen@claude-sonnet-5-5 opamp-13                           s0 budget_exhausted   tt=True pvt=False calls=3 sims=255 $0.06 277s
+direct@claude-sonnet-5-5 opamp-13                           s0 success            tt=True pvt=True calls=7 sims=322 $0.20 415s
+genbo@claude-sonnet-5-5 opamp-13                           s1 budget_exhausted   tt=True pvt=False calls=3 sims=294 $0.09 372s
+amsgen@claude-sonnet-5-5 opamp-13                           s2 budget_exhausted   tt=True pvt=False calls=3 sims=285 $0.05 275s
+genbo@claude-sonnet-5-5 opamp-14                           s0 budget_exhausted   tt=True pvt=False calls=3 sims=600 $0.13 266s
+amsgen@claude-sonnet-5-5 opamp-12                           s1 budget_exhausted   tt=True pvt=False calls=3 sims=600 $0.06 980s
+genbo@claude-sonnet-5-5 opamp-14                           s2 budget_exhausted   tt=True pvt=False calls=3 sims=96 $0.11 182s
+genbo@claude-sonnet-5-5 amp-07                             s1 budget_exhausted   tt=True pvt=False calls=3 sims=600 $0.10 107s
+amsgen@claude-sonnet-5-5 amp-07                             s0 budget_exhausted   tt=True pvt=False calls=3 sims=318 $0.07 192s
+direct@claude-sonnet-5-5 amp-07                             s0 success            tt=True pvt=True calls=10 sims=460 $0.24 351s
