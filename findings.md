@@ -17,3 +17,6 @@
 - 2026-11-28 22:05: Round-0 Fable 5.2 design review scored 4/10 (not ready). All six baseline worker
   shards were stopped before completion because the external adapters had bugs and an unfair context;
   their partial cells are invalid and are not used. Fixes and a fresh held-out test suite follow.
+- 2026-11-28 22:35: three stale worker shards (C27_FIX36 1/3, 2/3, C27_E1 0/2) kept running the pre-fix
+  baseline code and pushed partial cells; the six C27 worker sessions were archived and their pushed
+  cells removed from the branch. No C27_* cell is used anywhere; the evaluation uses H27_* only.
