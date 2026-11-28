@@ -1,17 +1,138 @@
 {
-  "track": "fixed_topology_sizing",
-  "task_file": "data/bench/paper_sizing_tasks.jsonl",
-  "budget": {"simulation_units": 300, "llm_calls": 12},
-  "metrics": ["tt_success", "pvt_pass", "mismatch_yield", "violation_score", "simulation_units", "llm_calls", "wall_seconds", "failure_taxonomy"],
-  "frameworks": [
-    {"id": "spectra", "paper": "SPECTRA", "venue": "this_work", "paper_url": null, "repo": "local_framework", "official_code_available": true, "implementation": "native_fixed_topology_adapter", "adaptation": "SPECTRA_diagnosis_knowledge_bounded_refinement", "unsupported": ["free_topology_generation_under_fixed_topology_track"]},
-    {"id": "analogcoder", "paper": "AnalogCoder", "venue": "AAAI-25", "paper_url": "https://ojs.aaai.org/index.php/AAAI/article/view/32016", "repo": "https://github.com/laiyao1/AnalogCoder", "official_code_available": true, "implementation": "paper_aligned_clean_room_reimplementation", "adaptation": "fixed_topology_parameter_sizing", "unsupported": ["topology_generation", "original_model_sweep"]},
-    {"id": "ado_llm", "paper": "ADO-LLM", "venue": "ICCAD-24", "paper_url": "https://doi.org/10.1145/3676536.3676816", "repo": null, "official_code_available": false, "implementation": "paper_aligned_clean_room_reimplementation", "adaptation": "LLM_seeded_Bayesian_optimization", "unsupported": ["HSPICE_90nm_original_setup"]},
-    {"id": "anaflow", "paper": "AnaFlow", "venue": "ICCAD-25", "paper_url": "https://doi.org/10.1109/ICCAD66269.2025.11240818", "repo": null, "official_code_available": false, "implementation": "paper_aligned_clean_room_reimplementation", "adaptation": "multi_agent_adaptive_sampling", "unsupported": ["PTM45_original_setup", "human_interaction"]},
-    {"id": "artisan", "paper": "Artisan", "venue": "DAC-24", "paper_url": "https://doi.org/10.1145/3649329.3655903", "repo": null, "official_code_available": false, "implementation": "paper_aligned_clean_room_reimplementation", "adaptation": "domain_plan_plus_parameter_tuning", "unsupported": ["original_opamp_only_scope"]},
-    {"id": "autosizer", "paper": "AutoSizer", "venue": "ICML-26", "paper_url": "https://proceedings.mlr.press/v306/yu26aw.html", "repo": "https://github.com/yuxi120407/AutoSizer", "official_code_available": true, "implementation": "paper_aligned_clean_room_reimplementation", "adaptation": "reflective_outer_loop_plus_inner_TPE", "unsupported": ["Gemini_backend", "layout_PEX"]},
-    {"id": "atlas", "paper": "ATLAS", "venue": "ICCAD-26", "paper_url": "https://doi.org/10.1145/3831252.3834039", "repo": "https://github.com/youngmin0oh/atlas", "official_code_available": true, "implementation": "paper_aligned_clean_room_reimplementation", "adaptation": "normalized_mapper_landscape_BO", "unsupported": ["original_GF180_track"]},
-    {"id": "glova", "paper": "GLOVA", "venue": "DAC-25", "paper_url": "https://doi.org/10.1109/DAC63849.2025.11132461", "repo": null, "official_code_available": false, "implementation": "paper_aligned_clean_room_reimplementation", "adaptation": "risk_sensitive_global_local_search", "unsupported": ["full_global_local_MC_training"]}
-  ]
+ "track": "fixed_topology_sizing",
+ "task_file": "data/bench/paper_sizing_tasks.jsonl",
+ "budget": {
+  "simulation_units": 300,
+  "llm_calls": 12
+ },
+ "metrics": [
+  "tt_success",
+  "pvt_pass",
+  "mismatch_yield",
+  "violation_score",
+  "simulation_units",
+  "llm_calls",
+  "wall_seconds",
+  "failure_taxonomy"
+ ],
+ "frameworks": [
+  {
+   "id": "spectra",
+   "paper": "SPECTRA",
+   "venue": "this_work",
+   "paper_url": null,
+   "repo": "local_framework",
+   "official_code_available": true,
+   "implementation": "native SPECTRA v2 fixed-topology runner (spectra/agent/fixed_topology.py)",
+   "adaptation": "LLM lifting program over gm/Id intent variables, four-channel diagnosis with archive attribution, per-tranche Edit/Refine repair with accept-if-better structural edits, TPE global stage and trust-region CMA-ES, raw polish, risk-ordered corner exchange with forecast guard band",
+   "unsupported": [
+    "free_topology_generation_under_fixed_topology_track"
+   ],
+   "protocol": "v2: shared circuit context for every LLM row; TT-initialised active corner set, risk-ordered early-exit verification, failure promotion (capacity 6)"
+  },
+  {
+   "id": "analogcoder",
+   "paper": "AnalogCoder",
+   "venue": "AAAI-25",
+   "paper_url": "https://ojs.aaai.org/index.php/AAAI/article/view/32016",
+   "repo": "https://github.com/laiyao1/AnalogCoder",
+   "official_code_available": true,
+   "implementation": "clean-room AnalogCoder-style row (spectra/baselines/sizing_rows.py)",
+   "adaptation": "LLM proposes all raw variables, simulates, revises from feedback until the 12-call cap or success",
+   "unsupported": [
+    "topology_generation",
+    "original_model_sweep"
+   ],
+   "protocol": "v2: shared circuit context for every LLM row; TT-initialised active corner set, risk-ordered early-exit verification, failure promotion (capacity 6)"
+  },
+  {
+   "id": "ado_llm",
+   "paper": "ADO-LLM",
+   "venue": "ICCAD-24",
+   "paper_url": "https://doi.org/10.1145/3676536.3676816",
+   "repo": null,
+   "official_code_available": false,
+   "implementation": "clean-room ADO-LLM-style row",
+   "adaptation": "5 LLM seed points, Gaussian-process UCB, two LLM proposals every 40 condition units",
+   "unsupported": [
+    "HSPICE_90nm_original_setup"
+   ],
+   "protocol": "v2: shared circuit context for every LLM row; TT-initialised active corner set, risk-ordered early-exit verification, failure promotion (capacity 6)"
+  },
+  {
+   "id": "anaflow",
+   "paper": "AnaFlow",
+   "venue": "ICCAD-25",
+   "paper_url": "https://doi.org/10.1109/ICCAD66269.2025.11240818",
+   "repo": null,
+   "official_code_available": false,
+   "implementation": "clean-room AnaFlow-style row",
+   "adaptation": "analyst plan, TPE tranches of 36 evaluations, critic that narrows the sampling region and injects a centre after each tranche",
+   "unsupported": [
+    "PTM45_original_setup",
+    "human_interaction"
+   ],
+   "protocol": "v2: shared circuit context for every LLM row; TT-initialised active corner set, risk-ordered early-exit verification, failure promotion (capacity 6)"
+  },
+  {
+   "id": "artisan",
+   "paper": "Artisan",
+   "venue": "DAC-24",
+   "paper_url": "https://doi.org/10.1145/3649329.3655903",
+   "repo": null,
+   "official_code_available": false,
+   "implementation": "clean-room Artisan-style row",
+   "adaptation": "domain plan, CMA-ES tuning tranches, LLM re-planning after each stalled tranche",
+   "unsupported": [
+    "original_opamp_only_scope"
+   ],
+   "protocol": "v2: shared circuit context for every LLM row; TT-initialised active corner set, risk-ordered early-exit verification, failure promotion (capacity 6)"
+  },
+  {
+   "id": "autosizer",
+   "paper": "AutoSizer",
+   "venue": "ICML-26",
+   "paper_url": "https://proceedings.mlr.press/v306/yu26aw.html",
+   "repo": "https://github.com/yuxi120407/AutoSizer",
+   "official_code_available": true,
+   "implementation": "clean-room AutoSizer-style row",
+   "adaptation": "outer LLM search-space construction, inner TPE on half the remaining budget, reflection with incumbent metrics and region-edge hits",
+   "unsupported": [
+    "Gemini_backend",
+    "layout_PEX"
+   ],
+   "protocol": "v2: shared circuit context for every LLM row; TT-initialised active corner set, risk-ordered early-exit verification, failure promotion (capacity 6)"
+  },
+  {
+   "id": "atlas",
+   "paper": "ATLAS",
+   "venue": "ICCAD-26",
+   "paper_url": "https://doi.org/10.1145/3831252.3834039",
+   "repo": "https://github.com/youngmin0oh/atlas",
+   "official_code_available": true,
+   "implementation": "clean-room ATLAS-style row (no LLM)",
+   "adaptation": "Latin-hypercube exploration then frontier/bridge acquisition on normalized coordinates until the budget is spent",
+   "unsupported": [
+    "original_GF180_track"
+   ],
+   "protocol": "v2: shared circuit context for every LLM row; TT-initialised active corner set, risk-ordered early-exit verification, failure promotion (capacity 6)"
+  },
+  {
+   "id": "glova",
+   "paper": "GLOVA",
+   "venue": "DAC-25",
+   "paper_url": "https://doi.org/10.1109/DAC63849.2025.11132461",
+   "repo": null,
+   "official_code_available": false,
+   "implementation": "clean-room GLOVA-style row",
+   "adaptation": "risk-sensitive LLM initialization, then Gaussian global/local search with adaptive step around the incumbent",
+   "unsupported": [
+    "full_global_local_MC_training"
+   ],
+   "protocol": "v2: shared circuit context for every LLM row; TT-initialised active corner set, risk-ordered early-exit verification, failure promotion (capacity 6)"
+  }
+ ],
+ "protocol_version": "v2 (2026-11-28, after the round-0 design review)",
+ "task_file_primary": "data/bench/heldout_sizing_tasks.jsonl",
+ "notes": "Rows are clean-room '-style' re-implementations; none is an official release. v1 adapters are kept as *_v1 for archived GPT-6.1-sol matrices only."
 }
-

@@ -1,0 +1,53 @@
+# Framework figure brief (Figure 1/2 of all three manuscripts)
+
+This brief is for the image-generation pass. The figure must match the method as written in
+`paper/iccad2027/sections/method.tex`. Every input image below is a real artifact from this
+repository (simulator output, lookup table, benchmark task, program written during a run); none
+is AI-generated, and none may be replaced by a generated picture.
+
+## Canvas and style
+
+- Full text width of a two-column paper: about 7.0 in x 2.6 in (aspect about 2.7:1). Export PDF
+  (vector) plus a 600 dpi PNG.
+- **White background.** No gradients, shadows, glow, 3-D bevels or glossy ("plastic") fills.
+- Module boxes: rounded rectangles, 1.0 pt dark-grey (#4a4a4a) border, corner radius about 6 pt,
+  white or very light tint fill (5-8% of the module accent colour). Same border and radius on every box.
+- Accent colours (one per module, used for the icon and a thin top strip only):
+  blue #257de0, orange #f47230, aqua #00b894, violet #6a4ce2, green #008a17, red #ec4647.
+- Arrows: 1.0 pt dark grey, simple triangular heads; the repair loop arrow is dashed.
+- Font: a sans-serif matching the paper (Linux Biolinum / Helvetica-like), 7-8 pt, sentence case.
+- **Text on the figure is limited to the module names listed below** plus at most three
+  one-word arrow labels (Edit, Refine, verify). All explanations belong in the caption.
+- Icons: flat line icons, 1.0 pt stroke, one icon per module, each icon different; no icon may
+  appear more than twice in the whole figure.
+
+## Layout (left to right, one row with a feedback loop)
+
+1. **Specification** (input). Icon: document/page. Embed `paper/figs/assets/spec_card.png`
+   (a real held-out task specification, cropped to 3-4 lines).
+2. **Design-Intent Program** (LLM). Icon: code brackets `{ }`. Embed
+   `paper/figs/assets/program_snippet.png` (a real intent program excerpt from a run).
+3. **gm/Id LUT Sizing + ERC**. Icon: table/grid. Embed `paper/figs/assets/lut_gmid_nfet.png`
+   (real SKY130 BSIM4 gm/Id curves).
+4. **SPICE Evaluation** (active corners). Icon: waveform. Embed `paper/figs/assets/bode.png`
+   (real simulated AC response of a SPECTRA design).
+5. **Four-Channel Diagnosis**. Icon: magnifier or stethoscope. Show four small stacked bars
+   labelled only "1 2 3 4" (no words).
+6. **Hierarchical Repair**. Icon: wrench. Two outgoing arrows labelled "Edit" (dashed, back to 2)
+   and "Refine" (solid, into a small trust-region circle drawn next to 4).
+7. **Risk-Ordered Corner Exchange** (placed below 4-6, spanning them). Icon: checkerboard.
+   Embed `paper/figs/assets/corner_grid.png` (real 5 x 9 grid of pass/fail per process x
+   temperature/supply condition recorded during one run) with a small arrow "verify".
+8. **Verified Netlist** (output). Icon: shield with check mark. Embed
+   `paper/figs/assets/netlist_snippet.png` (real SKY130 subcircuit excerpt).
+
+## Checks before delivery
+
+- Module names exactly: Specification; Design-Intent Program; gm/Id LUT Sizing + ERC; SPICE
+  Evaluation; Four-Channel Diagnosis; Hierarchical Repair; Risk-Ordered Corner Exchange; Verified
+  Netlist.
+- The loop goes Diagnosis -> Repair -> (Edit) Program or (Refine) search around SPICE Evaluation;
+  Corner Exchange sits between SPICE Evaluation and Verified Netlist.
+- No icon repeated more than twice; no extra text; white background; identical borders.
+- Nothing in the figure contradicts the method section (e.g. no "training", no "fine-tuning",
+  no "dataset of reference circuits").
