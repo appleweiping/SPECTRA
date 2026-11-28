@@ -106,6 +106,8 @@ def build_family(fam, rng, exclude):
             core = [c for c in FAMILY_EXTRA_METRICS.get(fam, []) if c in names or c in ("vref", "fc", "a1", "f0")]
             if fam == "filter" and tb.get("kind") == "bandpass":
                 core = ["f0"]          # a bandpass response has a centre frequency f0, not a low-pass corner fc
+            if fam == "opamp_app":     # the defining transfer of each application circuit is always constrained
+                core = {"app_integ": ["f_unity"], "app_sum": ["a1", "a2"], "app_diff": ["a1", "a2"]}.get(tname, core)
             if any(m0.get(c) is None for c in core if c not in ("vref", "fc", "a1", "f0")):
                 print(f"  {fam}:{si} attempt {attempt}: core metric missing at TT", file=sys.stderr, flush=True)
                 continue
@@ -137,6 +139,10 @@ def build_family(fam, rng, exclude):
                     sp = derive_spec(n, v, 3 if robust else tier)
                 if sp:
                     specs.append(sp)
+            if any(c not in {sp["metric"] for sp in specs} for c in core):
+                print(f"  {fam}:{si} attempt {attempt}: a core metric could not be specified on every condition",
+                      file=sys.stderr, flush=True)
+                continue
             for es in EXTRA_SPECS.get(fam, []):
                 es = dict(es)
                 if robust and es["op"] == "range":
