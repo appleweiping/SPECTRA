@@ -106,6 +106,8 @@ def build_family(fam, rng, exclude):
                 continue
             chosen = core + [n for n in order_m if n not in core][: max(0, N_SPECS[tier] - len(core))]
             specs = []
+            if robust and any(m.get(n) is None for n in chosen if n in TARGET for m in ev.per_cond.values()):
+                continue   # a target metric is unmeasurable at some condition: the reference cannot certify
             for n in chosen:
                 sense = next((s for nm, s, _ in prof if nm == n), "+")
                 v = worst_case(ev, n, sense) if robust else m0.get(n)
@@ -198,12 +200,12 @@ def main():
     fams = [f for f in a.families.split(",") if f] or list(SLOTS_H)
     exclude = used_refs()
     out = []
+    path = Path(a.out)
+    path.parent.mkdir(parents=True, exist_ok=True)
     for fam in fams:
         rng = np.random.default_rng(SEED + sum(map(ord, fam)))
         out += build_family(fam, rng, exclude)
-    path = Path(a.out)
-    path.parent.mkdir(parents=True, exist_ok=True)
-    path.write_text("".join(json.dumps(t, default=float) + "\n" for t in out))
+        path.write_text("".join(json.dumps(t, default=float) + "\n" for t in out))   # checkpoint per family
     print(f"wrote {len(out)} tasks to {path}")
 
 

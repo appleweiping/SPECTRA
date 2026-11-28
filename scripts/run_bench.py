@@ -28,7 +28,9 @@ def _ngspice_version() -> str | None:
     """Return the simulator identity without exposing environment secrets."""
     binary = os.environ.get("SPECTRA_NGSPICE", "ngspice")
     try:
-        return subprocess.check_output([binary, "-v"], text=True, stderr=subprocess.STDOUT).strip().splitlines()[0]
+        lines = subprocess.check_output([binary, "-v"], text=True, stderr=subprocess.STDOUT).strip().splitlines()
+        ident = [ln.strip(" *") for ln in lines if "ngspice-" in ln.lower()]
+        return ident[0] if ident else lines[0]
     except (OSError, subprocess.CalledProcessError, IndexError):
         return None
 
