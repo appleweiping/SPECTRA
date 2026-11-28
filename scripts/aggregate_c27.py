@@ -68,6 +68,31 @@ def holm(ps):
     return adj
 
 
+def template_of(task):
+    if isinstance(task.get("sizing"), dict):
+        return task["sizing"].get("template")
+    if isinstance(task.get("ref"), dict):
+        return task["ref"].get("template")
+    return task["id"]
+
+
+def template_ci(tasks, per_task, reps=4000, seed=0):
+    """95% bootstrap CI of the mean over tasks, resampling templates (pre-registered unit)."""
+    groups = {}
+    for tid, v in per_task.items():
+        groups.setdefault(template_of(tasks[tid]), []).append(v)
+    keys = list(groups)
+    if not keys:
+        return None
+    rng = np.random.default_rng(seed)
+    means = []
+    for _ in range(reps):
+        pick = rng.integers(0, len(keys), len(keys))
+        vals = [x for i in pick for x in groups[keys[i]]]
+        means.append(float(np.mean(vals)))
+    return [round(float(np.percentile(means, 2.5)), 4), round(float(np.percentile(means, 97.5)), 4)]
+
+
 def cluster_ci(groups, reps=4000, seed=0):
     groups = [np.asarray(g, float) for g in groups if len(g)]
     if not groups:
@@ -110,7 +135,9 @@ def summarize(exp, tasks, methods, seeds, model, ref, budgets=(25, 50, 100, 150,
         anytime = {b: (sum(1 for x in succ_sims if x <= b) / len(recs) if recs else None) for b in budgets}
         rows[m] = {
             "method": m, "cells": len(recs), "expected": len(tasks) * len(seeds),
-            "closure": _mean(list(clos.values())), "closure_ci": cluster_ci(groups(clos)),
+            "closure": _mean(list(clos.values())),
+            "closure_ci": template_ci(tasks, {tid: float(np.mean([v for (t2, s2), v in clos.items() if t2 == tid]))
+                                             for tid in {k[0] for k in clos}}) if clos else None,
             "tt_success": _mean(list(tt.values())), "tt_ci": cluster_ci(groups(tt)),
             "pvt_success": _mean(list(pvt.values())), "pvt_ci": cluster_ci(groups(pvt)),
             "pvt_cells": len(pvt),
@@ -146,9 +173,27 @@ def summarize(exp, tasks, methods, seeds, model, ref, budgets=(25, 50, 100, 150,
                 t += a == b
             diffs = [[float(closure(tasks[tid], cells[ref][(tid, s)])) - float(closure(tasks[tid], cells[m][(tid, s)]))
                       for s in seeds if (tid, s) in common] for tid in tasks]
-            p = sign_p(w, l)
-            tests[m] = {"common": len(common), "wins": w, "losses": l, "ties": t, "sign_p": p,
-                        "diff_ci": cluster_ci(diffs)}
+            # Pre-registered unit: per-task closure rate over seeds.
+            per_task = {}
+            for tid in tasks:
+                ks = [(tid, s) for s in seeds if (tid, s) in common]
+                if ks:
+                    a_ = np.mean([closure(tasks[tid], cells[ref][k]) for k in ks])
+                    b_ = np.mean([closure(tasks[tid], cells[m][k]) for k in ks])
+                    per_task[tid] = float(a_ - b_)
+            tw = sum(1 for d in per_task.values() if d > 0)
+            tl = sum(1 for d in per_task.values() if d < 0)
+            nz = [d for d in per_task.values() if d != 0]
+            try:
+                from scipy.stats import wilcoxon
+                wp = float(wilcoxon(nz).pvalue) if len(nz) >= 2 else 1.0
+            except Exception:
+                wp = None
+            p = wp if wp is not None else sign_p(tw, tl)
+            tests[m] = {"common": len(common), "wins": w, "losses": l, "ties": t, "sign_p": sign_p(w, l),
+                        "task_wins": tw, "task_losses": tl, "task_sign_p": sign_p(tw, tl), "wilcoxon_p": wp,
+                        "mean_task_diff": float(np.mean(list(per_task.values()))) if per_task else None,
+                        "diff_ci": template_ci(tasks, per_task) if per_task else None}
             ps.append(p)
             names.append(m)
         for name, adj in zip(names, holm(ps)):
@@ -171,12 +216,16 @@ def to_markdown(summary, title):
                      f"{f(r['mean_pvt_violation'], 4)} | {f(r['mean_sims'], 1)} | {f(r['mean_calls'], 1)} | "
                      f"{f((r['mean_tokens'] or 0) / 1000, 1)} | {f(r['mean_wall_s'], 0)} |")
     if summary["tests"]:
-        lines += ["", f"Paired closure tests against `{summary['ref']}` (cell level).", "",
-                  "| Method | Common | W | L | T | sign p | Holm p | diff 95% CI |", "|---|---:|---:|---:|---:|---:|---:|---|"]
+        lines += ["", f"Paired tests against `{summary['ref']}`: per-task closure rate over seeds, Wilcoxon signed-rank,"
+                  " Holm across rows; CI resamples templates.", "",
+                  "| Method | Cells | Task W/L | Wilcoxon p | Holm p | Mean task diff [95% CI] | Cell W/L/T |",
+                  "|---|---:|---|---:|---:|---|---|"]
         for m, t in summary["tests"].items():
             ci = t["diff_ci"] or [None, None]
-            lines.append(f"| {m} | {t['common']} | {t['wins']} | {t['losses']} | {t['ties']} | {t['sign_p']:.3g} | "
-                         f"{t.get('holm_p', float('nan')):.3g} | [{f(ci[0])}, {f(ci[1])}] |")
+            wp = t.get("wilcoxon_p")
+            lines.append(f"| {m} | {t['common']} | {t['task_wins']}/{t['task_losses']} | "
+                         f"{'--' if wp is None else f'{wp:.3g}'} | {t.get('holm_p', float('nan')):.3g} | "
+                         f"{f(t.get('mean_task_diff'))} [{f(ci[0])}, {f(ci[1])}] | {t['wins']}/{t['losses']}/{t['ties']} |")
     fams = sorted({fm for r in summary["rows"].values() for fm in r["by_family"]})
     lines += ["", "Per-family closure.", "", "| Method | " + " | ".join(fams) + " |", "|---|" + "---:|" * len(fams)]
     for m, r in summary["rows"].items():

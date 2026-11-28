@@ -1,0 +1,60 @@
+# Pre-registration of the 2027 evaluation (written before any held-out run)
+
+Date: 2026-11-28. Method frozen at commit `15429440e9cf55bde2942ca10e534a876345192d`
+(SPECTRA v2 with intent lifting, TPE global stage, accept-if-better structural edits and
+risk-ordered corner exchange). The held-out suite is generated after this commit with seed 2027 by
+`scripts/build_heldout.py`; its manifest (`data/bench/heldout_manifest.json`) records the frozen
+commit and file digests.
+
+## Suites
+
+| Name | File | Role |
+|---|---|---|
+| SPECTRA-Bench-H | `data/bench/heldout_tasks.jsonl` (end-to-end), `data/bench/heldout_sizing_tasks.jsonl` (fixed topology) | **Primary test suite.** 12 families x (3 robust 45-condition + 2 near-frontier nominal) slots, every task certified by a re-simulated reference. Never used for any development run. |
+| Development | `data/bench/dev24_sizing_tasks.jsonl` (24) | Variant selection (TPE vs LHS global stage) |
+| SPECTRA-Bench v1 | `data/bench/E1_primary.jsonl` (61), `paper_sizing_tasks.jsonl` (36), `all_sizing_tasks.jsonl` (92) | Historical / development suites; reported in the appendix with that label |
+
+## Primary endpoints
+
+1. **Fixed-topology track (C-main-FT):** per-cell closure on SPECTRA-Bench-H (TT pass for nominal
+   tasks, all 45 conditions for robust tasks); co-primary sub-endpoint PVT success on the robust tasks.
+2. **End-to-end track (C-main-E2E):** per-cell closure on SPECTRA-Bench-H with natural-language input.
+
+Secondary: TT success, mean/median normalized violation (TT, PVT), simulations and LLM calls to success,
+tokens, USD-equivalent cost, wall time, mismatch yield of PVT-closed designs.
+
+## Win rule and tests
+
+* Unit of analysis: task. A task's score for a method is its closure rate over seeds {0,1,2}.
+* Paired comparison SPECTRA vs each baseline: two-sided Wilcoxon signed-rank test on per-task closure
+  rates (zero differences dropped); exact sign test on per-task wins/losses reported alongside.
+* Multiplicity: Holm correction across the baselines of a track.
+* Intervals: 95% bootstrap intervals resampling *templates* (tasks that share a template move together).
+* Claim of superiority over a baseline requires Holm-adjusted p < 0.05 and a positive point estimate.
+
+## Arms
+
+Fixed-topology rows (protocol v2, `spectra/baselines/sizing_rows.py`): AnalogCoder-style, ADO-LLM-style,
+AnaFlow-style, Artisan-style, AutoSizer-style, ATLAS-style, GLOVA-style, TPE, CMA-ES; all receive the
+same circuit context and the same corner protocol. End-to-end rows: AnalogCoder-style (`direct`),
+AnalogCoder-Pro-style Gen+TPE (`genbo`), AMSnet-KG/AMSgen-style (`amsgen`, privileged template library,
+disclosed), SPECTRA-min.
+
+Ablations (fixed topology): no intent (raw LLM proposals), no diagnosis, no knowledge cards, no
+trust-region refinement, no raw polish; PVT arms on robust tasks: no guard band, random verification
+order, no forecast (no guard band and prior order), true fixed three corners with oracle acceptance,
+full grid per candidate. End-to-end ablations: no intent, no diagnosis, no refinement, no cards,
+v1 adaptive PVT loop.
+
+## Budgets and backbone
+
+300 condition units and 12 LLM calls per fixed-topology cell; 300 (nominal) / 600 (robust) units and
+12 calls per end-to-end cell. Backbone claude-sonnet-5-5 for every row; backbone study with
+claude-haiku-5-5 and claude-opus-5-5 on one seed. Cells with an unrecovered LLM failure are not
+recorded and are re-run (`FAILED_TAGS` deferral).
+
+## What would count against the method
+
+* SPECTRA not ahead of the strongest baseline on the primary endpoint with Holm p < 0.05 is reported as
+  such in the main text, with the per-family breakdown in the appendix.
+* Any ablation arm that matches or beats the full method is reported unchanged.

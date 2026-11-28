@@ -59,7 +59,7 @@ def used_refs():
         for line in (ROOT / "data" / "bench" / name).read_text().splitlines():
             if line.strip():
                 t = json.loads(line)
-                if "ref" in t:
+                if isinstance(t.get("ref"), dict) and isinstance(t["ref"].get("x"), dict):
                     out.add((t["ref"].get("archive"), _key(t["ref"]["x"])))
     return out
 
