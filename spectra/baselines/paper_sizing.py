@@ -109,7 +109,7 @@ def _safe_ask_params(ctx, task, vars_, role, context="", system=SYSTEM):
         return _midpoint(vars_), True
 
 
-def run_spectra(task, model="gpt-6.1-sol", seed=0, budget=None):
+def run_spectra(task, model="claude-sonnet-5-5", seed=0, budget=None):
     """Run SPECTRA's diagnosis/knowledge/refinement loop on the frozen topology.
 
     This adapter keeps the strict track's fixed-topology contract. SPECTRA controls the
@@ -536,18 +536,74 @@ def _params_from_netlist(task, vars_, staged_best):
     return staged_best.get("params") or _midpoint(vars_)
 
 
+PRACTITIONER_CORNERS = [NOMINAL, {"corner": "ss", "temp": 125, "vdd": 1.8}, {"corner": "ff", "temp": -40, "vdd": 1.8}]
+
+
+def _search_conds(ctx):
+    """Search corner set of an external row on a robust task (protocol v2, mutable per run)."""
+    conds = getattr(ctx, "search_conds", None)
+    if conds is None:
+        conds = list(PRACTITIONER_CORNERS)
+        ctx.search_conds = conds
+    return conds
+
+
 def _evaluate(ctx, build, x, conds=None):
     try:
         net = build(x)
     except Exception:
         return None, None, 60.0
+    explicit = conds is not None
     if conds is None:
         conds = [NOMINAL]
         if ctx.task.get("robust"):
-            conds = [NOMINAL, {"corner": "ss", "temp": 125, "vdd": 1.8}, {"corner": "ff", "temp": -40, "vdd": 1.8}]
+            conds = _search_conds(ctx)
     ev = ctx.evaluate(net, list(conds))
     score = ev.score if ev.status == "ok" and math.isfinite(ev.score) else 50.0
+    if ctx.task.get("robust") and not explicit and ev.status == "ok":
+        _update_robust_best(ctx, ev, net, score)
     return ev, net, score
+
+
+def _accept(ctx, ev, net):
+    """Acceptance test shared by every external row (protocol v2).
+
+    Nominal tasks accept a simulated pass.  On robust tasks a candidate that
+    clears the row's search corners is verified on the remaining PVT
+    conditions (charged to the budget).  A failure promotes the two worst
+    failing conditions into the row's search set (at most eight) and the
+    row's own search continues, so no row stops on a proxy pass while budget
+    remains.
+    """
+    if ev is None or not ev.passed:
+        return False
+    if not ctx.task.get("robust"):
+        return True
+    from ..sim.evaluate import PVT, cond_name
+    done = set(ev.checks)
+    rest = [c for c in PVT if cond_name(c) not in done]
+    if not rest:
+        ctx.best = {"score": 0.0, "netlist": net, "passed": True, "robust_rank": (-1, 0.0),
+                    "robust_tt_pass": True, "pvt_verified": True}
+        return True
+    if ctx.sims_left() < len(rest):
+        return False
+    ev_rest = ctx.evaluate(net, rest)
+    if ev_rest.status != "ok":
+        return False
+    if ev_rest.passed:
+        ctx.best = {"score": 0.0, "netlist": net, "passed": True, "robust_rank": (-1, 0.0),
+                    "robust_tt_pass": True, "pvt_verified": True}
+        ctx.log("protocol_v2_accept", passed=True, verified=len(rest))
+        return True
+    worst = sorted(rest, key=lambda c: -sum(v[2] for v in ev_rest.checks.get(cond_name(c), {}).values()))
+    conds = _search_conds(ctx)
+    names = {cond_name(c) for c in conds}
+    for c in worst[:2]:
+        if cond_name(c) not in names and len(conds) < 8:
+            conds.append(c)
+    ctx.log("protocol_v2_accept", passed=False, verified=len(rest), search_corners=len(conds))
+    return False
 
 
 def _update_robust_best(ctx, ev, net, score):
@@ -564,13 +620,22 @@ def _update_robust_best(ctx, ev, net, score):
     tt_pass = bool(nominal) and all(v[1] for v in nominal.values())
     rank = (0 if tt_pass else 1, float(score))
     old_rank = ctx.best.get("robust_rank", (1, float("inf")))
+    if ctx.best.get("pvt_verified"):
+        return
     if rank < old_rank:
         ctx.best = {"score": score, "netlist": net, "passed": ev.passed,
                     "robust_rank": rank, "robust_tt_pass": tt_pass}
 
 
 def _finish(ctx, net):
-    status = "success" if ctx.best.get("passed") else "budget_exhausted"
+    if ctx.task.get("robust"):
+        status = "success" if ctx.best.get("pvt_verified") else "budget_exhausted"
+        if ctx.best.get("pvt_verified"):
+            net = ctx.best.get("netlist")
+        elif ctx.best.get("netlist"):
+            net = ctx.best.get("netlist")
+    else:
+        status = "success" if ctx.best.get("passed") else "budget_exhausted"
     return {"status": status, "final_netlist": net or ctx.best.get("netlist"), **ctx.summary(), "events": ctx.events}
 
 
@@ -591,7 +656,7 @@ def _tpe(ctx, build, vars_, seed, x0=None, budget=None, tag="tpe"):
         study.tell(trial, score)
         ctx.log("paper_search", algorithm=tag, score=score, passed=bool(ev and ev.passed))
         budget -= 1
-        if ev is not None and ev.passed:
+        if ev is not None and ev.passed and _accept(ctx, ev, net):
             return net
     return ctx.best.get("netlist")
 
@@ -619,7 +684,7 @@ def _cmaes(ctx, build, vars_, seed, x0=None, budget=None, tag="cmaes", conds=Non
             budget -= 1
             if budget <= 0 or ctx.sims_left() <= 0:
                 break
-            if ev is not None and ev.passed:
+            if ev is not None and ev.passed and _accept(ctx, ev, net):
                 return net
         # A final truncated batch can contain fewer points than CMA-ES needs
         # for an update when the strict simulation budget is exhausted.
@@ -638,7 +703,7 @@ def _gp_bo(ctx, build, vars_, seed, starts, budget):
         ev, net, score = _evaluate(ctx, build, x)
         points.append(np.array([v.to_unit(x[v.name]) for v in vars_])); values.append(score)
         ctx.log("paper_search", algorithm="ado_llm_gp", score=score, passed=bool(ev and ev.passed))
-        if ev is not None and ev.passed:
+        if ev is not None and ev.passed and _accept(ctx, ev, net):
             return net
     while budget > 0 and ctx.sims_left() > 0:
         pool = rng.random((128, len(vars_)))
@@ -655,7 +720,7 @@ def _gp_bo(ctx, build, vars_, seed, starts, budget):
         ev, net, score = _evaluate(ctx, build, x)
         points.append(unit); values.append(score); budget -= 1
         ctx.log("paper_search", algorithm="ado_llm_gp", score=score, passed=bool(ev and ev.passed))
-        if ev is not None and ev.passed:
+        if ev is not None and ev.passed and _accept(ctx, ev, net):
             return net
     return ctx.best.get("netlist")
 
@@ -681,7 +746,7 @@ def _lhs(ctx, build, vars_, seed, n, history=None):
         if history is not None:
             history.append((np.array([v.to_unit(x[v.name]) for v in vars_]), score, bool(ev and ev.passed)))
         ctx.log("paper_search", algorithm="mapper_lhs", score=score, passed=bool(ev and ev.passed))
-        if ev is not None and ev.passed:
+        if ev is not None and ev.passed and _accept(ctx, ev, net):
             return net
     return ctx.best.get("netlist")
 
@@ -711,19 +776,19 @@ def _atlas_graph_search(ctx, build, vars_, seed, history):
         ev, net, score = _evaluate(ctx, build, x)
         points = np.vstack([points, unit]); scores = np.append(scores, score)
         ctx.log("paper_search", algorithm="mapper_bridge_frontier", score=score, passed=bool(ev and ev.passed))
-        if ev is not None and ev.passed:
+        if ev is not None and ev.passed and _accept(ctx, ev, net):
             return net
     return ctx.best.get("netlist")
 
 
-def run_analogcoder(task, model="gpt-6.1-sol", seed=0, budget=None):
+def run_analogcoder(task, model="claude-sonnet-5-5", seed=0, budget=None):
     ctx = Ctx(task=task, model=model, seed=seed, method="analogcoder")
     ctx.budget = budget or Budget()
     vars_, build = _vars(task), _template(task)
     x, net = _ask_params(ctx, task, vars_, "feedback-enhanced direct sizing"), None
     for _ in range(4):
         ev, net, _ = _evaluate(ctx, build, x)
-        if ev is not None and ev.passed:
+        if ev is not None and ev.passed and _accept(ctx, ev, net):
             break
         if ctx.calls_left() <= 0:
             break
@@ -732,7 +797,7 @@ def run_analogcoder(task, model="gpt-6.1-sol", seed=0, budget=None):
     return _finish(ctx, net)
 
 
-def run_ado_llm(task, model="gpt-6.1-sol", seed=0, budget=None):
+def run_ado_llm(task, model="claude-sonnet-5-5", seed=0, budget=None):
     ctx = Ctx(task=task, model=model, seed=seed, method="ado_llm")
     ctx.budget = budget or Budget()
     vars_, build = _vars(task), _template(task)
@@ -740,7 +805,7 @@ def run_ado_llm(task, model="gpt-6.1-sol", seed=0, budget=None):
     return _finish(ctx, _gp_bo(ctx, build, vars_, seed, starts, ctx.sims_left()))
 
 
-def run_anaflow(task, model="gpt-6.1-sol", seed=0, budget=None):
+def run_anaflow(task, model="claude-sonnet-5-5", seed=0, budget=None):
     ctx = Ctx(task=task, model=model, seed=seed, method="anaflow")
     ctx.budget = budget or Budget()
     vars_, build = _vars(task), _template(task)
@@ -751,7 +816,7 @@ def run_anaflow(task, model="gpt-6.1-sol", seed=0, budget=None):
     return _finish(ctx, _tpe(ctx, build, vars_, seed + 31, x0=advisor, tag="adaptive_sample_bo"))
 
 
-def run_artisan(task, model="gpt-6.1-sol", seed=0, budget=None):
+def run_artisan(task, model="claude-sonnet-5-5", seed=0, budget=None):
     ctx = Ctx(task=task, model=model, seed=seed, method="artisan")
     ctx.budget = budget or Budget()
     vars_, build = _vars(task), _template(task)
@@ -759,7 +824,7 @@ def run_artisan(task, model="gpt-6.1-sol", seed=0, budget=None):
     return _finish(ctx, _cmaes(ctx, build, vars_, seed + 41, x0=x, tag="artisan_parameter_tuning"))
 
 
-def run_ledro(task, model="gpt-6.1-sol", seed=0, budget=None):
+def run_ledro(task, model="claude-sonnet-5-5", seed=0, budget=None):
     ctx = Ctx(task=task, model=model, seed=seed, method="ledro")
     ctx.budget = budget or Budget()
     vars_, build = _vars(task), _template(task)
@@ -769,7 +834,7 @@ def run_ledro(task, model="gpt-6.1-sol", seed=0, budget=None):
     return _finish(ctx, _tpe(ctx, build, reduced, seed + 7, x0=x, tag="reduced_space_bo"))
 
 
-def run_autosizer(task, model="gpt-6.1-sol", seed=0, budget=None):
+def run_autosizer(task, model="claude-sonnet-5-5", seed=0, budget=None):
     ctx = Ctx(task=task, model=model, seed=seed, method="autosizer")
     ctx.budget = budget or Budget()
     vars_, build = _vars(task), _template(task)
@@ -780,7 +845,7 @@ def run_autosizer(task, model="gpt-6.1-sol", seed=0, budget=None):
     return _finish(ctx, _tpe(ctx, build, _narrow(vars_, reflection, factor=0.45), seed + 12, x0=reflection, tag="autosizer_refined_inner"))
 
 
-def run_astra(task, model="gpt-6.1-sol", seed=0, budget=None):
+def run_astra(task, model="claude-sonnet-5-5", seed=0, budget=None):
     ctx = Ctx(task=task, model=model, seed=seed, method="astra")
     ctx.budget = budget or Budget()
     vars_, build = _vars(task), _template(task)
@@ -796,7 +861,7 @@ def run_astra(task, model="gpt-6.1-sol", seed=0, budget=None):
     return _finish(ctx, _tpe(ctx, build, vars_, seed + 18, x0=x, tag="astra_global_bo"))
 
 
-def run_glova(task, model="gpt-6.1-sol", seed=0, budget=None):
+def run_glova(task, model="claude-sonnet-5-5", seed=0, budget=None):
     ctx = Ctx(task=task, model=model, seed=seed, method="glova")
     ctx.budget = budget or Budget()
     vars_, build = _vars(task), _template(task)
@@ -817,14 +882,14 @@ def run_glova(task, model="gpt-6.1-sol", seed=0, budget=None):
             ctx.log("paper_search", algorithm="risk_sensitive_global_local", score=score, passed=bool(ev and ev.passed))
             if ev is not None and ev.status == "ok" and score < ctx.best.get("score", float("inf")):
                 best = candidate
-            if ev is not None and ev.passed:
+            if ev is not None and ev.passed and _accept(ctx, ev, net):
                 return _finish(ctx, net)
             if ctx.sims_left() <= 0:
                 break
     return _finish(ctx, ctx.best.get("netlist"))
 
 
-def run_atlas(task, model="gpt-6.1-sol", seed=0, budget=None):
+def run_atlas(task, model="claude-sonnet-5-5", seed=0, budget=None):
     ctx = Ctx(task=task, model=model, seed=seed, method="atlas")
     ctx.budget = budget or Budget()
     vars_, build = _vars(task), _template(task)
@@ -835,8 +900,17 @@ def run_atlas(task, model="gpt-6.1-sol", seed=0, budget=None):
     return _finish(ctx, _atlas_graph_search(ctx, build, vars_, seed + 24, history))
 
 
+def _spectra_v2(cfg_kwargs=None, method="spectra"):
+    from ..agent.fixed_topology import FixedConfig, run_spectra_fixed
+
+    def runner(task, model="claude-sonnet-5-5", seed=0, budget=None):
+        return run_spectra_fixed(task, model=model, seed=seed, budget=budget,
+                                 cfg=FixedConfig(**(cfg_kwargs or {})), method=method)
+    return runner
+
+
 RUNNERS = {
-    "spectra": run_spectra,
+    "spectra": _spectra_v2(),
     "analogcoder": run_analogcoder,
     "ado_llm": run_ado_llm,
     "anaflow": run_anaflow,
@@ -844,4 +918,16 @@ RUNNERS = {
     "autosizer": run_autosizer,
     "atlas": run_atlas,
     "glova": run_glova,
+}
+
+# Component ablations and the frozen v1 adapter (GPT-6.1-sol era) for the fixed-topology track.
+ABLATION_RUNNERS = {
+    "spectra_v1": run_spectra,
+    "spectra_nointent": _spectra_v2({"use_intent": False}, "spectra_nointent"),
+    "spectra_nodiag": _spectra_v2({"use_diag": False}, "spectra_nodiag"),
+    "spectra_norefine": _spectra_v2({"use_refine": False}, "spectra_norefine"),
+    "spectra_noknow": _spectra_v2({"use_knowledge": False}, "spectra_noknow"),
+    "spectra_pvt_fullgrid": _spectra_v2({"pvt": "fullgrid"}, "spectra_pvt_fullgrid"),
+    "spectra_pvt_fixed3": _spectra_v2({"pvt": "fixed3"}, "spectra_pvt_fixed3"),
+    "spectra_nopolish": _spectra_v2({"raw_polish": False}, "spectra_nopolish"),
 }

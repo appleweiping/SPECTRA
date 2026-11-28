@@ -55,6 +55,10 @@ def main(prog_path, jobs_path, out_path):
         out["ok"] = False
         out["error"] = traceback.format_exc(limit=3)[-2500:] + API_HINT
         json.dump(out, open(out_path, "w")); return
+    if jobs.get("mode") == "lift":
+        _run_lift(ns, params0, norm, jobs, out)
+        json.dump(out, open(out_path, "w"), default=float)
+        return
     for ps in jobs["params"]:
         # Keep provenance per parameter set.  A program may call ``lut.at``
         # while checking corners, so the facade shares one record list with
@@ -78,6 +82,44 @@ def main(prog_path, jobs_path, out_path):
         except Exception:
             out["results"].append({"ok": False, "error": traceback.format_exc(limit=4)[-2500:] + API_HINT, "params": p})
     json.dump(out, open(out_path, "w"), default=float)
+
+
+LIFT_HINT = ("\n[API reminder] lift(p, lut, spec) must return (x, predictions) where x maps EVERY template "
+             "variable name to a number. Size devices with lut.size(dev, gm_id, L, Id, vds=..., vsb=...) -> DevOP "
+             "(fields W, L, Id, gm_id, vgs, vth, vdsat, gm, gds, cgg, cgd, cdd, ft, intrinsic_gain). "
+             "PARAMS = {name: (init, lo, hi)}.")
+
+
+def _run_lift(ns, params0, norm, jobs, out):
+    """Evaluate a fixed-topology intent-lifting program for each parameter set."""
+    if "lift" not in ns:
+        out["ok"] = False
+        out["error"] = "program defines no lift(p, lut, spec) function" + LIFT_HINT
+        return
+    names = list(jobs.get("variables", []))
+    for ps in jobs["params"]:
+        lut = dsl.LUT()
+        p = dict(params0); p.update(ps)
+        try:
+            res = ns["lift"](p, lut, jobs.get("spec", {}))
+            x, pred = (res if isinstance(res, tuple) else (res, {}))
+            if not isinstance(x, dict):
+                raise TypeError("lift() must return a dict of template variables as its first value")
+            xx = {}
+            for k, v in x.items():
+                fv = float(v)
+                if not math.isfinite(fv):
+                    raise ValueError(f"template variable {k} is not finite")
+                xx[str(k)] = fv
+            missing = [n for n in names if n not in xx]
+            pred = {k: (float(v) if isinstance(v, (int, float, np.floating)) and math.isfinite(float(v)) else None)
+                    for k, v in (pred or {}).items()}
+            stats = {"param_count": len(norm), "intent_calls": len(lut.intent_records),
+                     "intent_records": lut.intent_records, "missing": missing}
+            out["results"].append({"ok": True, "x": xx, "pred": pred, "params": p, "program_stats": stats})
+        except Exception:
+            out["results"].append({"ok": False, "error": traceback.format_exc(limit=4)[-2500:] + LIFT_HINT,
+                                   "params": p})
 
 
 if __name__ == "__main__":

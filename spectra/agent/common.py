@@ -21,7 +21,7 @@ class Budget:
 @dataclass
 class Ctx:
     task: dict
-    model: str = "gpt-6.1-sol"
+    model: str = "claude-sonnet-5-5"
     seed: int = 0
     budget: Budget = field(default_factory=Budget)
     method: str = ""

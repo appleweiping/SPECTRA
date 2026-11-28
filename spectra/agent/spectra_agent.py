@@ -7,6 +7,7 @@ from dataclasses import dataclass
 
 import numpy as np
 
+from ..opt.pvt import CornerExchange
 from ..opt.sizing import Var
 from ..sim.evaluate import NOMINAL, PVT, cond_name, spec_key, violation
 from . import diagnose, llm
@@ -36,7 +37,7 @@ class Config:
     use_diag: bool = True
     use_refine: bool = True
     use_knowledge: bool = True
-    pvt_strategy: str = "adaptive"     # adaptive | all_corners | nominal_only
+    pvt_strategy: str = "exchange"     # exchange | adaptive (v1) | all_corners | nominal_only
     refine_chunk: int = 80
     sens_max_params: int = 8
     minimal: bool = False              # SPECTRA-min: plan once, then intent-space CMA-ES with the whole budget
@@ -58,7 +59,7 @@ def _vars_from(params_spec, overrides=None):
 
 
 class Spectra:
-    def __init__(self, task, model="gpt-6.1-sol", seed=0, cfg: Config | None = None, budget=None, method="spectra"):
+    def __init__(self, task, model="claude-sonnet-5-5", seed=0, cfg: Config | None = None, budget=None, method="spectra"):
         self.cfg = cfg or Config()
         self.ctx = Ctx(task=task, model=model, seed=seed, method=method)
         if budget:
@@ -75,6 +76,7 @@ class Spectra:
         self.final_netlist = None
         self.active = [NOMINAL]
         self.refine_round = 0
+        self.cx = CornerExchange(task) if (task.get("robust") and self.cfg.pvt_strategy == "exchange") else None
 
     # ------------------------------------------------------------------ program execution
     def exec_program(self, params_list):
@@ -97,8 +99,13 @@ class Spectra:
         return r, None
 
     # ------------------------------------------------------------------ refinement in intent space
-    def refine(self, conds, budget, bounds=None, init=None):
-        """Active-set probes followed by CMA-ES inside a bounded trust region."""
+    def refine(self, conds, budget, bounds=None, init=None, score_fn=None):
+        """Active-set probes followed by CMA-ES inside a bounded trust region.
+
+        ``score_fn`` replaces the plain worst-condition violation; the corner
+        exchange passes its restricted objective (simulated active corners plus
+        forecast inactive corners) here.
+        """
         import cma
         from concurrent.futures import ThreadPoolExecutor
         vars_ = _vars_from(self.params_spec, bounds)
@@ -131,7 +138,15 @@ class Spectra:
         def ev_one(r):
             if not r["ok"]:
                 return None
-            return self.ctx.evaluate(r["netlist"], conds)
+            ev = self.ctx.evaluate(r["netlist"], conds)
+            if self.cx is not None and ev is not None and ev.status == "ok" and len(conds) > 1:
+                self.cx.learn(ev)
+            return ev
+
+        def score_of(ev):
+            if ev is None or ev.status != "ok":
+                return 20.0
+            return float(score_fn(ev)) if score_fn else float(ev.score)
 
         def run_batch(ps):
             out = self.exec_program(ps)
@@ -147,7 +162,7 @@ class Spectra:
         for p, r, ev in inc:
             used += len(conds)
             if ev is not None and ev.status == "ok":
-                best = (ev.score, p, r, ev)
+                best = (score_of(ev), p, r, ev)
         if best and best[3].passed:
             self.params = best[1]
             return best
@@ -171,14 +186,14 @@ class Spectra:
                 probe_scores = []
                 for p, r, ev in probe_res:
                     used += len(conds)
-                    sc = ev.score if ev is not None and ev.status == "ok" else 20.0
+                    sc = score_of(ev)
                     probe_scores.append(sc)
                     if ev is not None and ev.status == "ok" and (best is None or sc < best[0]):
                         best = (sc, p, r, ev)
                 self.ctx.log("refine_trace", round=self.refine_round, active_conditions=[str(c) for c in conds],
                              active_params=[v.name for v in vars_], radius=round(trust_radius, 4),
                              candidates=len(probes), probe_scores=[round(x, 4) for x in probe_scores],
-                             score_before=round(inc[0][2].score, 4) if inc and inc[0][2] is not None else None,
+                             score_before=round(score_of(inc[0][2]), 4) if inc and inc[0][2] is not None else None,
                              score_after=round(best[0], 4) if best else None)
         while not es.stop():
             n_left = (budget - used) // len(conds)
@@ -193,7 +208,7 @@ class Spectra:
             scores = []
             for p, r, ev in res:
                 used += len(conds)
-                sc = ev.score if (ev is not None and ev.status == "ok") else 20.0
+                sc = score_of(ev)
                 scores.append(sc)
                 if ev is not None and ev.status == "ok" and (best is None or sc < best[0]):
                     best = (sc, p, r, ev)
@@ -321,7 +336,9 @@ class Spectra:
         return ev, None
 
     # ------------------------------------------------------------------ robust stage
-    def robust_stage(self, netlist):
+    def robust_stage(self, netlist, ev_tt=None):
+        if self.cx is not None:
+            return self.robust_stage_exchange(netlist, ev_tt)
         ctx = self.ctx
         evP = ctx.evaluate(netlist, PVT)
         if evP.status == "budget":
@@ -363,6 +380,68 @@ class Spectra:
                         active.append(c)
         self.active = active
         return False, evP
+
+    def robust_stage_exchange(self, netlist, ev_tt=None):
+        """Risk-ordered corner exchange (see spectra.opt.pvt).
+
+        The TT-passing design is verified corner by corner in forecast risk
+        order; the first failing corners enter the active set; trust-region
+        refinement then minimizes the restricted objective and every candidate
+        that clears its active corners goes back to the separation oracle.
+        """
+        ctx, cx = self.ctx, self.cx
+        tt = ev_tt.per_cond.get(cond_name(NOMINAL)) if ev_tt is not None else None
+
+        def charged_for(net):
+            def charged(conds):
+                if ctx.sims_left() < len(conds):
+                    return None
+                return ctx.evaluate(net, conds)
+            return charged
+
+        passed, failing, results = cx.verify(charged_for(netlist), tt, {cond_name(NOMINAL): True})
+        ctx.log("corner_exchange_verify", stage="entry", passed=passed, simulated=len(results),
+                failing=[cond_name(c) for c in failing], active=[cond_name(c) for c in cx.active])
+        if passed:
+            self.final_netlist = netlist
+            return True, None
+        if not failing:
+            return False, None
+        cx.promote(failing, tt)
+        fail_ev = results.get(cond_name(failing[0]))
+        if fail_ev is not None:
+            self.last_analysis = (diagnose.analyze(self.task, fail_ev, cond=cond_name(failing[0]))
+                                  if self.cfg.use_diag else diagnose.failure_summary(self.task, fail_ev))
+        if not self.cfg.use_refine:
+            self.active = list(cx.active)
+            return False, fail_ev
+        rounds = 0
+        while rounds < 6 and ctx.sims_left() > len(cx.active) * 8 + 8:
+            rounds += 1
+            chunk = min(ctx.sims_left() - 8, max(self.cfg.refine_chunk, 16 * len(cx.active)))
+            best = self.refine(list(cx.active), chunk, score_fn=cx.restricted_score)
+            if not best or best[3] is None or best[3].status != "ok":
+                break
+            sc, p, r, ev = best
+            if not ev.passed:
+                # The restricted problem itself is not solved; hand back to the LLM.
+                fail_ev = ev
+                break
+            tt_b = ev.per_cond.get(cond_name(NOMINAL))
+            already = {name: all(v[1] for v in chk.values()) for name, chk in ev.checks.items()}
+            passed, failing, results = cx.verify(charged_for(r["netlist"]), tt_b, already)
+            ctx.log("corner_exchange_verify", stage=f"round{rounds}", passed=passed, simulated=len(results),
+                    failing=[cond_name(c) for c in failing], active=[cond_name(c) for c in cx.active])
+            if passed:
+                self.final_netlist = r["netlist"]
+                self.active = list(cx.active)
+                return True, None
+            if not failing:
+                break
+            cx.promote(failing, tt_b)
+            fail_ev = results.get(cond_name(failing[0]), fail_ev)
+        self.active = list(cx.active)
+        return False, fail_ev
 
     def pvt_report(self, evP):
         rows = ["Per-condition PVT results (only failing conditions):", "| condition | failing specs (value) |", "|---|---|"]
@@ -463,7 +542,7 @@ class Spectra:
                         if not task.get("robust"):
                             self.final_netlist, self.status = r["netlist"], "success"
                             break
-                        ok, evP = self.robust_stage(r["netlist"])
+                        ok, evP = self.robust_stage(r["netlist"], ev)
                         if ok:
                             self.final_netlist = self.final_netlist or r["netlist"]
                             self.status = "success"
@@ -540,7 +619,8 @@ class Spectra:
                     self.params.update({k: float(v) for k, v in init.items()
                                         if isinstance(v, (int, float)) and k in self.params_spec})
                 conds = self.active if task.get("robust") else [NOMINAL]
-                best = self.refine(conds, min(max(cfg.refine_chunk, 16 * len(conds)), ctx.sims_left()), bounds=bounds)
+                best = self.refine(conds, min(max(cfg.refine_chunk, 16 * len(conds)), ctx.sims_left()), bounds=bounds,
+                                   score_fn=(self.cx.restricted_score if self.cx is not None and len(conds) > 1 else None))
                 self.history.append(hist_line + f" -> refine (best {best[0]:.3f})" if best else hist_line + " -> refine (no result)")
             elif a == "refine" and not cfg.use_refine:
                 # Keep the no-refinement arm semantically distinct from an

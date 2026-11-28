@@ -1,7 +1,7 @@
 """Resumable, parallel benchmark runner.
 
 python -m scripts.run_bench --exp E1g --methods spectra,direct,genbo --seeds 0,1,2 [--tasks file] [--filter regex]
-       [--model gpt-6.1-sol] [--workers 6]
+       [--model claude-sonnet-5-5] [--workers 6]
 Each run -> results/raw/<exp>/<method>/<task_id>/s<seed>.json, including an INDEPENDENT final verification of the
 returned netlist at TT and (for robust tasks) at all 45 PVT conditions (not charged to the method's budget).
 """
@@ -46,10 +46,12 @@ def make_runner(method, model, strict_sizing=False):
     from spectra.baselines.direct import run_direct
     from spectra.baselines.genbo import run_genbo
     from spectra.baselines.oracle import run_oracle
-    from spectra.baselines.paper_sizing import RUNNERS as PAPER_RUNNERS
+    from spectra.baselines.paper_sizing import RUNNERS as _PR, ABLATION_RUNNERS as _AR
+    PAPER_RUNNERS = {**_PR, **_AR}
     abl = {"spectra": Config(), "spectra_nointent": Config(use_intent=False), "spectra_nodiag": Config(use_diag=False),
            "spectra_norefine": Config(use_refine=False), "spectra_noknow": Config(use_knowledge=False),
            "spectra_pvt_all": Config(pvt_strategy="all_corners"), "spectra_pvt_nominal": Config(pvt_strategy="nominal_only"),
+           "spectra_pvt_adaptive": Config(pvt_strategy="adaptive"),
            "spectra_min": Config(minimal=True)}
     if strict_sizing and method in PAPER_RUNNERS:
         return lambda task, seed: PAPER_RUNNERS[method](task, model=model, seed=seed,
@@ -57,6 +59,9 @@ def make_runner(method, model, strict_sizing=False):
     if method in abl:
         return lambda task, seed: Spectra(task, model=model, seed=seed, cfg=abl[method], budget=budget_for(task, strict_sizing),
                                           method=method).run()
+    if method == "amsgen":
+        from spectra.baselines.amsgen import run_amsgen
+        return lambda task, seed: run_amsgen(task, model=model, seed=seed, budget=budget_for(task, strict_sizing))
     if method == "direct":
         return lambda task, seed: run_direct(task, model=model, seed=seed, budget=budget_for(task, strict_sizing))
     if method == "genbo":
@@ -144,10 +149,11 @@ def main():
     ap.add_argument("--seeds", default="0")
     ap.add_argument("--tasks", default=str(ROOT / "data" / "bench" / "tasks.jsonl"))
     ap.add_argument("--filter", default="")
-    ap.add_argument("--model", default="gpt-6.1-sol")
+    ap.add_argument("--model", default="claude-sonnet-5-5")
     ap.add_argument("--workers", type=int, default=6)
     ap.add_argument("--strict-sizing", action="store_true",
                     help="Use the fixed-topology track budget of 300 simulation units for robust tasks too")
+    ap.add_argument("--shard", default="", help="i/n: run only jobs whose index modulo n equals i")
     a = ap.parse_args()
     tasks = [json.loads(l) for l in open(a.tasks)]
     if a.filter:
@@ -160,12 +166,16 @@ def main():
     seeds = [int(s) for s in a.seeds.split(",")]
     methods = a.methods.split(",")
     jobs = []
+    k = 0
+    shard = tuple(int(v) for v in a.shard.split("/")) if a.shard else None
     for t in tasks:          # interleave methods so partial results are comparable and load is mixed
         for s in seeds:
             for m in methods:
                 tag = m if m.startswith("oracle") else f"{m}@{a.model}"
                 out = RAW / a.exp / tag / t["id"] / f"s{s}.json"
-                if not out.exists():
+                mine = shard is None or k % shard[1] == shard[0]
+                k += 1
+                if mine and not out.exists():
                     jobs.append((m, tag, t, s, out))
     print(f"{len(jobs)} runs to do", flush=True)
     runners = {m: make_runner(m, a.model, strict_sizing=a.strict_sizing) for m in methods}

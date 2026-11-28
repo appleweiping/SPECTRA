@@ -1,14 +1,14 @@
 """Stateless LLM calls with a persistent cache.
 
-The project used to shell out to the Claude Code CLI.  Claude is no longer an
-allowed backend for this project, so calls now go through the OpenAI Python
-client.  The public :func:`call` contract and cache/usage record format remain
-unchanged; this keeps the experiment runners and cached results compatible.
+Two backends share one call/cache/usage contract:
 
-The OpenAI import is intentionally lazy.  Importing the rest of SPECTRA (for
-example to analyse old results) must still work on a machine without the
-optional ``openai`` package.  A clear ``LLMError`` is raised only when a GPT
-call is actually requested.
+* ``claude-*`` models run through the headless Claude Code CLI (``claude -p``)
+  with a replaced system prompt and no tools, so every call is a single
+  stateless completion.  This is the default backend for the 2027 study.
+* ``gpt-*`` models go through the OpenAI Python client (historical GPT-6.1-sol
+  runs, replayable from ``data/llm_cache``).
+
+Imports of either client are lazy, so analysis code works without them.
 """
 from __future__ import annotations
 
@@ -25,9 +25,7 @@ CACHE = Path(os.environ.get("SPECTRA_LLM_CACHE", ROOT / "data" / "llm_cache"))
 USAGE = ROOT / "results" / "llm_usage.jsonl"
 _lock = threading.Lock()
 _sem = threading.Semaphore(int(os.environ.get("SPECTRA_LLM_CONCURRENCY", "8")))
-# Aliases used by the run scripts.  Keep this table deliberately GPT-only: a
-# stale ``--model opus``/``claude-*`` invocation must fail instead of silently
-# sending data to the retired Claude backend.
+# Aliases used by the run scripts.
 MODELS = {
     "gpt": "gpt-6.1-sol",
     "openai": "gpt-6.1-sol",
@@ -38,7 +36,12 @@ MODELS = {
     "gpt5.1": "gpt-5.1",
     "gpt-5": "gpt-5",
     "gpt5": "gpt-5",
+    "sonnet": "claude-sonnet-5-5",
+    "opus": "claude-opus-5-5",
+    "haiku": "claude-haiku-5-5",
+    "fable": "claude-fable-5-2",
 }
+DEFAULT_MODEL = os.environ.get("SPECTRA_MODEL", "claude-sonnet-5-5")
 
 # USD per one million tokens.  The configured GPT-6.1-sol gateway does not
 # publish a USD tariff, so its default is deliberately zero rather than an
@@ -56,25 +59,23 @@ class LLMError(Exception):
     pass
 
 
-def call(prompt: str, system: str, model: str = "gpt-6.1-sol", run_tag: str = "", tag: str = "", timeout: int = 900,
+def call(prompt: str, system: str, model: str = DEFAULT_MODEL, run_tag: str = "", tag: str = "", timeout: int = 900,
          retries: int = 6, effort: str | None = None) -> dict:
     model_id = MODELS.get(model.lower(), model)
-    if model_id.lower().startswith("claude") or model.lower() in {"opus", "sonnet", "haiku", "fable"}:
-        raise LLMError(
-            f"Claude model '{model}' is disabled for this project. "
-            "Use a GPT alias such as --model gpt-6.1-sol or --model gpt-5.1."
-        )
-    if not (model_id.lower().startswith("gpt-") or model_id.lower().startswith(("o1", "o3", "o4"))):
-        raise LLMError(
-            f"Unsupported LLM model '{model}'. Use an OpenAI GPT model "
-            "(for example gpt-6.1-sol or gpt-5.1)."
-        )
+    is_claude = model_id.lower().startswith("claude")
+    if not (is_claude or model_id.lower().startswith("gpt-") or model_id.lower().startswith(("o1", "o3", "o4"))):
+        raise LLMError(f"Unsupported LLM model '{model}'. Use a claude-* or gpt-* model id.")
     key = hashlib.sha256(json.dumps([model_id, system, prompt, run_tag, effort]).encode()).hexdigest()
     cp = CACHE / key[:2] / f"{key}.json"
     if cp.exists():
         d = json.loads(cp.read_text())
         d["cached"] = True
         return d
+    if is_claude:
+        rec = _call_claude(prompt, system, model_id, timeout, retries, effort)
+        _store(cp, rec, tag, run_tag)
+        rec["cached"] = False
+        return rec
     try:
         from openai import OpenAI
     except ImportError as exc:  # pragma: no cover - exercised in deployment
@@ -151,15 +152,82 @@ def call(prompt: str, system: str, model: str = "gpt-6.1-sol", run_tag: str = ""
                "output_tokens": output_tokens,
                "cost_usd": round(cost, 8),
                "reported_models": [reported_model]}
-        cp.parent.mkdir(parents=True, exist_ok=True)
-        cp.write_text(json.dumps(rec))
-        with _lock:
-            USAGE.parent.mkdir(parents=True, exist_ok=True)
-            with open(USAGE, "a") as f:
-                f.write(json.dumps({"t": time.time(), "tag": tag, "run_tag": run_tag, **{k: v for k, v in rec.items() if k != "text"}}) + "\n")
+        _store(cp, rec, tag, run_tag)
         rec["cached"] = False
         return rec
     raise LLMError(f"LLM call failed after {retry_count} attempts: {last}")
+
+
+def _store(cp: Path, rec: dict, tag: str, run_tag: str) -> None:
+    cp.parent.mkdir(parents=True, exist_ok=True)
+    cp.write_text(json.dumps(rec))
+    with _lock:
+        USAGE.parent.mkdir(parents=True, exist_ok=True)
+        with open(USAGE, "a") as f:
+            f.write(json.dumps({"t": time.time(), "tag": tag, "run_tag": run_tag,
+                                **{k: v for k, v in rec.items() if k != "text"}}) + "\n")
+
+
+def _call_claude(prompt: str, system: str, model_id: str, timeout: int, retries: int,
+                 effort: str | None) -> dict:
+    """One stateless completion through the headless Claude Code CLI.
+
+    The default Claude Code system prompt is replaced by ``system`` and every
+    tool is disabled, so the call is a plain completion.  The prompt goes
+    through stdin to avoid argument-length limits.  The process runs in an
+    empty scratch directory so no project instructions are picked up.
+    """
+    import shutil
+    import subprocess
+    import tempfile
+    binary = os.environ.get("SPECTRA_CLAUDE_BIN") or shutil.which("claude")
+    if not binary:
+        raise LLMError("claude CLI not found; install Claude Code or set SPECTRA_CLAUDE_BIN")
+    cmd = [binary, "-p", "--model", model_id, "--system-prompt", system, "--tools", "",
+           "--output-format", "json", "--no-session-persistence", "--strict-mcp-config",
+           "--setting-sources", ""]
+    eff = effort or os.environ.get("SPECTRA_CLAUDE_EFFORT")
+    if eff:
+        cmd += ["--effort", eff]
+    request_timeout = int(os.environ.get("SPECTRA_CLAUDE_TIMEOUT", timeout))
+    retry_count = int(os.environ.get("SPECTRA_CLAUDE_RETRIES", retries))
+    last = ""
+    for attempt in range(retry_count):
+        t0 = time.time()
+        with _sem:
+            work = tempfile.mkdtemp(prefix="spectra_llm_")
+            try:
+                p = subprocess.run(cmd, input=prompt, capture_output=True, text=True,
+                                   timeout=request_timeout, cwd=work)
+            except subprocess.TimeoutExpired:
+                last = f"claude CLI timed out after {request_timeout}s"
+                p = None
+            finally:
+                shutil.rmtree(work, ignore_errors=True)
+        dt = time.time() - t0
+        if p is not None:
+            try:
+                d = json.loads(p.stdout)
+            except Exception:
+                d = None
+                last = f"unparseable CLI output (rc={p.returncode}): {(p.stdout or p.stderr)[-400:]}"
+            if d is not None:
+                text = d.get("result") or ""
+                if d.get("is_error") or not text.strip():
+                    last = f"CLI error: {str(d.get('result') or d.get('subtype'))[:400]}"
+                else:
+                    u = d.get("usage") or {}
+                    input_tokens = int(u.get("input_tokens", 0) or 0) + int(u.get("cache_read_input_tokens", 0) or 0) \
+                        + int(u.get("cache_creation_input_tokens", 0) or 0)
+                    output_tokens = int(u.get("output_tokens", 0) or 0)
+                    reported = list((d.get("modelUsage") or {}).keys()) or [model_id]
+                    return {"text": text, "model": model_id, "seconds": round(dt, 2),
+                            "input_tokens": input_tokens, "output_tokens": output_tokens,
+                            "cost_usd": round(float(d.get("total_cost_usd") or 0.0), 8),
+                            "reported_models": reported}
+        if attempt + 1 < retry_count:
+            time.sleep(min(240, 10 * 2 ** attempt))
+    raise LLMError(f"Claude CLI call failed after {retry_count} attempts: {last}")
 
 
 def _prices_for(model_id: str) -> tuple[float, float]:

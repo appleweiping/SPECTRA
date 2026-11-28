@@ -1,0 +1,16 @@
+# findings.md (append-only)
+
+- 2026-11-28: GPT-6.1-sol gateway used by the 2026 runs is unreachable from this environment; all
+  LLM-in-the-loop experiments are re-run on claude-sonnet-5-5 through the headless claude CLI
+  (`spectra/agent/llm.py`). Historical GPT rows stay in results/ as the v1 record.
+- 2026-11-28: v1 fixed-topology SPECTRA adapter never used intent programs and spent robust budget on
+  45-corner CMA-ES with population 4 (about six candidates per run); this explains its PVT deficit
+  against AnaFlow (0.194 vs 0.306). v2 adds intent lifting and risk-ordered corner exchange.
+- 2026-11-28: external robust rows in the v1 protocol stopped on the first three-corner proxy pass
+  (e.g. AnaFlow ldo-06 used 18 of 300 simulations). Protocol v2 gives every external row charged
+  45-condition acceptance with worst-corner promotion, so all rows spend their budget.
+- 2026-11-28: named competitor AMSnet-KG (arXiv 2411.13560, TODAES 2025): two case studies, no
+  baselines, TT only, SMIC 28 nm/Spectre, no released method code. Reproduced as `amsgen`.
+- 2026-11-28: venue check: DAC 2027 manuscript deadline (2026-11-18) has passed and DAC uses IEEE
+  templates; ICML 2027 full papers due 2027-01-22 (8 pages, impact + AI-disclosure statements);
+  ICCAD 2026 rules: 8 pages + 1 reference page, ACM template, double-blind.
