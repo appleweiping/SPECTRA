@@ -1,0 +1,10 @@
+\section{Related Benchmarks}
+\label{sec:related}
+
+\textbf{Functional generation suites.} AnalogCoder~\cite{lai2025analogcoder} introduced 24 netlist-generation tasks scored by functional checks with level-1 MOSFET models; AnalogCoder-Pro~\cite{lai2026analogcoderpro} and AnalogAgent~\cite{bao2026analogagent} extend this line to about 30 tasks with predictive 45\,nm models. Spec-driven op-amp suites~\cite{wang2025analogsage,habib2026aallm} add quantitative targets on SKY130 but only at the typical corner.
+
+\textbf{Sizing suites.} AnalogGym~\cite{li2024analoggym} packages 30 topologies with fixed testbenches, AMS-SizingBench~\cite{yu2026autosizer} 24 SKY130 circuits, and LOADBench~\cite{leibl2026loadbench} more than 100 op-amp topologies with Pareto data for learning tasks. They fix the topology and do not certify that a given target is reachable, and none states its tasks in natural language.
+
+\textbf{Agentic and transfer benchmarks.} The long-horizon design bench~\cite{adbench2026longhorizon} measures coding agents on 50 designer-written tasks with an isolated verifier, AnalogPortBench~\cite{rajabi2026analogportbench} evaluates cross-process porting with feasible and infeasible cases, SGAnalog~\cite{li2026sganalog} draws tasks from open tapeouts, and Razavi-Bench~\cite{zhang2026razavibench} and AMSbench~\cite{shi2025amsbench} test circuit reasoning and perception. Knowledge-graph datasets such as AMSnet-KG~\cite{shi2025amsnetkg} provide topologies without sized, simulated targets.
+
+\bench differs in three respects: every certified task carries an executable certificate, robust tasks are certified on all 45 PVT conditions, and the same tasks support both end-to-end synthesis from text and fixed-topology sizing under one budget and one verifier.

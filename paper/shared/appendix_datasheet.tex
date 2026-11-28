@@ -1,0 +1,17 @@
+% Shared appendix: datasheet (Gebru et al. format), condensed from docs/SPECTRA_BENCH_DATASHEET.md.
+\section{Datasheet}
+\label{app:datasheet}
+
+The machine-readable metadata are in \texttt{data/bench/croissant.json} (Croissant 1.0 with Responsible-AI fields).
+
+\textbf{Motivation.} The benchmark evaluates systems that turn a natural-language analog specification into a transistor-level SKY130 netlist. The netlist must meet quantitative targets at the typical condition and, for robust tasks, on all 45 process, temperature and supply conditions. Existing language-model analog benchmarks use level-1 device models, functional checks or typical-corner targets only. Sizing suites fix the topology and do not show that their targets can be met. The creators and funding sources are withheld for double-blind review.
+
+\textbf{Composition.} Each task is one JSON object. It holds the circuit family, the natural-language specification, testbench constants, a list of constraints (metric, comparator, value), a robustness flag, a difficulty tier and, for the fixed-topology view, the template name and its raw variable box. \bench~v1 has \NTasksTotal{} tasks over \NFamilies{} families. \NCertified{} of them are certified tasks derived from parametric reference templates, and the rest are practitioner tasks written from textbook specifications. \textsc{SPECTRA-Bench-H} has \NHeld{} tasks over \NHeldFamilies{} families: three 45-condition robust tasks and two near-frontier nominal tasks per family wherever certification succeeded. It was generated with seed 2027 after the reference agent was frozen, from design points that v1 does not use. The manifest \texttt{data/bench/heldout\_manifest.json} records the frozen commit, file digests and any slot that failed certification.
+
+\textbf{Certificates.} Every certified task carries a reference design that is hidden from agents. Re-simulated with ngspice-42 and the SKY130 BSIM4 models shipped in the repository, that design passes every constraint on the typical condition (nominal tasks) or on all 45 conditions (robust tasks). Practitioner tasks have no certificate. No layout or parasitic extraction is included. The data contain no personal or sensitive information.
+
+\textbf{Collection.} Each reference template was explored by random-scalarization CMA-ES. To derive a task, we picked a near-Pareto archive point under a random utility, refined it toward the feasibility frontier on its worst-case conditions, set targets with tier-dependent margins, rendered the targets to text and re-verified the reference. For the held-out suite, every slot draws a new utility and excludes archive points already used by v1.
+
+\textbf{Uses.} The benchmark is intended for comparing language-model agents, optimizers and hybrids under explicit model-call and simulation budgets, and for studying robust-closure strategies. It is not intended to certify silicon: all results are pre-layout and simulator-specific.
+
+\textbf{Distribution and maintenance.} Tasks, harness and aggregation scripts are released with the repository. The PDK model files keep their Apache-2.0 license and ngspice its BSD license. Task files are content-addressed in the manifests. New held-out suites are generated with new seeds and never overwrite earlier files.

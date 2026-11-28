@@ -16,7 +16,7 @@ Figure~\ref{fig:framework} shows the four modules of \sys. \emph{Executable desi
 
 \begin{figure*}[t]
 \centering
-\includegraphics[width=\textwidth]{../shared/figs/framework.pdf}
+\IfFileExists{../shared/figs/framework.pdf}{\includegraphics[width=\textwidth]{../shared/figs/framework.pdf}}{\fbox{\parbox[c][1.9in][c]{0.95\textwidth}{\centering Framework figure: produced from docs/FIGURE\_BRIEF.md}}}
 \caption{Overview of \sys. The language model writes an executable design-intent program; lookup tables turn its physical variables into SKY130 geometry; static checks and batch SPICE score the result; four-channel diagnosis feeds hierarchical repair; robust tasks pass through risk-ordered corner exchange before the independent 45-condition verifier.}
 \Description{Pipeline from specification to intent program, lookup-table sizing, SPICE evaluation, diagnosis, repair and corner exchange.}
 \label{fig:framework}
@@ -24,7 +24,7 @@ Figure~\ref{fig:framework} shows the four modules of \sys. \emph{Executable desi
 
 \subsection{Executable Design-Intent Programs}
 \label{sec:intent}
-\sys does not ask the model for transistor widths. The model writes a short Python program with two parts: a dictionary \texttt{PARAMS} of three to twelve bounded intent variables (inversion level $g_m/I_D$, channel length $L$, branch currents, compensation capacitance, zero-nulling ratio), and a function that turns one assignment $\mathbf{p}$ of those variables into a circuit. Devices are sized through pre-characterized BSIM4 tables of SKY130 covering five process corners and three temperatures on an $(L,V_{DS},V_{SB},V_{GS})$ grid. The call \texttt{lut.size}$(g_m/I_D,L,I_D,V_{DS},V_{SB})$ interpolates the table, inverts $g_m/I_D(V_{GS})$ on the moderate-to-strong-inversion branch, and returns
+\sys does not ask the model for transistor widths. The model writes a short Python program with two parts: a dictionary \texttt{PARAMS} of three to twelve bounded intent variables (inversion level $g_m/I_D$, channel length $L$, branch currents, compensation capacitance, zero-nulling ratio), and a function that turns one assignment $\mathbf{p}$ of those variables into a circuit. Devices are sized through pre-characterized BSIM4 tables of SKY130 covering five process corners and three temperatures on a grid over $L$, $V_{DS}$, $V_{SB}$ and $V_{GS}$. The call \texttt{lut.size} takes $g_m/I_D$, $L$, $I_D$, $V_{DS}$ and $V_{SB}$, interpolates the table, inverts $g_m/I_D(V_{GS})$ on the moderate-to-strong-inversion branch, and returns
 \begin{equation}
 W = W_{\mathrm{ref}}\,\frac{I_D}{J_D^{\star}(g_m/I_D,\,L,\,V_{DS},\,V_{SB})}
 \label{eq:lut}

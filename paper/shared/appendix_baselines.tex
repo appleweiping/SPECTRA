@@ -1,0 +1,34 @@
+% Shared appendix: baseline re-implementation details (input from all three manuscripts).
+\section{Baseline Re-implementations}
+\label{app:baselines}
+
+None of the external systems releases code that runs on SKY130 under a fixed simulation budget, and AMSnet-KG releases no code at all. We therefore re-implemented each system on the \sys interface (\texttt{spectra/baselines/}). Each re-implementation keeps the published control flow. The parts that a common budget and a common simulator force us to change are listed below. All rows call the same backbone through the same client, are charged in the same locked evaluator, and are scored by the same verifier.
+
+\textbf{Shared context.} Every model-based fixed-topology row receives the same prompt context as \sys's lifting prompt: the template description and builder source, the raw variable bounds, the testbench constants, a one-page PDK sheet, the family knowledge cards, the names of the specified metrics and, for robust tasks, the robustness note. The $g_m/I_D$ lookup-table API is the only resource that only \sys receives, and it is part of the method under test.
+
+\textbf{Shared corner protocol.} On robust tasks, every row simulates candidates on an active condition set that starts at TT. A candidate that passes its active set is verified on the remaining conditions, four at a time, in the order given by the online corner-shift forecast. Verification stops at the first failing batch, and failing conditions join the active set (capacity six). This is the generic part of \sys's corner exchange. The forecast guard band in the search objective is withheld from the baselines, as are intent programs, diagnosis and repair. We adopted the shared protocol after a first review round showed that rows which stop at the first candidate passing three screening corners leave most of the budget unused and then fail the 45-condition verifier.
+
+\begin{table}[h]
+\centering
+\caption{Fixed-topology rows. ``Calls'' is the number of model calls the row's control flow uses within the 12-call cap; budgets are 300 condition units for every row.}
+\label{tab:app-rows}
+\small
+\begin{tabular}{@{}p{0.17\linewidth}p{0.48\linewidth}p{0.29\linewidth}@{}}
+\toprule
+Row & Control flow kept from the paper & Adaptation \\
+\midrule
+AnalogCoder~\cite{lai2025analogcoder} & model proposes sizes, simulator feedback, model revises; no optimizer & parameters of a frozen template instead of free netlist text; all 12 calls \\
+ADO-LLM~\cite{yin2024adollm} & five model-seeded points, GP-UCB, two model proposals injected periodically & GP over unit-scaled raw variables \\
+AnaFlow~\cite{ahmadzadeh2025anaflow} & analyst plan, adaptive TPE rounds of 36 candidates, critic narrows the sampling region & single model plays the analyst and critic roles \\
+Artisan~\cite{chen2024artisan} & domain plan, CMA-ES tuning in rounds of 60 candidates, re-plan when tuning stalls & applied to all families, not only op-amps \\
+AutoSizer~\cite{yu2026autosizer} & outer loop builds a search region, inner TPE loop, reflection with region-edge hits & inner loop gets half of the remaining budget \\
+ATLAS~\cite{oh2026atlas} & Latin-hypercube exploration, then frontier/bridge acquisition & no model calls, as in the paper \\
+GLOVA~\cite{kim2025glova} & risk-aware initialization, global then local search around the incumbent & the RL policy is replaced by an adaptive Gaussian search, since policy training does not fit a per-task budget \\
+TPE / CMA-ES & Optuna TPE~\cite{akiba2019optuna,bergstra2011tpe}; restarted CMA-ES~\cite{hansen2016cma} & start at the box centre \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\textbf{End-to-end rows.} The AnalogCoder-style generator writes a sized netlist and revises it from simulation feedback, operating-point problems and spec results until calls or units run out. The Gen+TPE row follows AnalogCoder-Pro~\cite{lai2026analogcoderpro}. The model writes a parameterized netlist with variable ranges, TPE sizes it, and the model regenerates the topology from the best result, for up to three rounds. The AMSnet-KG-style row~\cite{shi2025amsnetkg} keeps the published three stages. (i) The model writes a block-level strategy and retrieves a topology from a knowledge graph. (ii) TPE sizes the retrieved topology over its symmetry-reduced variables. (iii) When the targets are missed, the model receives the achieved metrics as a solved example and regenerates the topology. Our knowledge graph is the family's library of annotated parametric templates. These include the templates that certified the benchmark targets, so this row has privileged topology access, and we flag this next to its results. \textsc{SPECTRA}-min plans once and spends the whole budget on intent-space CMA-ES, without diagnosis, repair or corner forecasts. All end-to-end rows use the shared corner protocol on robust tasks.
+
+\textbf{What we did not reproduce.} We do not reproduce the vision inputs of AnalogCoder-Pro, the multi-agent message passing of AnaFlow beyond role prompts, or any component that requires offline training: GLOVA's policy, or the learned surrogates and policies of RL-based sizing methods. Each of these would need either data we do not have on SKY130 or compute outside the per-task budget. Our comparison is therefore a comparison of control flows under equal information and equal budgets. It does not reproduce the published numbers.

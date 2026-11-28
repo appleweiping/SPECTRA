@@ -1,0 +1,49 @@
+\section{Method}
+\label{sec:method}
+
+\subsection{Problem: budgeted robust design with program actions}
+\label{sec:problem}
+A task specifies constraints $\mathcal{S}=\{(s,\circ_s,\tau_s)\}$ on simulated metrics and a finite scenario set $\mathcal{C}$ (here 45 process--temperature--supply conditions, or the single typical condition for nominal tasks). A simulator maps a netlist $N$ and a scenario $c$ to metrics $m_{s,c}(N)$; each call costs one unit, and an agent may spend at most $B_{\mathrm{sim}}$ units and $B_{\mathrm{LLM}}$ language-model calls. With normalized shortfalls $v_s\ge 0$ (decade gap for scale quantities, relative gap otherwise, capped at 2), the goal is
+\begin{equation}
+\text{find } N \text{ such that } V_{\mathcal{C}}(N)=\max_{c\in\mathcal{C}}\sum_{s}v_s\big(m_{s,c}(N)\big)=0 .
+\label{eq:goal}
+\end{equation}
+Equation~\eqref{eq:goal} is a robust constraint-satisfaction problem with an expensive black-box oracle and a finite scenario index. Two design choices decide how hard it is in practice: \emph{what the agent outputs} and \emph{which scenarios it pays to simulate}.
+
+\textbf{Program actions.} Instead of a netlist or a vector of device widths, the agent outputs a program $P=(\Theta,f_P)$: a box $\Theta\subset\mathbb{R}^d$ of interpretable intent variables (inversion level $g_m/I_D$, channel length, branch currents, compensation ratios) with $d$ typically 3--12, and a deterministic map $f_P:\Theta\to\mathcal{N}$ that builds a netlist by querying device lookup tables. $f_P$ also returns predicted metrics $\hat m(\theta)$. The search then runs over $\theta\in\Theta$, and every candidate is produced by re-executing $f_P$, so structural relations written in the program (matched pairs, current mirrors whose ratios equal the current budget, compensation resistors that track a transconductance) hold for every point the optimizer visits. On a frozen schematic $N(\mathbf{w})$ with raw variables $\mathbf{w}\in\mathcal{W}$, the program is a lifting $f_P:\Theta\to\mathcal{W}$ instead.
+
+\subsection{The agent loop}
+\label{sec:loop}
+\textsc{SPECTRA} alternates two kinds of steps. A \emph{model step} (one LLM call) receives the task, the current program and a structured diagnosis, and returns either a new program (\textsc{Edit}) or a revised parameter box and incumbent (\textsc{Refine}). A \emph{search step} (no LLM call) spends simulation units on $\theta$: a global Tree-structured Parzen Estimator stage when the incumbent is far from feasibility, otherwise trust-region CMA-ES around the incumbent. An \textsc{Edit} is kept only if a short global trial of the new program beats the old incumbent, which makes structural moves monotone in the search objective. The diagnosis has four deterministic channels: per-constraint shortfalls, operating-region margins of every transistor, discrepancies between $\hat m$ and simulation, and an attribution of the objective to intent variables obtained by least squares over the candidates already simulated (no extra cost).
+
+\subsection{Risk-ordered corner exchange}
+\label{sec:cx}
+Simulating all of $\mathcal{C}$ for each candidate multiplies the cost of search by $|\mathcal{C}|$. We instead maintain an active set $A\subseteq\mathcal{C}$, starting from the typical condition, and treat the remaining scenarios as lazily generated constraints.
+
+\textbf{Main-effects scenario model.} Write $g_s$ for the transform in which $v_s$ is linear. For scenario $c$ with process $p(c)$, temperature $t(c)$ and supply $u(c)$ we model the shift relative to the typical condition as
+\begin{equation}
+g_s(m_{s,c})-g_s(m_{s,\mathrm{TT}})=\alpha_{s,p(c)}+\beta_{s,t(c)}+\gamma_{s,u(c)}+\varepsilon ,
+\label{eq:shift}
+\end{equation}
+eight coefficients per constraint, fitted by ridge regression to every non-typical scenario simulated so far in the run. Given a typical-condition measurement, Eq.~\eqref{eq:shift} yields a forecast $\hat V_c$ for every scenario.
+
+\textbf{Search objective.} A candidate is simulated on $A$ only and scored by $J_A(\theta)=\max\big(\max_{c\in A}V_{\{c\}}(\theta),\,\lambda\max_{c\notin A}\hat V_c(\theta)\big)$ with $\lambda=0.7$; the forecast term penalizes thin margins on scenarios that have not been simulated.
+
+\textbf{Separation oracle.} A candidate with $V_A=0$ is simulated on $\mathcal{C}\setminus A$ in decreasing order of $\hat V_c$, in batches of $b=4$, stopping at the first batch that contains a violation; the violated scenarios join $A$ (capacity 6, lowest-forecast member evicted).
+
+\begin{proposition}[Oracle cost]
+\label{prop:cost}
+Let a candidate violate a nonempty set $F$ of the $n$ unsimulated scenarios and let $r_\pi=\min_{c\in F}\mathrm{rank}_\pi(c)$ under order $\pi$. The oracle simulates $b\lceil r_\pi/b\rceil\le r_\pi+b-1$ scenarios before rejecting it, and exactly $n$ before accepting a feasible candidate. If $\pi$ is a uniformly random order, $\mathbb{E}[r_\pi]=(n+1)/(|F|+1)$.
+\end{proposition}
+
+The proof is in Appendix~\ref{app:proofs}. A random order already cuts the expected cost of a rejection by about a factor $|F|+1$ relative to a full sweep; an order that places a violated scenario early does better, and Section~\ref{sec:analysis} measures $r_\pi$ for forecast, prior and random orders.
+
+\begin{proposition}[Finite termination]
+\label{prop:term}
+Suppose the active set is uncapped and $\lambda=0$, and the inner search returns a $\theta$ with $V_A(\theta)=0$ whenever one exists in $\Theta$. Then after at most $|\mathcal{C}|-1$ rejections the loop either returns a $\theta$ with $V_{\mathcal{C}}(\theta)=0$ or certifies that no $\theta\in\Theta$ satisfies the current active set, hence none satisfies $\mathcal{C}$.
+\end{proposition}
+
+This is the classical exchange argument for semi-infinite programs~\cite{blankenship1976infinitely,hettich1993semi} restricted to a finite index set. The practical algorithm departs from its assumptions (capped $A$, $\lambda>0$, approximate inner search, a hard budget), so we use the proposition only as a sanity check of the design and evaluate the algorithm empirically.
+
+\subsection{Budget accounting}
+No component is trained offline. Every simulated scenario, including finite differences and verification batches, is charged to $B_{\mathrm{sim}}$; every model request to $B_{\mathrm{LLM}}$. Lookup tables are characterized once per process and are not charged. The returned design is re-simulated by an independent verifier outside the budget.

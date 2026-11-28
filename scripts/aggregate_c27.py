@@ -113,12 +113,17 @@ def _mean(x):
 
 def summarize(exp, tasks, methods, seeds, model, ref, budgets=(25, 50, 100, 150, 200, 300, 450, 600)):
     rows, cells = {}, {}
+    src = {}
+    for spec in methods:                       # "method" or "method:EXP" (paired reference from another matrix)
+        name, _, other = spec.partition(":")
+        src[name] = other or exp
+    methods = list(src)
     for m in methods:
-        mm = model if not m.startswith("classical") else model
+        mm = model
         recs = {}
         for tid in tasks:
             for s in seeds:
-                r = record(exp, m, mm, tid, s)
+                r = record(src[m], m, mm, tid, s)
                 if r is not None:
                     recs[(tid, s)] = r
         cells[m] = recs
@@ -191,7 +196,7 @@ def summarize(exp, tasks, methods, seeds, model, ref, budgets=(25, 50, 100, 150,
                 wp = None
             p = wp if wp is not None else sign_p(tw, tl)
             tests[m] = {"common": len(common), "wins": w, "losses": l, "ties": t, "sign_p": sign_p(w, l),
-                        "task_wins": tw, "task_losses": tl, "task_sign_p": sign_p(tw, tl), "wilcoxon_p": wp,
+                        "task_wins": tw, "task_losses": tl, "task_n": len(per_task), "task_sign_p": sign_p(tw, tl), "wilcoxon_p": wp,
                         "mean_task_diff": float(np.mean(list(per_task.values()))) if per_task else None,
                         "diff_ci": template_ci(tasks, per_task) if per_task else None}
             ps.append(p)

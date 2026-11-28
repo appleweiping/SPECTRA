@@ -1,0 +1,34 @@
+% Shared appendix: implementation details and hyperparameters of SPECTRA (input from all manuscripts).
+\section{Implementation Details}
+\label{app:impl}
+
+\textbf{Lookup tables.} The $g_m/I_D$ tables were extracted from the SKY130 BSIM4 models with ngspice~\cite{ngspice42} for both 1.8\,V device types at every process corner (TT, FF, SS, SF, FS) and temperature ($-40$, 27, 125$^\circ$C). Each table is a grid of 11 channel lengths (0.15--4\,\textmu m), 10 drain--source voltages (0.05--1.8\,V), 5 source--bulk voltages (0--0.8\,V) and 181 gate--source voltages (10\,mV steps). It stores $I_D$, $g_m$, $g_{ds}$, $g_{mbs}$, $V_{th}$, $V_{dsat}$ and five capacitances for a reference width. \texttt{lut.size(type, gm\_id, L, Id, vds, vsb)} interpolates the table, scales the width to the requested current, splits wide devices into fingers of at most 5\,\textmu m, and returns the width together with the predicted small-signal parameters.
+
+\textbf{Sandbox.} Intent programs run in a separate process with a 60\,s timeout. The namespace holds a whitelist of built-ins, \texttt{math}, \texttt{numpy}, the \texttt{lut} module and a netlist builder; import statements and dunder attribute access are rejected before execution, and the program returns either a netlist (end-to-end view) or a dictionary of template variables (fixed-topology view, \texttt{lift}). A program that raises an exception, produces an ERC error or leaves a variable outside its bound is reported back to the model with the message; such a failure costs no simulation units.
+
+\begin{table}[h]
+\centering
+\caption{Hyperparameters of \sys, fixed on the development split before the held-out suite was generated. Coordinates are scaled to $[0,1]$ per parameter; $d$ is the number of searched parameters; $s$ is the score of the incumbent (0 means all active conditions pass).}
+\label{tab:app-hparams}
+\small
+\begin{tabular}{@{}p{0.32\linewidth}p{0.62\linewidth}@{}}
+\toprule
+Component & Setting \\
+\midrule
+Budget & 12 model calls; 300 condition units (600 for robust end-to-end tasks) \\
+Search tranche & $\max(8a, \min(48a, R/2))$ units on robust tasks and $\max(8, \min(60, R/2))$ on nominal tasks, with $a$ active conditions and $R$ units remaining \\
+Global stage & Optuna multivariate TPE on the first tranche and after a stall far from feasibility ($s \ge 1.5$); $\min(8,\max(3,n/4))$ start-up trials for a tranche of $n$ candidates \\
+Trust-region CMA-ES & initial radius 0.32; $\times1.25$ on improvement (cap 0.4), $\times0.7$ otherwise (floor 0.08); radius 0.5 when $s \ge 1.5$; step size $\max(0.04, r/2)$; population $\max(6,\min(10, 4+\lfloor 3\ln d\rfloor))$ \\
+Score & worst normalized violation over the active set, capped at 2, plus $0.25\cdot\sum\log(1+\text{excess})$ beyond the cap \\
+Guard band & $J_A = \max(\text{simulated}, \text{forecast on } A, 0.7\cdot\text{forecast on the rest})$ \\
+Repair & one model call after every tranche (at most 10); a structural \textsc{Edit} gets a TPE trial of at most $\min(8a, R/4)$ units and is kept only if it improves on the incumbent \\
+Raw polish & after two tranches without improvement or when fewer than 25\% of units remain; radius 0.12 (0.5 if $s \ge 1$) in the raw variable box \\
+Corner-shift model & per metric, ridge regression ($\lambda=0.3$) on one-hot process (5), temperature (3) and supply (3) main effects, refitted after every simulated condition \\
+Corner exchange & active-set capacity 6; verification batches of 4; forecast order, falling back to the designer prior before the first fit \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\textbf{Designer prior.} Before any condition has been simulated, the verification order ranks conditions by a fixed prior: low supply first, then slow and skewed process corners, then temperature extremes. Both the forecast order and the guard band reduce to this prior when no data are available, which is why the ``no forecast'' ablation isolates the learned model.
+
+\textbf{Compute.} Simulations use ngspice~42~\cite{ngspice42} with the SkyWater SKY130 models~\cite{sky130pdk}. Each run is single-threaded except for simulator calls, which share a per-machine slot pool equal to the number of cores. Model calls go to the vendor API through the official command-line client with tools disabled, no session persistence and an empty settings source, so that no local configuration or memory reaches the model. Responses are cached by prompt digest for exact replay; a cell whose calls fail after retries is deferred and re-run rather than scored.

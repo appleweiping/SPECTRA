@@ -1,0 +1,22 @@
+% Shared appendix: reproducibility (commands, versions, compute, licenses).
+\section{Reproducibility}
+\label{app:repro}
+
+\textbf{Software.} ngspice-42 with KLU, the SkyWater SKY130 1.8\,V BSIM4 models shipped in the repository, Python 3.13, NumPy 2.5, SciPy 1.18, Optuna 5.1 and \texttt{cma} 4.6. Model calls use \texttt{claude-sonnet-5-5}; the backbone study adds \texttt{claude-haiku-5-5} and \texttt{claude-opus-5-5}.
+
+\textbf{Commands.} One matrix cell is one (method, task, seed) triple. The fixed-topology matrix on the held-out suite is produced by
+{\small
+\begin{verbatim}
+python3 -m scripts.run_bench --exp H27_FIX --strict-sizing \
+  --methods spectra,analogcoder,ado_llm,anaflow,artisan,\
+autosizer,atlas,glova,classical_tpe,classical_cmaes \
+  --seeds 0,1,2 \
+  --tasks data/bench/heldout_sizing_tasks.jsonl
+\end{verbatim}}
+and the end-to-end matrix by the same command with \texttt{--exp H27\_E2E}, \texttt{--methods spectra,direct,genbo,amsgen,spectra\_min} and \texttt{--tasks data/bench/heldout\_tasks.jsonl}. Every cell is written to \texttt{results/raw/<EXP>/<method>@<model>/<task>/s<seed>.json}. Each cell stores the final netlist, the full event log, budget counters, token counts and an evidence record. The evidence record holds the task and netlist digests, the simulator version, the model identifier, the seed, the budget, the lifecycle states and the independent verifier's per-condition metrics. \texttt{scripts/aggregate\_c27.py} computes every table and test in the paper from these files. \texttt{scripts/c27\_numbers.py} writes every number quoted in the text to a single macro file, so the manuscript contains no hand-copied results.
+
+\textbf{Seeds and replay.} Seeds 0--2 control the optimizer samplers. Model responses are cached under a digest of the model, prompts, method, task, seed and call index, so a cell can be replayed exactly from the cache; the released cache covers every reported cell.
+
+\textbf{Compute.} Cells ran on cloud containers with 4 vCPUs (Intel Xeon, 2.1\,GHz) and 16\,GB of memory, with simulator concurrency limited to the core count. The full study comprises \NRunCells{} cells, \NLLMCallsTotal{} model calls, \NTokensTotal{} tokens and \NSimUnitsTotal{} simulated condition units. Per-method averages of calls, units, tokens and wall time are listed in Table~\ref{tab:app-cost}.
+
+\textbf{Licenses.} SKY130 models: Apache-2.0. ngspice: BSD. Optuna: MIT. \texttt{cma}: BSD-3-Clause. AnalogGym decks, where used: BSD-3-Clause. The cited systems are re-implemented from their papers; no third-party code is included.

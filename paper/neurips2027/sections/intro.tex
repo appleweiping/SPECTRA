@@ -1,0 +1,13 @@
+\section{Introduction}
+\label{sec:intro}
+
+Analog circuit design is becoming a test bed for language-model agents: the agent reads a specification, proposes a circuit, runs a simulator and revises. Progress in such settings depends on what the benchmark asks for. Most current analog benchmarks ask for less than designers need. Netlist-generation suites score functional behaviour with idealized device models~\cite{lai2025analogcoder,bao2026analogagent}; spec-driven suites check quantitative targets only at the typical operating point~\cite{wang2025analogsage,habib2026aallm}; sizing suites fix the topology and do not show that their targets can be met~\cite{li2024analoggym,yu2026autosizer}. A circuit that passes at 27$^\circ$C and 1.8\,V can fail at 1.62\,V on a slow process corner, and a benchmark that does not look there rewards it anyway. Budgets are also reported inconsistently: some methods spend thousands of simulations, others a few dozen, and corner simulations are often not counted.
+
+We introduce \bench, a benchmark of natural-language analog synthesis tasks on the open SkyWater SKY130 process that addresses these gaps.
+\begin{itemize}[leftmargin=*,topsep=1pt,itemsep=1pt]
+\item \textbf{Certified, PVT-robust tasks.} \NTasksTotal{} tasks over \NFamilies{} circuit families, \NCertified{} of them derived from parametric reference designs that were re-simulated against the final targets; robust tasks are certified on all 45 process, temperature and supply conditions.
+\item \textbf{A held-out suite with provenance.} \textsc{SPECTRA-Bench-H} (\NHeld{} tasks, \NHeldRobust{} robust) is generated after the reference agent was frozen, from design points never used by \bench, with a manifest that records the frozen commit and file digests.
+\item \textbf{A strict evaluation harness.} Simulation budgets in condition units, a 12-call model budget, an independent verifier, shared context and a shared corner protocol for all methods, and pre-registered task-level statistics.
+\item \textbf{A twelve-method study.} Seven published sizing frameworks re-implemented on a common interface, two classical optimizers, three end-to-end agents including the AMSnet-KG approach~\cite{shi2025amsnetkg}, and the \sys reference agent, evaluated with three seeds on both the fixed-topology and the end-to-end views.
+\end{itemize}
+The study shows that robust closure separates methods far more than typical-corner success does, that methods which stop at the first candidate passing a few screening corners fail full verification, and that representing designs as executable intent programs is the strongest single factor on the held-out suite (\S\ref{sec:results}).

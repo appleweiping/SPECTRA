@@ -5,10 +5,10 @@
 | DEV24_LHS / DEV24_TPE | Sanity | global-stage variant selection | spectra (lhs vs tpe) | dev24 | closure, PVT | MUST | done | TPE selected |
 | H27_FIX | Main | C-main-FT | spectra + 7 "-style" rows + TPE + CMA-ES, 3 seeds | held-out 60 | closure, TT, PVT, viol., sims, calls | MUST | running (6 worker shards) | protocol v2 |
 | H27_E2E | Main | C-main-E2E | spectra, AnalogCoder-style, Gen+TPE, AMSnet-KG-style, SPECTRA-min, 3 seeds | held-out 60 | closure, TT, PVT | MUST | running (3 worker shards) | 300/600 units |
-| H27_FIXABL_A | Decision ablations | component contribution | no intent / no diag / no cards / no refine / no polish, seeds 0-1 | held-out 60 | closure, sims | MUST | queued | |
-| H27_FIXABL_P | Decision ablations | corner-exchange mechanism | no guard / random order / no forecast / fixed-3 / full grid, seeds 0-1 | held-out robust 36 | PVT success, verification cost | MUST | queued | |
-| H27_E2EABL | Decision ablations | end-to-end components | no intent / no diag / no refine / no cards / v1 adaptive PVT, seed 0 | held-out 60 | closure | MUST | queued | |
-| H27_BB | Polish | backbone generalization | spectra, anaflow, autosizer (FT); spectra, direct (E2E) with haiku-5-5 and opus-5-5, seed 0 | held-out 60 | closure | MUST | queued | |
+| H27_FIXABL_A | Decision ablations | component contribution | no intent / no diag / no cards / no refine / no polish, seeds 0-1 | held-out 60 | closure, sims | MUST | running (3 worker shards) | |
+| H27_FIXABL_P | Decision ablations | corner-exchange mechanism | no guard / random order / no forecast / fixed-3 / full grid, seeds 0-1 | held-out robust 36 | PVT success, verification cost | MUST | running (3 worker shards) | |
+| H27_E2EABL | Decision ablations | end-to-end components | no intent / no diag / no refine / no cards / v1 adaptive PVT, seed 0 | held-out 60 | closure | MUST | running (2 worker shards) | |
+| H27_BB | Polish | backbone generalization | spectra, anaflow, autosizer (FT); spectra, direct (E2E) with haiku-5-5 and opus-5-5, seed 0 | held-out 60 | closure | MUST | running (4 workers: H27_BB_FT, H27_BB_E2E x 2 models) | |
 | H27_E6 | Analysis | corner-shift forecast accuracy and oracle cost | forecast vs prior vs random order | TT-passing robust designs from H27_FIX | Spearman, top-3 recall, first-fail rank | MUST | after H27_FIX | scripts/corner_forecast_eval.py |
 | H27_MC | Analysis | mismatch yield | PVT-closed designs, 100 Pelgrom samples | held-out robust | yield | MUST | after H27_FIX | scripts/mc_yield_h27.py |
 | AG_FIX | Transfer | third-party benchmark | spectra + top rows | AnalogGym amplifiers (16 topologies) | closure, PVT | MUST | integration in progress | subagent worktree |

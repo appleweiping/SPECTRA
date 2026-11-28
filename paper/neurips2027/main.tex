@@ -1,0 +1,51 @@
+\documentclass{article}
+% NeurIPS 2027 Evaluations & Datasets track. The 2027 style file has not been released; this uses the
+% official 2026 kit (neurips_2026.sty, unmodified) and will be switched to neurips_2027.sty on release.
+\usepackage[eandd]{neurips_2026}
+
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage{hyperref}
+\usepackage{url}
+\usepackage{booktabs}
+\usepackage{amsfonts,amsmath,amssymb,amsthm}
+\newtheorem{proposition}{Proposition}
+\usepackage{nicefrac}
+\usepackage{microtype}
+\usepackage{xcolor}
+\usepackage{graphicx}
+\usepackage{multirow}
+\usepackage{enumitem}
+\usepackage{xspace}
+
+\input{../shared/c27_numbers}
+\newcommand{\sys}{\textsc{SPECTRA}\xspace}
+\newcommand{\bench}{\textsc{SPECTRA-Bench}\xspace}
+
+\title{SPECTRA-Bench: Certified Natural-Language Benchmarks for\\PVT-Robust Transistor-Level Analog Synthesis}
+
+\author{Anonymous Author(s)}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+\input{sections/abstract}
+\end{abstract}
+
+\input{sections/intro}
+\input{sections/related}
+\input{sections/benchmark}
+\input{sections/harness}
+\input{sections/results}
+\input{sections/conclusion}
+
+\bibliographystyle{plainnat}
+\bibliography{../refs}
+
+\appendix
+\input{sections/appendix}
+
+\input{checklist_filled}
+
+\end{document}

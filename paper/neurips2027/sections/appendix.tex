@@ -1,0 +1,29 @@
+% NeurIPS 2027 E&D appendix. Shared parts live in ../shared; results-dependent parts follow the results.
+\section{Reference Agent}
+\label{app:agent}
+
+\sys is the reference agent shipped with the harness. We summarize the parts that the benchmark analysis relies on; the implementation is part of the code release.
+
+\textbf{Program actions.} The model writes an executable design-intent program. Its few parameters (inversion level $g_m/I_D$, channel length, branch currents, compensation ratios) are mapped to device sizes through SKY130 lookup tables, and the program also returns predicted metrics. On the fixed-topology view the program maps its parameters to the template's raw variables. A numerical optimizer searches the program's parameters, re-executing the program for every candidate, and the model is called after each search tranche to rewrite the program or narrow its parameter box from a four-channel diagnosis.
+
+\textbf{Corner exchange.} Candidates are simulated on an active set $A$ of conditions that starts at TT. A main-effects model of the per-metric shift from TT (process, temperature and supply effects, ridge-fitted within the run) forecasts the other conditions. The forecast enters the search objective as a guard band and orders an early-exit verification oracle. The oracle simulates the unsimulated conditions in batches of $b=4$ and stops at the first batch with a violation. Violated conditions join $A$.
+
+\begin{proposition}[Oracle cost]
+\label{prop:cost}
+Let a candidate violate a nonempty set $F$ of the $n$ unsimulated conditions and let $r_\pi$ be the rank of the first violated condition under order $\pi$. The oracle simulates $b\lceil r_\pi/b\rceil\le r_\pi+b-1$ conditions before rejecting the candidate and exactly $n$ before accepting a feasible one. For a uniformly random order, $\mathbb{E}[r_\pi]=(n+1)/(|F|+1)$.
+\end{proposition}
+
+\begin{proposition}[Finite termination]
+\label{prop:term}
+Suppose the active set is uncapped, the guard band is off, and the inner search returns a candidate that satisfies $A$ whenever one exists. Then after at most $|\mathcal{C}|-1$ rejections the loop either returns a candidate that satisfies every condition in $\mathcal{C}$ or certifies that no candidate in the search box satisfies $\mathcal{C}$.
+\end{proposition}
+
+Proposition~\ref{prop:cost} explains why the shared corner protocol that all baselines use costs little when a candidate fails. Proposition~\ref{prop:term} is the classical exchange argument~\cite{blankenship1976infinitely,hettich1993semi}. The practical agent departs from its assumptions (capped active set, guard band, approximate search, hard budget), so we use it only as a design check.
+
+\input{../shared/appendix_proofs}
+\input{../shared/appendix_datasheet}
+\input{../shared/appendix_repro}
+\input{../shared/appendix_baselines}
+\input{../shared/appendix_impl}
+\input{../shared/appendix_limitations}
+% results-dependent appendices (per-family tables, cost table tab:app-cost, unfavorable results) are added after the matrices finish

@@ -61,7 +61,14 @@ ALIASES = {"spectra": "Spectra", "analogcoder": "AnalogCoder", "ado_llm": "AdoLl
            "spectra_nointent": "NoIntent", "spectra_nodiag": "NoDiag", "spectra_norefine": "NoRefine",
            "spectra_noknow": "NoKnow", "spectra_pvt_fullgrid": "PvtFull", "spectra_pvt_fixed3": "PvtFixed",
            "spectra_nopolish": "NoPolish", "spectra_lhs": "Lhs", "spectra_pvt_adaptive": "PvtAdaptive",
-           "spectra_pvt_all": "PvtAll", "spectra_v1": "SpectraVone"}
+           "spectra_pvt_all": "PvtAll", "spectra_v1": "SpectraVone", "spectra_noguard": "NoGuard",
+           "spectra_randorder": "RandOrder", "spectra_noforecast": "NoForecast"}
+
+
+BASELINE_NAMES = {"analogcoder": "AnalogCoder", "ado_llm": "ADO-LLM", "anaflow": "AnaFlow", "artisan": "Artisan",
+                  "autosizer": "AutoSizer", "atlas": "ATLAS", "glova": "GLOVA", "classical_tpe": "TPE",
+                  "classical_cmaes": "CMA-ES", "direct": "AnalogCoder", "genbo": "Gen+TPE",
+                  "amsgen": "AMSnet-KG"}
 
 
 def emit_summary(lines, prefix, summary):
@@ -96,6 +103,7 @@ def main():
     sizing36 = tasks("paper_sizing_tasks.jsonl")
     sizing92 = tasks("all_sizing_tasks.jsonl")
     dev = tasks("dev_sizing_tasks.jsonl")
+    held = tasks("heldout_tasks.jsonl")
     lines += [
         f"\\newcommand{{\\NTasksTotal}}{{{len(alltasks)}}}",
         f"\\newcommand{{\\NFamilies}}{{{len(fams)}}}",
@@ -109,15 +117,37 @@ def main():
         f"\\newcommand{{\\NSizFamilies}}{{{len({t['family'] for t in sizing36})}}}",
         f"\\newcommand{{\\NSizAll}}{{{len(sizing92)}}}",
         f"\\newcommand{{\\NDevTasks}}{{{len(dev)}}}",
+        f"\\newcommand{{\\NHeld}}{{{len(held) or MISSING}}}",
+        f"\\newcommand{{\\NHeldRobust}}{{{sum(1 for t in held if t.get('robust')) or MISSING}}}",
+        f"\\newcommand{{\\NHeldNominal}}{{{sum(1 for t in held if not t.get('robust')) or MISSING}}}",
+        f"\\newcommand{{\\NHeldFamilies}}{{{len({t['family'] for t in held}) or MISSING}}}",
         "\\newcommand{\\NTemplates}{28}",
         "\\newcommand{\\NExploreEvals}{17{,}390}",
         "\\newcommand{\\NPVT}{45}",
     ]
-    emit_summary(lines, "Fix", load("c27_fix36_summary"))
-    emit_summary(lines, "Ete", load("c27_e1_summary"))
-    emit_summary(lines, "FixAbl", load("c27_fixabl_summary"))
-    emit_summary(lines, "EteAbl", load("c27_e1abl_summary"))
-    emit_summary(lines, "Exp", load("c27_fix92_summary"))
+    # SPECTRA-Bench-H matrices (scripts/aggregate_h27.py)
+    for prefix, name in (("Fix", "h27_fix_summary"), ("Ete", "h27_e2e_summary"),
+                         ("FixAbl", "h27_fixabl_a_summary"), ("PvtAbl", "h27_fixabl_p_summary"),
+                         ("EteAbl", "h27_e2eabl_summary"), ("BbFtHaiku", "h27_bb_ft_haiku_summary"),
+                         ("BbFtOpus", "h27_bb_ft_opus_summary"), ("BbEteHaiku", "h27_bb_e2e_haiku_summary"),
+                         ("BbEteOpus", "h27_bb_e2e_opus_summary")):
+        summ = load(name)
+        emit_summary(lines, prefix, summ)
+        if summ and prefix in ("Fix", "Ete"):
+            # strongest non-SPECTRA row by closure (SPECTRA-min is our own variant and is excluded)
+            others = [(r["closure"], m) for m, r in summ["rows"].items()
+                      if m not in ("spectra", "spectra_min") and r.get("closure") is not None and r["cells"]]
+            if others:
+                best_c, best_m = max(others)
+                lines.append(f"\\newcommand{{\\{prefix}BestBaselineClosure}}{{{pct(best_c)}}}")
+                lines.append(f"\\newcommand{{\\{prefix}BestBaselineName}}{{{BASELINE_NAMES.get(best_m, best_m)}}}")
+    tot = load("h27_compute_totals")
+    if tot:
+        lines += [f"\\newcommand{{\\NRunCells}}{{{intf(tot['cells'])}}}",
+                  f"\\newcommand{{\\NLLMCallsTotal}}{{{intf(tot['calls'])}}}",
+                  f"\\newcommand{{\\NTokensTotal}}{{{num(tot['tokens'] / 1e6, 0)}\\,M}}",
+                  f"\\newcommand{{\\NSimUnitsTotal}}{{{intf(tot['sims'])}}}",
+                  f"\\newcommand{{\\NWallHoursTotal}}{{{intf(tot['wall_hours'])}}}"]
     extra = load("c27_extra_numbers")
     if extra:
         for k, v in extra.items():
@@ -125,6 +155,14 @@ def main():
     # Fallback definitions keep the build alive while matrices are still running.
     defined = {l.split("{\\", 1)[1].split("}", 1)[0] for l in lines if l.startswith("\\newcommand")}
     lines.append("% placeholders for macros that are referenced but not yet available")
+    import re
+    used = set()
+    for tex in list((ROOT / "paper").glob("*/sections/*.tex")) + list((ROOT / "paper" / "shared").glob("*.tex")):
+        if tex.name == OUT.name or "archive" in tex.parts:
+            continue
+        used |= set(re.findall(r"\\((?:Fix|Ete|PvtAbl|FixAbl|EteAbl|Bb|NHeld|NRun|NLLM|NTok|NSim|NWall)[A-Za-z]*)", tex.read_text()))
+    for m in sorted(used - defined):
+        lines.append(f"\\providecommand{{\\{m}}}{{{MISSING}}}")
     OUT.parent.mkdir(parents=True, exist_ok=True)
     OUT.write_text("\n".join(lines) + "\n")
     print(f"wrote {OUT} with {len(defined)} macros")
