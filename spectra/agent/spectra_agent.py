@@ -114,7 +114,7 @@ class Spectra:
         active_names = []
         for item in attribution:
             name = item.get("param")
-            if name in self.params_spec and name not in active_names and item.get("d_vio") is not None:
+            if name in self.params_spec and name not in active_names and item.get("d_violation") is not None:
                 active_names.append(name)
         if active_names:
             active_names = active_names[:4]
@@ -173,8 +173,8 @@ class Spectra:
         for idx, var in enumerate(vars_):
             direction = 1.0
             for item in attribution:
-                if item.get("param") == var.name and item.get("d_vio") is not None:
-                    direction = -1.0 if float(item["d_vio"]) > 0 else 1.0
+                if item.get("param") == var.name and item.get("d_violation") is not None:
+                    direction = -1.0 if float(item["d_violation"]) > 0 else 1.0
                     break
             for sign in (direction, -direction):
                 uu = list(u0)

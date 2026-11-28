@@ -31,7 +31,9 @@ import json
 from ..agent import diagnose, llm
 from ..agent.common import Ctx, task_texts
 from ..bench.templates import T
-from ..sim.evaluate import NOMINAL, PVT
+from ..opt.pvt import CornerExchange
+from ..sim.evaluate import NOMINAL, PVT, cond_name
+from .genbo import _oracle_accept
 
 FIXED_CORNERS = [NOMINAL, {"corner": "ss", "temp": 125, "vdd": 1.8}, {"corner": "ff", "temp": -40, "vdd": 1.8}]
 
@@ -107,18 +109,21 @@ def run_amsgen(task, model="claude-sonnet-5-5", seed=0, budget=None, method="ams
     topo = _choose(text, family, lib[0])
     ctx.log("kg_retrieval", topology=topo, candidates=len(lib))
     robust = bool(task.get("robust"))
-    conds = FIXED_CORNERS if robust else [NOMINAL]
+    cx = CornerExchange(task) if robust else None
     status, final, best_overall = "budget_exhausted", None, (float("inf"), None, None)
+    conds = [NOMINAL]
     tried = []
     for rd in range(rounds):
         tried.append(topo)
         tpl = T[topo]
         vars_ = tpl["vars"]
-        per_round = max(len(conds), ctx.sims_left() // (rounds - rd))
+        per_round = max(1, ctx.sims_left() // (rounds - rd))
         sampler = optuna.samplers.TPESampler(seed=seed + 101 * rd, n_startup_trials=10, multivariate=True)
         study = optuna.create_study(direction="minimize", sampler=sampler)
         best, used = (float("inf"), None, None), 0
+        conds = list(cx.active) if cx is not None else [NOMINAL]
         while used + len(conds) <= per_round and ctx.sims_left() >= len(conds):
+            conds = list(cx.active) if cx is not None else [NOMINAL]
             tr = study.ask()
             x = {v.name: (tr.suggest_int(v.name, int(v.lo), int(v.hi)) if v.integer
                           else tr.suggest_float(v.name, v.lo, v.hi, log=v.log)) for v in vars_}
@@ -130,29 +135,33 @@ def run_amsgen(task, model="claude-sonnet-5-5", seed=0, budget=None, method="ams
                 continue
             ev = ctx.evaluate(net, conds)
             used += len(conds)
+            if cx is not None and ev.status == "ok":
+                cx.learn(ev)
             sc = ev.score if ev.status == "ok" else 30.0
             study.tell(tr, sc)
             if sc < best[0]:
                 best = (sc, net, ev)
+            if ev.passed and cx is not None:
+                ok, _ = _oracle_accept(ctx, cx, net, ev)
+                if ok:
+                    status, final = "success", net
+                    break
+                continue
             if ev.passed:
                 break
         if best[0] < best_overall[0]:
             best_overall = best
-        if best[2] is not None and best[2].passed:
-            if not robust:
-                status, final = "success", best[1]
-                break
-            evP = ctx.evaluate(best[1], PVT)
-            if evP.passed:
-                status, final = "success", best[1]
-                break
-            achieved = evP
-        else:
-            achieved = best[2]
+        if status == "success":
+            break
+        if best[2] is not None and best[2].passed and not robust:
+            status, final = "success", best[1]
+            break
+        achieved = best[2]
         if rd == rounds - 1 or ctx.calls_left() <= 0 or ctx.sims_left() < len(conds):
             break
         if achieved is not None and achieved.status == "ok":
-            cond = next(iter(achieved.checks))
+            # Report the worst simulated condition, not TT, so corner failures reach the prompt.
+            cond = max(achieved.checks, key=lambda c: sum(v[2] for v in achieved.checks[c].values()))
             ach = {s["metric"]: achieved.checks[cond].get(f"{s['metric']}{s['op']}{s['value']}", (None,))[0]
                    for s in task["specs"]}
             missing = [s["metric"] for s in task["specs"]

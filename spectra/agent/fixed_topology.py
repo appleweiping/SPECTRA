@@ -129,6 +129,8 @@ class FixedConfig:
     batch: int = 4
     raw_polish: bool = True
     global_search: str = "tpe"     # tpe | lhs: global stage in the current space (first tranche, far stalls)
+    guard: bool = True             # forecast guard band in the restricted objective
+    order: str = "forecast"        # separation-oracle order: forecast | prior | random
 
 
 # ---------------------------------------------------------------------------- spaces
@@ -244,15 +246,16 @@ class FixedSpectra:
         self.program = None
         self.space = RawSpace(self.raw_vars)
         if self.robust:
-            if self.cfg.pvt == "fixed3":
-                grid = [NOMINAL, {"corner": "ss", "temp": 125, "vdd": 1.8}, {"corner": "ff", "temp": -40, "vdd": 1.8}]
-            else:
-                grid = PVT
-            self.cx = CornerExchange(task, capacity=self.cfg.capacity, batch=self.cfg.batch)
+            fixed3 = self.cfg.pvt == "fixed3"
+            self.cx = CornerExchange(task, capacity=self.cfg.capacity, batch=self.cfg.batch,
+                                     order=self.cfg.order, guard=self.cfg.guard and not fixed3,
+                                     promote_failures=not fixed3, seed=seed)
             if self.cfg.pvt == "fullgrid":
                 self.cx.active = list(PVT)
-            elif self.cfg.pvt == "fixed3":
-                self.cx.active = grid
+            elif fixed3:
+                # Fixed practitioner screening set; acceptance by the same oracle, never promoted.
+                self.cx.active = [NOMINAL, {"corner": "ss", "temp": 125, "vdd": 1.8},
+                                  {"corner": "ff", "temp": -40, "vdd": 1.8}]
         else:
             self.cx = None
         self.archive = []            # (space kind, unit vector, score)
@@ -260,6 +263,7 @@ class FixedSpectra:
         self.inc = None              # incumbent dict: params, x, net, ev, score, pred, clipped
         self.best_robust = None      # (rank tuple, net)
         self.success_net = None
+        self.success_space = None
         self.verify_rounds = 0
 
     # ------------------------------------------------------------- LLM helpers
@@ -431,7 +435,8 @@ class FixedSpectra:
         for metrics in ev.per_cond.values():
             if metrics:
                 extra = max(extra, shaping_extra(self.task.get("specs", []), metrics))
-        return max(sim, pred_active, 0.7 * pred_rest) + 0.25 * extra
+        lam = 0.7 if self.cx.guard else 0.0
+        return max(sim, pred_active, lam * pred_rest) + 0.25 * extra
 
     # ------------------------------------------------------------- verification (robust)
     def _try_verify(self, rec):
@@ -462,7 +467,7 @@ class FixedSpectra:
             if chk:
                 rec.setdefault("vio", {})[name] = float(sum(v[2] for v in chk.values()))
         if passed:
-            self.success_net = net
+            self.success_net, self.success_space = net, self.space.kind
             return True
         if failing:
             self.cx.promote(failing, tt)
@@ -531,7 +536,7 @@ class FixedSpectra:
             cands = sorted([r for r in recs if self._active_pass(r)], key=lambda r: r["score"])
             for r in cands:
                 if not self.robust:
-                    self.success_net = r["net"]
+                    self.success_net, self.success_space = r["net"], self.space.kind
                     return True
                 if self._try_verify(r):
                     return True
@@ -594,21 +599,34 @@ class FixedSpectra:
             if action == "edit" and new_prog:
                 params, err = _probe_program(new_prog, self.raw_vars, self.tb)
                 if params is not None:
-                    old_inc = self.inc
+                    old = (self.program, self.space, self.inc)
                     self.program = new_prog
                     self.space = IntentSpace(new_prog, params, self.raw_vars, self.tb)
                     recs = self._evaluate_batch([self.space.init()])
                     self.inc = None
                     self._update_incumbent(recs)
-                    if old_inc is not None and (self.inc is None or old_inc["score"] < self.inc["score"]):
-                        # Keep the old incumbent available as the comparison point in the trace.
-                        self.history.append(f"rev {it}: edit (new program score "
-                                            f"{self.inc['score'] if self.inc else float('nan'):.3f} vs old "
-                                            f"{old_inc['score']:.3f})")
-                    else:
-                        self.history.append(f"rev {it}: edit -> score {self.inc['score']:.3f}")
-                    self.ctx.log("revise", it=it, action="edit", accepted=True)
-                    return self._maybe_success(recs)
+                    if self._maybe_success(recs):
+                        self.ctx.log("revise", it=it, action="edit", accepted=True)
+                        return True
+                    # Structural-step acceptance: give the new program a short global trial and keep it
+                    # only if it beats the old incumbent; otherwise restore the old program and incumbent.
+                    trial = min(8 * len(self._conds()), max(0, self.ctx.sims_left() // 4))
+                    done = self._tpe_search(trial) if trial >= 4 * len(self._conds()) else False
+                    if done:
+                        self.ctx.log("revise", it=it, action="edit", accepted=True)
+                        return True
+                    new_score = self.inc["score"] if self.inc else float("inf")
+                    old_score = old[2]["score"] if old[2] else float("inf")
+                    if old[2] is not None and new_score >= old_score:
+                        self.program, self.space, self.inc = old
+                        self.history.append(f"rev {it}: edit trial {new_score:.3f} >= {old_score:.3f}; reverted")
+                        self.ctx.log("revise", it=it, action="edit", accepted=False, trial_score=round(new_score, 5),
+                                     old_score=round(old_score, 5))
+                        return False
+                    self.history.append(f"rev {it}: edit accepted ({new_score:.3f} vs {old_score:.3f})")
+                    self.ctx.log("revise", it=it, action="edit", accepted=True, trial_score=round(new_score, 5),
+                                 old_score=round(old_score, 5))
+                    return False
                 self.history.append(f"rev {it}: edit rejected ({str(err)[:80]})")
                 self.ctx.log("revise", it=it, action="edit", accepted=False, error=str(err)[:160])
                 return False
@@ -657,7 +675,7 @@ class FixedSpectra:
     def _maybe_success(self, recs):
         for r in sorted([r for r in recs if self._active_pass(r)], key=lambda r: r["score"]):
             if not self.robust:
-                self.success_net = r["net"]
+                self.success_net, self.success_space = r["net"], self.space.kind
                 return True
             if self._try_verify(r):
                 return True
@@ -696,7 +714,7 @@ class FixedSpectra:
             cands = sorted([r for r in recs if self._active_pass(r)], key=lambda r: r["score"])
             for r in cands:
                 if not self.robust:
-                    self.success_net = r["net"]
+                    self.success_net, self.success_space = r["net"], self.space.kind
                     return True
                 if self._try_verify(r):
                     return True
@@ -839,6 +857,7 @@ class FixedSpectra:
         return {"status": status, "final_netlist": net, "program": self.program,
                 "space": self.space.kind, "intent_dims": len(self.space.vars) if self.space.kind == "intent" else None,
                 "raw_dims": len(self.raw_vars), "verify_rounds": self.verify_rounds,
+                "final_space": self.success_space, "polished": any(e.get("kind") == "raw_polish" for e in ctx.events),
                 "active_corners": [cond_name(c) for c in self.cx.active] if self.cx else None,
                 **ctx.summary(), "events": ctx.events}
 

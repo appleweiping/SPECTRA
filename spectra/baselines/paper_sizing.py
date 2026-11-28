@@ -909,16 +909,23 @@ def _spectra_v2(cfg_kwargs=None, method="spectra"):
     return runner
 
 
+from .sizing_rows import ROWS as _ROWS  # noqa: E402  protocol-v2 external rows
+
 RUNNERS = {
     "spectra": _spectra_v2(),
-    "analogcoder": run_analogcoder,
-    "ado_llm": run_ado_llm,
-    "anaflow": run_anaflow,
-    "artisan": run_artisan,
-    "autosizer": run_autosizer,
-    "atlas": run_atlas,
-    "glova": run_glova,
+    "analogcoder": _ROWS["analogcoder"],
+    "ado_llm": _ROWS["ado_llm"],
+    "anaflow": _ROWS["anaflow"],
+    "artisan": _ROWS["artisan"],
+    "autosizer": _ROWS["autosizer"],
+    "atlas": _ROWS["atlas"],
+    "glova": _ROWS["glova"],
 }
+
+# Frozen 2026 (protocol v1) adapters, kept only to reproduce the archived GPT-6.1-sol matrices.
+LEGACY_V1 = {"analogcoder_v1": run_analogcoder, "ado_llm_v1": run_ado_llm, "anaflow_v1": run_anaflow,
+             "artisan_v1": run_artisan, "autosizer_v1": run_autosizer, "atlas_v1": run_atlas,
+             "glova_v1": run_glova}
 
 def _classical(optimizer):
     """Non-LLM optimizer control on the frozen template (protocol v2 corner handling)."""
@@ -984,7 +991,11 @@ ABLATION_RUNNERS = {
     "spectra_pvt_fixed3": _spectra_v2({"pvt": "fixed3"}, "spectra_pvt_fixed3"),
     "spectra_nopolish": _spectra_v2({"raw_polish": False}, "spectra_nopolish"),
     "spectra_lhs": _spectra_v2({"global_search": "lhs"}, "spectra_lhs"),
-    "classical_tpe": _classical("tpe"),
-    "classical_cmaes": _classical("cmaes"),
-    "classical_random": _classical("random"),
+    "spectra_noguard": _spectra_v2({"guard": False}, "spectra_noguard"),
+    "spectra_randorder": _spectra_v2({"order": "random"}, "spectra_randorder"),
+    "spectra_noforecast": _spectra_v2({"guard": False, "order": "prior"}, "spectra_noforecast"),
+    "classical_tpe": _ROWS["classical_tpe"],
+    "classical_cmaes": _ROWS["classical_cmaes"],
+    "classical_random": _ROWS["classical_random"],
+    **LEGACY_V1,
 }

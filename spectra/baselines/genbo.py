@@ -12,7 +12,8 @@ from ..agent import diagnose, llm
 from ..agent.common import Ctx, task_texts
 from ..agent.prompts import GENBO_PLAN, GENBO_RETRY, SYSTEM_DIRECT
 from ..opt.sizing import Var
-from ..sim.evaluate import NOMINAL, PVT
+from ..opt.pvt import CornerExchange
+from ..sim.evaluate import NOMINAL, PVT, cond_name
 
 FIXED_CORNERS = [NOMINAL, {"corner": "ss", "temp": 125, "vdd": 1.8}, {"corner": "ff", "temp": -40, "vdd": 1.8}]
 
@@ -40,7 +41,24 @@ def _fill(net, x):
     return re.sub(r"\{(\w+)\}", rep, net)
 
 
-def run_genbo(task, model="claude-sonnet-5-5", seed=0, budget=None, rounds=3, method="genbo", optimizer="tpe", adaptive_pvt=False):
+def _oracle_accept(ctx, cx, net, ev):
+    """Shared corner protocol (v2): risk-ordered early-exit verification and promotion."""
+    tt = ev.per_cond.get(cond_name(NOMINAL))
+    already = {n: all(v[1] for v in chk.values()) for n, chk in ev.checks.items()}
+
+    def charged(conds):
+        if ctx.sims_left() < len(conds):
+            return None
+        return ctx.evaluate(net, conds)
+    passed, failing, results = cx.verify(charged, tt, already)
+    ctx.log("protocol_v2_verify", passed=passed, simulated=len(results), failing=[cond_name(c) for c in failing])
+    if not passed and failing:
+        cx.promote(failing, tt)
+    fail_ev = results.get(cond_name(failing[0])) if failing else None
+    return passed, fail_ev
+
+
+def run_genbo(task, model="claude-sonnet-5-5", seed=0, budget=None, rounds=3, method="genbo", optimizer="tpe", adaptive_pvt=True):
     import optuna
     optuna.logging.set_verbosity(optuna.logging.WARNING)
     ctx = Ctx(task=task, model=model, seed=seed, method=method)
@@ -48,7 +66,8 @@ def run_genbo(task, model="claude-sonnet-5-5", seed=0, budget=None, rounds=3, me
         ctx.budget = budget
     t = task_texts(task)
     robust = task.get("robust", False)
-    conds = FIXED_CORNERS if robust else [NOMINAL]
+    cx = CornerExchange(task) if (robust and adaptive_pvt) else None
+    conds = (cx.active if cx is not None else FIXED_CORNERS) if robust else [NOMINAL]
     text = ctx.ask(GENBO_PLAN.format(**t), SYSTEM_DIRECT, "plan")
     status, final = "budget_exhausted", None
     best_overall = (float("inf"), None, None)
@@ -78,8 +97,12 @@ def run_genbo(task, model="claude-sonnet-5-5", seed=0, budget=None, rounds=3, me
                     u = pending.pop(0)
                     x = {v.name: v.from_unit(ui) for v, ui in zip(vars_, u)}
                 filled = _fill(net, x)
+                if cx is not None:
+                    conds = list(cx.active)
                 ev = ctx.evaluate(filled, conds)
                 used += len(conds)
+                if cx is not None and ev.status == "ok":
+                    cx.learn(ev)
                 sc = ev.score if ev.status == "ok" else 20.0 + (10.0 if ev.status != "sim_error" else 0.0)
                 if optimizer == "tpe":
                     study.tell(tr, sc)
@@ -91,24 +114,32 @@ def run_genbo(task, model="claude-sonnet-5-5", seed=0, budget=None, rounds=3, me
                     best = (sc, filled, ev)
                 if ev.status in ("parse_error", "erc_error") and used >= 3 * len(conds):
                     break     # structural error: no point tuning
+                if ev.passed and cx is not None:
+                    ok, fail_ev = _oracle_accept(ctx, cx, filled, ev)
+                    if ok:
+                        status, final = "success", filled
+                        break
+                    continue
                 if ev.passed:
                     break
-            if best[2] is not None and best[2].passed:
-                if not robust:
-                    status, final = "success", best[1]
-                    break
+            if status == "success":
+                break
+            if best[2] is not None and best[2].passed and not robust:
+                status, final = "success", best[1]
+                break
+            if best[2] is not None and best[2].passed and cx is None:
                 evP = ctx.evaluate(best[1], PVT)
                 if evP.passed:
                     status, final = "success", best[1]
                     break
-                if adaptive_pvt and evP.status == "ok":
-                    from ..sim.evaluate import cond_name
-                    worst = sorted(PVT, key=lambda c: -sum(v[2] for v in evP.checks[cond_name(c)].values()))
-                    conds = list(conds) + [c for c in worst[:2] if c not in conds]
-                    conds = conds[:8]
-                fb = "Passes tt/ss125/ff-40 but fails full PVT:\n" + "\n".join(
+                fb = "Passes the search corners but fails full PVT:\n" + "\n".join(
                     f"- {cn}: " + "; ".join(f"{k}={diagnose.fmt(v[0])}" for k, v in chk.items() if not v[1])
                     for cn, chk in evP.checks.items() if not all(v[1] for v in chk.values()))
+            elif best[2] is not None and best[2].status == "ok" and robust and cx is not None:
+                worst = max(best[2].checks, key=lambda c: sum(v[2] for v in best[2].checks[c].values()))
+                fb = ("Best design after sizing (worst active PVT condition " + worst + "):\n"
+                      + diagnose.spec_table(task, best[2], None, cond=worst)
+                      + "\nActive PVT conditions: " + ", ".join(cond_name(c) for c in cx.active))
             elif best[2] is not None:
                 fb = diagnose.report(task, best[2]) if best[2].status != "ok" else diagnose.spec_table(task, best[2], None)
             else:

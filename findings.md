@@ -14,3 +14,6 @@
 - 2026-11-28: venue check: DAC 2027 manuscript deadline (2026-11-18) has passed and DAC uses IEEE
   templates; ICML 2027 full papers due 2027-01-22 (8 pages, impact + AI-disclosure statements);
   ICCAD 2026 rules: 8 pages + 1 reference page, ACM template, double-blind.
+- 2026-11-28 22:05: Round-0 Fable 5.2 design review scored 4/10 (not ready). All six baseline worker
+  shards were stopped before completion because the external adapters had bugs and an unfair context;
+  their partial cells are invalid and are not used. Fixes and a fresh held-out test suite follow.

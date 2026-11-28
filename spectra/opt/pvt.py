@@ -177,8 +177,13 @@ class CornerExchange:
     the caller's budget context.
     """
 
-    def __init__(self, task: dict, capacity: int = 6, batch: int = 4, grid: list | None = None):
+    def __init__(self, task: dict, capacity: int = 6, batch: int = 4, grid: list | None = None,
+                 order: str = "forecast", guard: bool = True, promote_failures: bool = True, seed: int = 0):
         self.task = task
+        self.order = order                    # forecast | prior | random  (separation-oracle order)
+        self.guard = guard                    # forecast term in the restricted objective
+        self.promote_failures = promote_failures
+        self._rng = np.random.default_rng(seed + 9091)
         self.grid = list(grid or PVT)
         self.capacity = max(2, int(capacity))
         self.batch = max(1, int(batch))
@@ -209,7 +214,7 @@ class CornerExchange:
             return 50.0
         sim = max((sum(v[2] for v in chk.values()) for chk in ev.checks.values()), default=50.0)
         tt = ev.per_cond.get(cond_name(NOMINAL))
-        if not tt or self.model.n_obs == 0:
+        if not self.guard or not tt or self.model.n_obs == 0:
             return float(sim)
         simulated = set(ev.checks)
         pred = 0.0
@@ -224,7 +229,9 @@ class CornerExchange:
     # ----------------------------------------------------------- oracle
     def risk_order(self, tt_metrics: dict | None, exclude: set) -> list:
         rest = [c for c in self.grid if cond_name(c) not in exclude]
-        if tt_metrics and self.model.n_obs > 0:
+        if self.order == "random":
+            return [rest[i] for i in self._rng.permutation(len(rest))]
+        if self.order == "forecast" and tt_metrics and self.model.n_obs > 0:
             key = lambda c: (-self.model.predict_violation(tt_metrics, c), -prior_risk(c))
         else:
             key = lambda c: -prior_risk(c)
@@ -268,6 +275,8 @@ class CornerExchange:
 
     def promote(self, failing: list, tt_metrics: dict | None = None) -> list:
         """Add failing corners to the active set, evicting the least risky ones."""
+        if not self.promote_failures:
+            return list(self.active)
         names = {cond_name(c) for c in self.active}
         for c in failing:
             if cond_name(c) not in names:
