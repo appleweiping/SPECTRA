@@ -20,3 +20,13 @@
 - 2026-11-28 22:35: three stale worker shards (C27_FIX36 1/3, 2/3, C27_E1 0/2) kept running the pre-fix
   baseline code and pushed partial cells; the six C27 worker sessions were archived and their pushed
   cells removed from the branch. No C27_* cell is used anywhere; the evaluation uses H27_* only.
+- 2026-11-28 23:12: SPECTRA-Bench-H generation. One process crashed when a robust range target was
+  unmeasurable at some condition; the generator now skips such attempts and checkpoints per family
+  (harness only). Families were then generated per process, five of them on separate cloud sessions;
+  generation is deterministic per family (own RNG seed, shared simulator cache). The robust bandpass
+  filter slot (mfb_bpf) failed certification after 12 attempts and is listed in the manifest's
+  `slots_failed`; it is not replaced. Evidence records also showed the ngspice banner instead of the
+  version; fixed before any held-out run.
+- 2026-11-28 23:12: before freezing the held-out run, a seven-dimension adversarial audit of the harness
+  and the baseline adapters (budget, corner protocol, context/leakage, verifier, faithfulness, crash
+  robustness, pre-registration consistency) gates the manifest push.
