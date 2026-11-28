@@ -19,6 +19,7 @@ import inspect
 import json
 import math
 import subprocess
+import sys
 from pathlib import Path
 
 import numpy as np
@@ -95,6 +96,7 @@ def build_family(fam, rng, exclude):
             conds = PVT if robust else [NOMINAL]
             ev = evaluate(task, net, conds=conds)
             if ev.status != "ok":
+                print(f"  {fam}:{si} attempt {attempt}: reference status {ev.status}", file=sys.stderr, flush=True)
                 continue
             m0 = ev.per_cond["tt_27C_1.8V"]
             names = [n for n, _, _ in prof if m0.get(n) is not None]
@@ -102,16 +104,25 @@ def build_family(fam, rng, exclude):
                 names = ["f0", "q", "gain_db", "power"]
             order_m = list(rng.permutation(names))
             core = [c for c in FAMILY_EXTRA_METRICS.get(fam, []) if c in names or c in ("vref", "fc", "a1", "f0")]
+            if fam == "filter" and tb.get("kind") == "bandpass":
+                core = ["f0"]          # a bandpass response has a centre frequency f0, not a low-pass corner fc
             if any(m0.get(c) is None for c in core if c not in ("vref", "fc", "a1", "f0")):
+                print(f"  {fam}:{si} attempt {attempt}: core metric missing at TT", file=sys.stderr, flush=True)
                 continue
             chosen = core + [n for n in order_m if n not in core][: max(0, N_SPECS[tier] - len(core))]
             specs = []
             if robust and any(m.get(n) is None for n in chosen if n in TARGET for m in ev.per_cond.values()):
+                print(f"  {fam}:{si} attempt {attempt}: target metric unmeasurable at some condition", file=sys.stderr, flush=True)
                 continue   # a target metric is unmeasurable at some condition: the reference cannot certify
             for n in chosen:
                 sense = next((s for nm, s, _ in prof if nm == n), "+")
                 v = worst_case(ev, n, sense) if robust else m0.get(n)
-                if n == "q":
+                if n == "q" and robust:
+                    qs = [m.get("q") for m in ev.per_cond.values()]
+                    sp = ({"metric": "q", "op": "range", "value": [round(min(qs) * (1 - REL_TOL[2]), 3),
+                                                                     round(max(qs) * (1 + REL_TOL[2]), 3)]}
+                          if all(q is not None for q in qs) else None)
+                elif n == "q":
                     sp = ({"metric": "q", "op": "range", "value": [round(v * (1 - REL_TOL[tier]), 3),
                                                                      round(v * (1 + REL_TOL[tier]), 3)]} if v else None)
                 elif n == "gain_db" and fam == "filter":
@@ -132,12 +143,18 @@ def build_family(fam, rng, exclude):
                     vals = [m.get(es["metric"]) for m in ev.per_cond.values() if m.get(es["metric"]) is not None]
                     if vals:
                         lo, hi = es["value"]
-                        es["value"] = [round(max(0.2, min(lo, min(vals) - 0.05)), 3),
-                                       round(min(1.6, max(hi, max(vals) + 0.05)), 3)]
+                        if lo >= 0.2 and hi <= 1.6:      # absolute output-voltage window (vout_dc)
+                            es["value"] = [round(max(0.2, min(lo, min(vals) - 0.05)), 3),
+                                           round(min(1.6, max(hi, max(vals) + 0.05)), 3)]
+                        else:                            # signed window such as vout_offset: pad by 10% of its width
+                            pad = 0.1 * (hi - lo)
+                            es["value"] = [round(min(lo, min(vals) - pad), 4), round(max(hi, max(vals) + pad), 4)]
                 specs.append(es)
             task["specs"] = specs
             ev2 = evaluate(task, net, conds=conds)
             if not ev2.passed:
+                bad = sorted({k for c, chk in ev2.checks.items() for k, v in chk.items() if not v[1]})
+                print(f"  {fam}:{si} attempt {attempt}: reference fails derived specs {bad[:5]}", file=sys.stderr, flush=True)
                 continue
             exclude.add((tag, _key(ref["x"])))
             tid = f"H-{fam}-{si:02d}"
