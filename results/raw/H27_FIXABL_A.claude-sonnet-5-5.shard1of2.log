@@ -325,3 +325,4 @@ spectra_norefine@claude-sonnet-5-5 H-opamp_app-04                     s2 success
 spectra_norefine@claude-sonnet-5-5 H-opamp_app-02                     s2 success            tt=True pvt=True calls=3 sims=80 $0.08 65s
 spectra_nointent@claude-sonnet-5-5 H-opamp_app-03                     s2 success            tt=True pvt=None calls=3 sims=123 $0.05 65s
 spectra_noknow@claude-sonnet-5-5 H-opamp_app-03                     s2 success            tt=True pvt=None calls=8 sims=297 $0.19 149s
+run_bench pass 1 exited with code 0
