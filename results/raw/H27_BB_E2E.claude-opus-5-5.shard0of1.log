@@ -124,3 +124,27 @@ direct@claude-opus-5-5 H-comparator-03                    s0 success            
   _warnings.warn('Could not import matplotlib.pyplot, therefore'
 spectra@claude-opus-5-5 H-latch-01                         s0 budget_exhausted   tt=True pvt=False calls=6 sims=597 $0.42 210s
 spectra@claude-opus-5-5 H-latch-02                         s0 budget_exhausted   tt=True pvt=False calls=6 sims=597 $0.46 239s
+/usr/local/lib/python3.13/site-packages/cma/s.py:17: UserWarning: Could not import matplotlib.pyplot, therefore ``cma.plot()`` etc. is not available
+  _warnings.warn('Could not import matplotlib.pyplot, therefore'
+spectra@claude-opus-5-5 H-latch-03                         s0 success            tt=True pvt=None calls=3 sims=42 $0.25 76s
+direct@claude-opus-5-5 H-latch-01                         s0 budget_exhausted   tt=True pvt=False calls=12 sims=552 $0.84 444s
+direct@claude-opus-5-5 H-latch-03                         s0 success            tt=True pvt=None calls=7 sims=7 $0.39 160s
+/usr/local/lib/python3.13/site-packages/cma/s.py:17: UserWarning: Could not import matplotlib.pyplot, therefore ``cma.plot()`` etc. is not available
+  _warnings.warn('Could not import matplotlib.pyplot, therefore'
+spectra@claude-opus-5-5 H-latch-04                         s0 success            tt=True pvt=None calls=6 sims=194 $0.43 143s
+direct@claude-opus-5-5 H-latch-02                         s0 budget_exhausted   tt=True pvt=False calls=12 sims=552 $0.82 417s
+direct@claude-opus-5-5 H-latch-04                         s0 success            tt=True pvt=None calls=4 sims=4 $0.23 92s
+/usr/local/lib/python3.13/site-packages/cma/s.py:17: UserWarning: Could not import matplotlib.pyplot, therefore ``cma.plot()`` etc. is not available
+  _warnings.warn('Could not import matplotlib.pyplot, therefore'
+/usr/local/lib/python3.13/site-packages/cma/s.py:17: UserWarning: Could not import matplotlib.pyplot, therefore ``cma.plot()`` etc. is not available
+  _warnings.warn('Could not import matplotlib.pyplot, therefore'
+direct@claude-opus-5-5 H-comparator-02                    s0 success            tt=True pvt=True calls=2 sims=47 $0.25 1358s
+direct@claude-opus-5-5 H-ldo-04                           s0 success            tt=True pvt=None calls=2 sims=2 $1.31 2477s
+direct@claude-opus-5-5 H-vco-01                           s0 success            tt=True pvt=True calls=1 sims=46 $0.15 391s
+direct@claude-opus-5-5 H-ldo-03                           s0 budget_exhausted   tt=False pvt=None calls=12 sims=12 $6.01 2956s
+/usr/local/lib/python3.13/site-packages/cma/s.py:17: UserWarning: Could not import matplotlib.pyplot, therefore ``cma.plot()`` etc. is not available
+  _warnings.warn('Could not import matplotlib.pyplot, therefore'
+spectra@claude-opus-5-5 H-vco-00                           s0 success            tt=True pvt=True calls=2 sims=306 $0.23 1123s
+spectra@claude-opus-5-5 H-vco-01                           s0 success            tt=True pvt=True calls=3 sims=219 $0.38 1214s
+spectra@claude-opus-5-5 H-vco-03                           s0 success            tt=True pvt=None calls=4 sims=10 $0.76 457s
+spectra@claude-opus-5-5 H-vco-04                           s0 success            tt=True pvt=None calls=3 sims=10 $0.37 260s
