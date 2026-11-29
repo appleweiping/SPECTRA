@@ -46,7 +46,74 @@
    "H-cmirror-00/s0": 0.23,
    "H-cmirror-01/s0": 1.0,
    "H-cmirror-02/s0": 1.0,
-   "H-ldo-00/s0": 0.79
+   "H-ldo-00/s0": 0.79,
+   "H-comparator-00/s0": 0.4,
+   "H-latch-00/s0": 0.1,
+   "H-latch-01/s0": 0.09,
+   "H-latch-02/s0": 0.08,
+   "H-vco-00/s0": 0.98,
+   "H-vco-01/s0": 1.0,
+   "H-filter-00/s0": 1.0,
+   "H-filter-01/s0": 1.0,
+   "H-filter-02/s0": 1.0,
+   "H-schmitt-00/s0": 1.0,
+   "H-schmitt-02/s0": 1.0,
+   "H-opamp_app-00/s0": 1.0,
+   "H-opamp_app-01/s0": 1.0
+  },
+  "anaflow": {
+   "H-opamp-02/s0": 0.99,
+   "H-tia-00/s0": 1.0,
+   "H-cmirror-00/s0": 0.2,
+   "H-cmirror-01/s0": 1.0,
+   "H-cmirror-02/s0": 1.0,
+   "H-latch-00/s0": 0.09,
+   "H-latch-01/s0": 0.1,
+   "H-latch-02/s0": 0.09,
+   "H-filter-00/s0": 1.0,
+   "H-filter-02/s0": 1.0,
+   "H-schmitt-00/s0": 1.0,
+   "H-schmitt-02/s0": 1.0,
+   "H-opamp_app-02/s0": 1.0
+  },
+  "autosizer": {
+   "H-tia-00/s0": 1.0,
+   "H-cmirror-00/s0": 0.14,
+   "H-cmirror-01/s0": 0.98,
+   "H-cmirror-02/s0": 1.0,
+   "H-latch-00/s0": 0.08,
+   "H-latch-01/s0": 0.07,
+   "H-latch-02/s0": 0.08,
+   "H-vco-01/s0": 1.0,
+   "H-opamp_app-01/s0": 1.0,
+   "H-opamp_app-02/s0": 1.0
+  }
+ },
+ "summary": {
+  "spectra": {
+   "designs": 17,
+   "mean_yield": 0.6929411764705882,
+   "ge90": 9
+  },
+  "glova": {
+   "designs": 19,
+   "mean_yield": 0.7336842105263157,
+   "ge90": 11
+  },
+  "ado_llm": {
+   "designs": 18,
+   "mean_yield": 0.7594444444444445,
+   "ge90": 12
+  },
+  "anaflow": {
+   "designs": 13,
+   "mean_yield": 0.7284615384615385,
+   "ge90": 9
+  },
+  "autosizer": {
+   "designs": 10,
+   "mean_yield": 0.635,
+   "ge90": 6
   }
  }
 }
