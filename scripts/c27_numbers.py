@@ -364,6 +364,7 @@ def main():
             u = v.get("verify_units_per_robust_cell")
             if u is not None:
                 lines.append(f"\\newcommand{{\\VerUnits{pre}{ALIASES.get(m, macro_name(m))}}}{{{u:.0f}}}")
+    if an:
         cr = an.get("closure_route_gym_ast") or {}
         if cr.get("closed"):
             lines.append(f"\\newcommand{{\\GymSpectraClosedIntentPct}}"
