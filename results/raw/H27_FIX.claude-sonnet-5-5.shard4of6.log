@@ -504,3 +504,11 @@ atlas@claude-sonnet-5-5 H-opamp_app-02                     s1 budget_exhausted  
 classical_tpe@claude-sonnet-5-5 H-opamp_app-02                     s2 budget_exhausted   tt=True pvt=False calls=0 sims=298 $0.00 162s
 ado_llm@claude-sonnet-5-5 H-opamp_app-02                     s2 success            tt=True pvt=True calls=6 sims=260 $0.13 182s
 classical_tpe@claude-sonnet-5-5 H-opamp_app-03                     s2 success            tt=True pvt=None calls=0 sims=142 $0.00 85s
+/usr/local/lib/python3.13/site-packages/cma/s.py:17: UserWarning: Could not import matplotlib.pyplot, therefore ``cma.plot()`` etc. is not available
+  _warnings.warn('Could not import matplotlib.pyplot, therefore'
+artisan@claude-sonnet-5-5 H-opamp_app-04                     s0 success            tt=True pvt=None calls=2 sims=121 $0.04 99s
+spectra@claude-sonnet-5-5 H-opamp_app-04                     s1 success            tt=True pvt=None calls=2 sims=93 $0.05 69s
+ado_llm@claude-sonnet-5-5 H-opamp_app-04                     s2 success            tt=True pvt=None calls=3 sims=86 $0.06 67s
+atlas@claude-sonnet-5-5 H-opamp_app-03                     s1 success            tt=True pvt=None calls=0 sims=274 $0.00 165s
+atlas@claude-sonnet-5-5 H-opamp_app-04                     s1 budget_exhausted   tt=False pvt=None calls=0 sims=300 $0.00 135s
+classical_tpe@claude-sonnet-5-5 H-opamp_app-04                     s2 budget_exhausted   tt=False pvt=None calls=0 sims=300 $0.00 130s
