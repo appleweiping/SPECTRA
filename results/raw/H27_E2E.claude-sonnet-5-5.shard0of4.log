@@ -61,3 +61,4 @@ spectra@claude-sonnet-5-5 H-opamp_app-04                     s0 budget_exhausted
 genbo@claude-sonnet-5-5 H-opamp_app-04                     s2 budget_exhausted   tt=False pvt=None calls=12 sims=111 $0.55 468s
 genbo@claude-sonnet-5-5 H-opamp_app-02                     s2 budget_exhausted   tt=True pvt=False calls=12 sims=252 $0.82 741s
 direct@claude-sonnet-5-5 H-opamp_app-04                     s1 success            tt=True pvt=None calls=10 sims=10 $0.71 563s
+run_bench pass 1 exited with code 0
