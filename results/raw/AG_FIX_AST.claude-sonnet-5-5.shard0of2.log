@@ -45,3 +45,4 @@ spectra@claude-sonnet-5-5 ag-clia                            s0 crash           
 spectra@claude-sonnet-5-5 ag-clia-pvt                        s1 crash              tt=False pvt=False calls=None sims=None $0.00 126s
 spectra@claude-sonnet-5-5 ag-clia                            s2 crash              tt=False pvt=None calls=None sims=None $0.00 152s
 spectra@claude-sonnet-5-5 ag-az                              s0 crash              tt=False pvt=None calls=None sims=None $0.00 174s
+run_bench pass 1 exited with code 0
