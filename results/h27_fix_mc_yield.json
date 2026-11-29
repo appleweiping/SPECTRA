@@ -1,0 +1,22 @@
+{
+ "n_samples": 100,
+ "yield": {
+  "spectra": {
+   "H-opamp-02/s0": 1.0,
+   "H-cmirror-00/s0": 0.21,
+   "H-cmirror-01/s0": 0.98,
+   "H-cmirror-02/s0": 0.82,
+   "H-ldo-00/s0": 0.89,
+   "H-ref-01/s0": 0.98,
+   "H-comparator-01/s0": 0.43,
+   "H-comparator-02/s0": 0.24,
+   "H-latch-00/s0": 0.06,
+   "H-latch-01/s0": 0.09,
+   "H-latch-02/s0": 0.08,
+   "H-vco-02/s0": 1.0,
+   "H-filter-00/s0": 1.0,
+   "H-filter-02/s0": 1.0,
+   "H-opamp_app-00/s0": 1.0
+  }
+ }
+}
