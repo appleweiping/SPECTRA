@@ -281,3 +281,4 @@ spectra_pvt_fixed3@claude-sonnet-5-5 H-opamp_app-01                     s0 budge
 /usr/local/lib/python3.13/site-packages/cma/s.py:17: UserWarning: Could not import matplotlib.pyplot, therefore ``cma.plot()`` etc. is not available
   _warnings.warn('Could not import matplotlib.pyplot, therefore'
 spectra_pvt_fixed3@claude-sonnet-5-5 H-opamp_app-02                     s1 success            tt=True pvt=True calls=2 sims=232 $0.05 56s
+run_bench pass 1 exited with code 0
