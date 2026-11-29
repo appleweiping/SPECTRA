@@ -396,6 +396,19 @@ def main():
             if r.get("mean_yield") is not None:
                 lines.append(f"\\newcommand{{\\Mc{a_}Yield}}{{{pct(r['mean_yield'])}}}")
                 lines.append(f"\\newcommand{{\\Mc{a_}GeNinety}}{{{r['ge90']}}}")
+        # paired view: designs of the same task and seed that both SPECTRA and the row closed under PVT
+        yl = mc.get("yield") or {}
+        sp_ = yl.get("spectra") or {}
+        for m, d in yl.items():
+            common = sorted(set(sp_) & set(d)) if m != "spectra" else []
+            if common:
+                a_ = ALIASES.get(m, macro_name(m))
+                lines += [f"\\newcommand{{\\McCommon{a_}N}}{{{len(common)}}}",
+                          f"\\newcommand{{\\McCommon{a_}Spectra}}{{{pct(sum(sp_[k] for k in common) / len(common))}}}",
+                          f"\\newcommand{{\\McCommon{a_}Row}}{{{pct(sum(d[k] for k in common) / len(common))}}}"]
+        lat = [v for d in yl.values() for k, v in d.items() if k.split("-")[1] == "latch"]
+        if lat:
+            lines.append(f"\\newcommand{{\\McLatchYield}}{{{pct(sum(lat) / len(lat))}}}")
     # development split (DEV24, variant selection) and the historical v1 end-to-end study (E1), from raw cells;
     # both were used during development and are reported under their own labels
     def dev_counts(pattern):

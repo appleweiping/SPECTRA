@@ -1,0 +1,20 @@
+% Shared appendix: where returned designs fail, and mismatch yield per family (tables from scripts/appendix_profiles.py).
+\section{Failure and Mismatch Profiles}
+\label{app:profiles}
+This section shows which conditions bind on the held-out suite and how mismatch yield depends on the circuit family. Table~\ref{tab:app-failing} counts, over every fixed-topology design returned by the ten rows that passes $c_{\mathrm{TT}}$ but fails the grid, how often each condition fails. Failures concentrate at 1.98\,V and at 125\,$^\circ$C: \TopFailCond{} fails in \TopFailCondPct{} of these designs, and the nominal supply fails least at every temperature. A failing design violates a median of \MedianFailingConds{} of the 44 non-typical conditions, which is why early exit rejects it within the first batches under any verification order.
+
+\begin{table}[ht]
+\centering
+\caption{Share (\%) of TT-passing, PVT-failing fixed-topology designs (all rows, seeds 0--2) that fail each condition; columns are temperature ($^\circ$C) and supply (V). The typical condition is excluded.}
+\label{tab:app-failing}
+{\footnotesize\setlength{\tabcolsep}{3pt}\resizebox{\columnwidth}{!}{\input{../shared/tables/failing_conditions}}}
+\end{table}
+
+Table~\ref{tab:app-mc-fam} splits the mismatch yield of PVT-closed designs by family. The StrongARM latches have a mean yield of \McLatchYield{} for every row, while filters, op-amp applications, Schmitt triggers, TIAs and VCOs are at or near 100\%, so the mean yield of a row depends mostly on which families it closes. On the designs that both rows closed under PVT, the yield of \sys and of the other row differ by less than three points: \McCommonAdoLlmSpectra{} against \McCommonAdoLlmRow{} for ADO-LLM-style (\McCommonAdoLlmN{} designs), \McCommonGlovaSpectra{} against \McCommonGlovaRow{} for GLOVA-style (\McCommonGlovaN{}), \McCommonAnaFlowSpectra{} against \McCommonAnaFlowRow{} for AnaFlow-style (\McCommonAnaFlowN{}) and \McCommonAutoSizerSpectra{} against \McCommonAutoSizerRow{} for AutoSizer-style (\McCommonAutoSizerN{}), always slightly below.
+
+\begin{table}[ht]
+\centering
+\caption{Mean mismatch yield (\%) of PVT-closed fixed-topology designs per family, \McSamples{} Pelgrom samples at $c_{\mathrm{TT}}$, seed 0; number of designs in parentheses; --: no PVT-closed design.}
+\label{tab:app-mc-fam}
+{\footnotesize\setlength{\tabcolsep}{2pt}\resizebox{\columnwidth}{!}{\input{../shared/tables/mc_families}}}
+\end{table}

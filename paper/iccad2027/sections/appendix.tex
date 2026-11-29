@@ -9,6 +9,7 @@
 \input{../shared/appendix_datasheet}
 \input{../shared/appendix_repro}
 \input{../shared/appendix_limitations}
+\input{../shared/appendix_profiles}
 \par}
 
 \section{Additional Results}
@@ -126,7 +127,7 @@ This section reports the corner-exchange variants, the cost of every row, the pr
 
 \textbf{Corner forecast.} The forecast evaluation takes \CxDesigns{} TT-passing designs returned by the rows of the main comparison, simulates each on all conditions outside any budget, and scores the \CxFailDesigns{} that fail PVT. The Spearman correlation between forecast and simulated violation on the unobserved conditions is \CxRhoTwo{}, \CxRhoFour{} and \CxRhoEight{} after two, four and eight observed conditions. On the same unobserved conditions the first failing condition comes at mean rank \CxForecastFirstFailTwo{}, \CxForecastFirstFailFour{} and \CxForecastFirstFailEight{} in forecast order and \CxPriorFirstFailHeldTwo{}, \CxPriorFirstFailHeldFour{} and \CxPriorFirstFailHeldEight{} in prior order, so the forecast finds failures earlier than the prior once four conditions are known; these are means without a paired test. After two observed conditions the forecast predicts no violation in \CxAllZeroTwo{} of cases, and the oracle then falls back to the prior. None of this changes closure (Section~\ref{sec:cx-exp}).
 
-\textbf{Mismatch yield.} Of \sys's \McSpectraDesigns{} PVT-closed designs, \McSpectraGeNinety{} reach a mismatch yield of at least 90\%. The Monte Carlo samples local mismatch at TT only and is conditional on PVT closure, so rows that close different task sets are not compared on the same designs. Per-design yields depend on the family more than on the row: the StrongARM latches have the lowest yields for every row, and a mean over designs hides this. Closure on the global corner grid does not imply offset yield.
+\textbf{Mismatch yield.} Of \sys's \McSpectraDesigns{} PVT-closed designs, \McSpectraGeNinety{} reach a mismatch yield of at least 90\%. The Monte Carlo samples local mismatch at TT only and is conditional on PVT closure, so rows that close different task sets are not compared on the same designs. Per-design yields depend on the family more than on the row: the StrongARM latches have the lowest yields for every row, and a mean over designs hides this. Closure on the global corner grid does not imply offset yield. On the designs that both rows closed, \sys's yield is within three points of every other row's (\McCommonAdoLlmSpectra{} against \McCommonAdoLlmRow{} for ADO-LLM-style; Appendix~\ref{app:profiles}).
 
 \begin{figure*}[!htb]
 \centering
