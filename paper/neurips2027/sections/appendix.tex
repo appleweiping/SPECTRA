@@ -51,7 +51,7 @@ Table~\ref{tab:app-pvt} gives the pre-registered corner arms of the reference ag
 
 \textbf{Corner forecast.} On \CxDesigns{} TT-passing designs of the fixed-topology matrix, early-exit verification in the designer's prior order reaches the first failing condition after \CxPriorFirstFail{} simulations on average and in random order after \CxRandomFirstFail{}, against a full sweep of every unsimulated condition without early exit. Once two, four and eight conditions have been observed, the fitted forecast reaches it after \CxForecastFirstFailTwo{}, \CxForecastFirstFailFour{} and \CxForecastFirstFailEight{} simulations, against \CxPriorFirstFailHeldTwo{}, \CxPriorFirstFailHeldFour{} and \CxPriorFirstFailHeldEight{} for the prior on the same designs. Any order makes a rejection cheap once verification stops at the first failing batch, and the random-order and no-forecast arms show that a better order does not change closure measurably.
 
-\textbf{Mismatch yield.} A Pelgrom Monte Carlo with \McSamples{} samples at TT of every grid-closed design of the five rows with the highest closure gives mean yields of \McGlovaYield{} (GLOVA-style), \McAdoLlmYield{} (ADO-LLM-style), \McSpectraYield{} (\sys), \McAnaFlowYield{} (AnaFlow-style) and \McArtisanYield{} (Artisan-style).
+\textbf{Mismatch yield.} A Pelgrom Monte Carlo with \McSamples{} samples at TT of every grid-closed design of five of the strongest rows gives mean yields of \McGlovaYield{} (GLOVA-style), \McAdoLlmYield{} (ADO-LLM-style), \McSpectraYield{} (\sys), \McAnaFlowYield{} (AnaFlow-style) and \McAutoSizerYield{} (AutoSizer-style).
 
 \subsection{Component ablations}
 \label{app:res-ablation}

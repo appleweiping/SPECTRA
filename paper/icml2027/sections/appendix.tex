@@ -120,7 +120,7 @@ Row & Designs & Mean yield & Yield $\ge 90\%$ \\
 ADO-LLM-style & \McAdoLlmDesigns{} & \McAdoLlmYield{} & \McAdoLlmGeNinety{} \\
 GLOVA-style & \McGlovaDesigns{} & \McGlovaYield{} & \McGlovaGeNinety{} \\
 AnaFlow-style & \McAnaFlowDesigns{} & \McAnaFlowYield{} & \McAnaFlowGeNinety{} \\
-Artisan-style & \McArtisanDesigns{} & \McArtisanYield{} & \McArtisanGeNinety{} \\
+AutoSizer-style & \McAutoSizerDesigns{} & \McAutoSizerYield{} & \McAutoSizerGeNinety{} \\
 \bottomrule
 \end{tabular}
 \end{table}
@@ -156,7 +156,7 @@ This section lists in one place every change to the pre-registered protocol and 
 \section{Development Split and Earlier Suites}
 \label{app:dev}
 This section reports, under their own labels, the runs on the \NDevTasks{}-task development split and on \bench~v1, which were used during development and are therefore not evidence of generalization. The development split chose the global-search stage of the frozen method (TPE over Latin-hypercube sampling).
-\pending{Development-split closure of the TPE and Latin-hypercube variants, and \bench~v1 fixed-topology and end-to-end closure of \sys and the baselines; no macros exist for these runs in \texttt{c27\_numbers.tex}.}
+On the 24-task development split, \sys with the TPE global stage closed \DevTpeClosed{} of \DevTpeCells{} runs and with Latin-hypercube sampling \DevLhsClosed{} of \DevLhsCells{}; the TPE stage was frozen. On \bench~v1, the historical end-to-end study ran an earlier version of \sys and the end-to-end baselines with \texttt{claude-opus-5-5}: \sys closed \VOneSpectraClosure{} of \VOneSpectraCells{} runs, the AnalogCoder-style generator \VOneDirectClosure{} of \VOneDirectCells{}, Gen+TPE \VOneGenTpeClosure{} of \VOneGenTpeCells{} and \sys-min \VOneSpectraMinClosure{} of \VOneSpectraMinCells{}. These tasks were used to develop the method, and on them \sys leads end to end; on the held-out suite it trails the generator (\cref{sec:e2e}). The difference is the reason the evaluation rests on tasks generated after the freeze: a development suite overstates the method that was tuned on it. The fixed-topology development runs of the earlier 36-task suite used a baseline protocol that was replaced before the held-out runs (\cref{app:baselines}) and are not reported as evidence.
 
 \section{Qualitative Examples}
 \label{app:examples}

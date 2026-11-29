@@ -74,8 +74,9 @@ def render(path):
                ("passed TT" if v.get("tt_pass") else "failed TT"))
     prog = (r.get("program") or "").strip().splitlines()
     lines = [f"\\subsection{{{tex(task)}, seed {seed[1:]}: {verdict}}}",
-             f"The run used {r.get('calls')} model calls and {r.get('sims')} condition units; its final design came "
-             f"from the {tex(r.get('final_space') or 'unknown')} space"
+             f"The run used {r.get('calls')} model calls and {r.get('sims')} condition units"
+             + (f"; its final design came from the {tex(r['final_space'])} space" if r.get("final_space") else
+                "; it ended without a verified design and returned its best candidate")
              + (" after the raw polish" if r.get("polished") else "") + ".",
              "", "{\\footnotesize", "\\begin{verbatim}"] + prog[:24] + (["..."] if len(prog) > 24 else []) + \
             ["\\end{verbatim}}", "", "\\begin{tabular}{@{}rrp{0.72\\linewidth}@{}}", "\\toprule",

@@ -339,6 +339,27 @@ def main():
             if r.get("mean_yield") is not None:
                 lines.append(f"\\newcommand{{\\Mc{a_}Yield}}{{{pct(r['mean_yield'])}}}")
                 lines.append(f"\\newcommand{{\\Mc{a_}GeNinety}}{{{r['ge90']}}}")
+    # development split (DEV24, variant selection) and the historical v1 end-to-end study (E1), from raw cells;
+    # both were used during development and are reported under their own labels
+    def dev_counts(pattern):
+        n = ok = 0
+        for f in sorted(ROOT.glob(pattern)):
+            try:
+                r = json.loads(f.read_text())
+            except (OSError, ValueError):
+                continue
+            v = r.get("verify") or {}
+            rob = (r.get("task_meta") or {}).get("robust")
+            n += 1
+            ok += bool(v.get("pvt_pass") if rob and "pvt_pass" in v else v.get("tt_pass"))
+        return n, ok
+    for name, pat in (("DevTpe", "results/raw/dev/DEV24_TPE/*/*/s*.json"), ("DevLhs", "results/raw/dev/DEV24_LHS/*/*/s*.json"),
+                      ("VOneSpectra", "results/raw/E1/spectra/*/s*.json"), ("VOneDirect", "results/raw/E1/direct/*/s*.json"),
+                      ("VOneGenTpe", "results/raw/E1/genbo/*/s*.json"), ("VOneSpectraMin", "results/raw/E1/spectra_min/*/s*.json")):
+        n, ok = dev_counts(pat)
+        if n:
+            lines += [f"\\newcommand{{\\{name}Cells}}{{{n}}}", f"\\newcommand{{\\{name}Closed}}{{{ok}}}",
+                      f"\\newcommand{{\\{name}Closure}}{{{pct(ok / n)}}}"]
     for k, v in (load("h27_extra_numbers") or {}).items():       # scripts/h27_analyses.py
         lines.append(f"\\newcommand{{\\{k}}}{{{v}}}")
     extra = load("c27_extra_numbers")
