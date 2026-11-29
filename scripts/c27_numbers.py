@@ -324,6 +324,26 @@ def main():
         if ext:
             lines.append(f"\\newcommand{{\\ProtoExtMeanExchange}}{{{pct(sum(r['pvt_exchange'] for r in ext) / len(ext))}}}")
             lines.append(f"\\newcommand{{\\ProtoExtMeanFixed}}{{{pct(sum(r['pvt_fixed3'] for r in ext) / len(ext))}}}")
+    # Addendum F factorial (scripts/factorial_f.py): early exit x promotion, SPECTRA, robust tasks, seeds 0-2
+    ff = load("factorial_f")
+    if ff:
+        names = {"PE": "PromEE", "E": "EEOnly", "P": "PromOnly", "N": "Neither"}
+        for k, r in ff["arms"].items():
+            ok_ = r.get("complete")
+            lines.append(f"\\newcommand{{\\FacF{names[k]}Pvt}}{{{pct(r['pvt']) if ok_ and r['pvt'] is not None else MISSING}}}")
+            units_ = f"{r['units']:.0f}" if ok_ and r["units"] is not None else MISSING
+            lines.append(f"\\newcommand{{\\FacF{names[k]}Units}}{{{units_}}}")
+        for name, e in (ff.get("effects") or {}).items():
+            ci = e.get("ci")
+            lines += [f"\\newcommand{{\\FacF{name}Diff}}{{{100 * e['diff']:+.1f}}}",
+                      f"\\newcommand{{\\FacF{name}CI}}{{{f'[{100 * ci[0]:+.1f}, {100 * ci[1]:+.1f}]' if ci else MISSING}}}",
+                      f"\\newcommand{{\\FacF{name}P}}{{{pval(e['p_holm'])}}}",
+                      f"\\newcommand{{\\FacF{name}WL}}{{{e['wins']}/{e['losses']}}}"]
+        for name, e in (ff.get("secondary") or {}).items():
+            ci = e.get("ci")
+            lines += [f"\\newcommand{{\\FacF{name}Diff}}{{{100 * e['diff']:+.1f}}}",
+                      f"\\newcommand{{\\FacF{name}CI}}{{{f'[{100 * ci[0]:+.1f}, {100 * ci[1]:+.1f}]' if ci else MISSING}}}",
+                      f"\\newcommand{{\\FacF{name}P}}{{{pval(e['p'])}}}"]
     # secondary analyses (scripts/h27_analyses.py)
     an = load("h27_analyses")
     if an:
@@ -445,7 +465,7 @@ def main():
     for tex in list((ROOT / "paper").glob("*/sections/*.tex")) + list((ROOT / "paper" / "shared").glob("*.tex")):
         if tex.name == OUT.name or "archive" in tex.parts:
             continue
-        used |= set(re.findall(r"\\((?:Fix|Ete|PvtAbl|FixAbl|EteAbl|Bb|Gym|NHeld|NRun|NLLM|NTok|NSim|NWall|Spectra|Proto|Tmpl|Rank|Sens|Cx|Mc|Sbx|VerUnits)[A-Za-z]*)", tex.read_text()))
+        used |= set(re.findall(r"\\((?:Fix|Ete|PvtAbl|FixAbl|EteAbl|Bb|Gym|NHeld|NRun|NLLM|NTok|NSim|NWall|Spectra|Proto|Tmpl|Rank|Sens|Cx|Mc|Sbx|VerUnits|FacF)[A-Za-z]*)", tex.read_text()))
     for m in sorted(used - defined):
         lines.append(f"\\providecommand{{\\{m}}}{{{MISSING}}}")
     OUT.parent.mkdir(parents=True, exist_ok=True)

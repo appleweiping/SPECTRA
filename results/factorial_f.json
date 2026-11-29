@@ -1,0 +1,40 @@
+{
+ "note": "Addendum F factorial; robust held-out tasks, seeds 0-2, no guard band in any cell",
+ "expected_cells": 105,
+ "complete": false,
+ "arms": {
+  "PE": {
+   "method": "spectra_noguard",
+   "cells": 105,
+   "complete": true,
+   "pvt": 0.5047619047619047,
+   "units": 223.0095238095238,
+   "units_closed_median": 118.0
+  },
+  "N": {
+   "method": "spectra_pvt_ttgate",
+   "cells": 105,
+   "complete": true,
+   "pvt": 0.23809523809523808,
+   "units": 264.9047619047619,
+   "units_closed_median": 155.0
+  },
+  "E": {
+   "method": "spectra_pvt_ttgate_ee",
+   "cells": 0,
+   "complete": false,
+   "pvt": null,
+   "units": null,
+   "units_closed_median": null
+  },
+  "P": {
+   "method": "spectra_pvt_noee",
+   "cells": 0,
+   "complete": false,
+   "pvt": null,
+   "units": null,
+   "units_closed_median": null
+  }
+ },
+ "effects": {}
+}
