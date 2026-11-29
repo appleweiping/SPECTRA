@@ -1,5 +1,5 @@
-% ICCAD 2027 appendix (supplementary material). Shared parts live in ../shared; results-dependent parts
-% are added after the held-out matrices finish.
+% ICCAD 2027 appendix (supplementary material). Shared parts live in ../shared; every number comes from
+% ../shared/c27_numbers.tex or from the generated tables in ../shared/tables.
 % The shared appendices contain long file paths; let TeX use loose lines instead of overfull ones,
 % in the shared parts only.
 {\sloppy
@@ -13,15 +13,100 @@
 
 \section{Additional Results}
 \label{app:results}
-% RESULTS PLACEHOLDER: per-family closure tables, secondary unfavourable results and the cost table are written
-% after the held-out matrices finish; every number comes from ../shared/c27_numbers.tex.
-This section reports per-family results, the cost of every row and the secondary unfavourable results of the held-out and transfer matrices; the pre-registered endpoints themselves are reported in the main text whatever their outcome.
+This section reports the cost of every row, the pre-registered two-seed ablations, per-family closure, the end-to-end ablations, the backbone and AnalogGym tables, the secondary analyses and every unfavourable result that the main text summarizes. The pre-registered endpoints themselves are reported in Section~\ref{sec:exp}.
+
+\textbf{Protocol deviations.} All changes after the pre-registration are dated addenda: the suite audit and generator fixes before any held-out run (A), the sandbox secondary analysis (B), the exploratory corner-protocol study (C), and a third seed for the fixed-topology ablations, a random-search floor and a full-grid arm for two baselines (D). The AnalogGym suite was built after the method freeze. The mismatch Monte Carlo covers seed 0 and five rows. USD-equivalent cost, a pre-specified secondary metric, is replaced by token counts (Table~\ref{tab:app-cost}).
 
 \begin{table}[!htb]
 \centering
-\caption{Cost per cell for every row: mean model calls, simulated condition units, tokens and wall time.}
+\caption{Cost per cell for every row: mean budget-charged condition units (verifier simulations excluded), model calls, thousands of tokens and wall-clock minutes. \sys and \textsc{SPECTRA}-min simulate four candidates in parallel; the baselines simulate one at a time.}
 \label{tab:app-cost}
-\resultbox{1.1in}{per-row cost table (macros \texttt{\textbackslash Fix*Calls}, \texttt{\textbackslash Fix*Sims}, \texttt{\textbackslash Fix*KTok} and their \texttt{\textbackslash Ete*} counterparts)}
+\resizebox{\columnwidth}{!}{\input{../shared/tables/cost}}
 \end{table}
 
-\resultsnote{per-family closure tables for both tracks, AnalogGym per-topology results and secondary unfavourable results}
+\begin{table}[!htb]
+\centering
+\caption{Pre-registered seeds 0--1. Top: component ablations on the fixed topology (\NHeld{} tasks). Bottom: corner protocol for \sys on the \NHeldRobust{} robust tasks. Columns as in Tables~\ref{tab:ablation} and~\ref{tab:pvt}.}
+\label{tab:app-abl2}
+\resizebox{\columnwidth}{!}{%
+\begin{tabular}{@{}c@{}}
+\input{../shared/tables/ablation}
+\\[6pt]
+\input{../shared/tables/pvt_mech}
+\end{tabular}}
+\end{table}
+
+\textbf{Two-seed ablations.} On the pre-registered seeds 0--1 (Table~\ref{tab:app-abl2}) the component arms lose more closure than with three seeds (no intent \FixAblNoIntentClosure{} and no polish \FixAblNoPolishClosure{} against \FixAblSpectraClosure{}) and none is significant. The corner arms give the same picture as with three seeds: the screening set closes \PvtAblPvtFixedPvtsuccess{} ($p_{\mathrm{H}}=\PvtAblPvtFixedP{}$) and the full grid \PvtAblPvtFullPvtsuccess{} ($p_{\mathrm{H}}={}$\PvtAblPvtFullP{}) against \PvtAblSpectraPvtsuccess{}, while prior order without forecast (\PvtAblNoForecastPvtsuccess{}) and no guard band (\PvtAblNoGuardPvtsuccess{}) are numerically above the full method.
+
+\textbf{Unadjusted tests.} Before Holm correction, \sys is also ahead of AutoSizer-style ($p=\FixAutoSizerWilcoxonP{}$), AnaFlow-style ($p=\FixAnaFlowWilcoxonP{}$) and CMA-ES ($p=\FixCmaesWilcoxonP{}$) on fixed-topology closure; the pre-registered criterion uses the Holm-adjusted values of Table~\ref{tab:main}. On the end-to-end track, the unadjusted test against Gen+TPE gives $p=\EteGenTpeWilcoxonP{}$ in the generator's favour. Mean end-to-end task ranks are \RankEteDirect{} (AnalogCoder-style), \RankEteGenTpe{} (Gen+TPE), \RankEteAmsGen{} (AMSnet-KG-style) and \RankEteSpectra{} (\sys).
+
+\textbf{Flagged tasks.} Of the \NHeldFlagged{} flagged held-out tasks, \NHeldNearVOne{} lie near a v1 task, \NHeldDominated{} are dominated by a v1 task and \NHeldDegenerate{} have degenerate targets (some tasks carry more than one flag). On the remaining \SensFixTasks{} tasks the fixed-topology closure is \SensFixSpectra{} for \sys, \SensFixGlova{} for GLOVA-style and \SensFixAdoLlm{} for ADO-LLM-style; end to end it is \SensEteSpectra{} for \sys and \SensEteDirect{} for AnalogCoder-style.
+
+\begin{table*}[!htb]
+\centering
+\caption{Closure (\%) per family on \benchH (seeds 0--2). Top: fixed topology; bottom: end to end. Bold: best row per family. $^\dagger$Privileged topology access.}
+\label{tab:app-families}
+\small
+\begin{tabular}{@{}c@{}}
+\input{../shared/tables/families_fix}
+\\[6pt]
+\input{../shared/tables/families_e2e}
+\end{tabular}
+\end{table*}
+
+\textbf{Per-family closure.} On the fixed topology (Table~\ref{tab:app-families}), \sys has the highest or tied-highest closure on amplifiers, mirrors, comparators, filters, latches and op-amp applications, \NHeldAppSmallGain{} of whose tasks ask for degenerate closed-loop gains (\appref{app:datasheet}); its largest deficits are on TIAs, LDOs and Schmitt triggers, where GLOVA-style leads. End to end, \sys leads only on op-amps and ties on mirrors; its largest deficits against the AnalogCoder-style generator are on Schmitt triggers, TIAs and latches.
+
+\begin{table}[!htb]
+\centering
+\caption{End-to-end ablations (\NHeld{} tasks, seed 0). Positive differences mean that the arm closes more than full \sys. The arm ``w/o intent programs'' disables \texttt{lut.size}, so programs set widths and lengths directly; it differs from the fixed-topology arm of the same name, which removes the program.}
+\label{tab:app-e2eabl}
+\resizebox{\columnwidth}{!}{\input{../shared/tables/ablation_e2e}}
+\end{table}
+
+\textbf{End-to-end ablations.} Every arm of Table~\ref{tab:app-e2eabl} closes more than the full method on seed 0. Disabling lookup-table sizing gives the largest difference (\EteAblNoIntentClosure{} against \EteAblSpectraClosure{}, $p=\EteAblNoIntentWilcoxonP{}$ unadjusted, $p_{\mathrm{H}}=\EteAblNoIntentP{}$) and also the largest PVT difference (\EteAblNoIntentPvtsuccess{} against \EteAblSpectraPvtsuccess{}); the other arms are not significant. End to end, the program layer as implemented costs closure.
+
+\begin{table}[!htb]
+\centering
+\caption{Backbone study: closure (\%) on seed 0 with three backbones of one vendor.}
+\label{tab:app-backbone}
+\resizebox{\columnwidth}{!}{\input{../shared/tables/backbone}}
+\end{table}
+
+\textbf{Backbones.} Table~\ref{tab:app-backbone}: on the fixed topology no backbone difference between \sys and AnaFlow- or AutoSizer-style is significant (smallest $p_{\mathrm{H}}=\BbFtSonnetAutoSizerP{}$, Sonnet). End to end, the AnalogCoder-style generator leads with Haiku (\BbEteHaikuDirectClosure{} against \BbEteHaikuSpectraClosure{}) and Sonnet (\BbEteSonnetDirectClosure{} against \BbEteSonnetSpectraClosure{}), and the two rows tie with Opus; neither difference is significant ($p_{\mathrm{H}}=\BbEteHaikuDirectP{}$ and \BbEteSonnetDirectP{}).
+
+\begin{table*}[!htb]
+\centering
+\caption{AnalogGym transfer (\NGymTasks{} tasks, \NGymRobust{} robust, seeds 0--2). Top: \sys with the syntax-tree sandbox check (comparison row). Bottom: \sys with the frozen word filter; baseline rows are identical. Columns as in Table~\ref{tab:main}. $^{\ast}$Rows with a missing cell are withheld until complete.}
+\label{tab:app-gym}
+\small
+\begin{tabular}{@{}c@{}}
+\input{../shared/tables/main_gym}
+\\[6pt]
+\input{../shared/tables/main_gym_regex}
+\end{tabular}
+\end{table*}
+
+\textbf{AnalogGym.} With the frozen word filter (Table~\ref{tab:app-gym}, bottom), \sys closes \GymRegexSpectraClosure{} with \GymRegexSpectraCalls{} model calls per run, against \GymSpectraClosure{} and \GymSpectraCalls{} calls with the tree check: rejected programs consume repair calls and push runs to raw proposals. With the frozen filter, AutoSizer-style is significantly ahead of \sys ($p_{\mathrm{H}}={}$\GymRegexAutoSizerP{}). PVT closure on the robust AnalogGym tasks is at most \GymAutoSizerPvtsuccess{} for any complete row (\sys \GymSpectraPvtsuccess{}), and no PVT difference between \sys and a complete row is significant.
+
+\textbf{Sandbox secondary analysis.} The held-out \sys-family cells whose logs show a rejected or repaired program were re-run with the tree check (Addendum~B): of \SbxCells{} re-run cells, \SbxDiverged{} diverge from the frozen run, \SbxGained{} gain closure and \SbxLost{} lose it. The pre-registered numbers of the main text use the frozen filter.
+
+\textbf{Corner forecast.} Over the designs of the forecast evaluation, the Spearman correlation between forecast and simulated violation on the unobserved conditions rises from \CxRhoTwo{} after two observed conditions to \CxRhoEight{} after eight. The forecast orders verification no better than the designer prior until about eight conditions are known (Section~\ref{sec:cx-exp}).
+
+\textbf{Mismatch yield.} Of \sys's \McSpectraDesigns{} PVT-closed designs, \McSpectraGeNinety{} reach a mismatch yield of at least 90\%. The Monte Carlo samples local mismatch at TT only and is conditional on PVT closure, so rows that close different task sets are not compared on the same designs.
+
+\begin{figure*}[!htb]
+\centering
+\includegraphics[width=\textwidth]{../shared/figs/e2e_anytime.pdf}
+\caption{Anytime closure on the end-to-end track of \benchH: fraction of closed cells against charged condition units and model calls.}
+\Description{Closure curves of the end-to-end rows against condition evaluations and against model calls.}
+\label{fig:app-anytime}
+\end{figure*}
+
+\textbf{Anytime closure.} Fig.~\ref{fig:app-anytime} shows end-to-end closure against units and calls (the fixed-topology curves are in Fig.~\ref{fig:anytime}). The AnalogCoder-style generator leads at almost every budget point.
+
+% The program listings are wider than a column, so this section is set in one column.
+\onecolumn
+\section{Qualitative Examples}
+\label{app:qual}
+The two runs below were extracted from logged held-out cells: one robust op-amp task that \sys closes on all conditions, and one robust TIA task where it fails. Each shows the first program and the sequence of model calls, search tranches, verification rounds and \textsc{Edit} decisions with the units spent.
+\input{../shared/qualitative_examples}

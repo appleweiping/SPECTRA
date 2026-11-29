@@ -29,13 +29,35 @@
 \withappendixtrue
 \newcommand{\appref}[1]{\ifwithappendix Appendix~\ref{#1}\else the supplementary material\fi}
 
-% Reserved space for results that are written after the held-out matrices finish.
-\newcommand{\resultbox}[2]{\fbox{\parbox[c][#1][c]{0.94\linewidth}{\centering\small Results placeholder: #2}}}
-\newcommand{\resultsnote}[1]{\par\noindent[\textbf{Results placeholder:} #1]\par}
+% Macros of analyses that are still running (corner-forecast evaluation, mismatch Monte Carlo, sandbox
+% re-runs). scripts/c27_numbers.py defines them in ../shared/c27_numbers.tex once their results exist (it also
+% emits placeholders for referenced macros); until then these fallbacks print ?? so the build stays visible.
+\providecommand{\CxDesigns}{\textbf{??}}
+\providecommand{\CxPriorFirstFail}{\textbf{??}}
+\providecommand{\CxRandomFirstFail}{\textbf{??}}
+\providecommand{\CxForecastFirstFailEight}{\textbf{??}}
+\providecommand{\CxPriorFirstFailHeldEight}{\textbf{??}}
+\providecommand{\CxAllZeroTwo}{\textbf{??}}
+\providecommand{\CxRhoTwo}{\textbf{??}}
+\providecommand{\CxRhoEight}{\textbf{??}}
+\providecommand{\McSamples}{\textbf{??}}
+\providecommand{\McSpectraDesigns}{\textbf{??}}
+\providecommand{\McSpectraYield}{\textbf{??}}
+\providecommand{\McSpectraGeNinety}{\textbf{??}}
+\providecommand{\McGlovaYield}{\textbf{??}}
+\providecommand{\McAdoLlmYield}{\textbf{??}}
+\providecommand{\McAnaFlowYield}{\textbf{??}}
+\providecommand{\McAutoSizerYield}{\textbf{??}}
+\providecommand{\SbxCells}{\textbf{??}}
+\providecommand{\SbxDiverged}{\textbf{??}}
+\providecommand{\SbxGained}{\textbf{??}}
+\providecommand{\SbxLost}{\textbf{??}}
+% A sentence that waits for a change in ../shared or for a missing macro.
+\newcommand{\pending}[1]{\textbf{[pending: #1]}}
 
 \begin{document}
 
-\title[SPECTRA]{SPECTRA: Specification-to-PVT-Closed Transistor-Level Analog Synthesis with Executable Design-Intent Programs}
+\title[SPECTRA]{SPECTRA: Budgeted PVT Closure for Analog Circuit Sizing with Design-Intent Programs and Risk-Ordered Corner Exchange}
 
 \author{Anonymous Author(s)}
 
@@ -43,11 +65,11 @@
 \input{sections/abstract}
 \end{abstract}
 
-\ccsdesc[500]{Hardware~Electronic design automation}
-\ccsdesc[500]{Hardware~Analog and mixed-signal circuit synthesis}
+\ccsdesc[500]{Hardware~Analog and mixed-signal circuit optimization}
+\ccsdesc[300]{Hardware~Analog and mixed-signal circuit synthesis}
 \ccsdesc[300]{Computing methodologies~Intelligent agents}
 
-\keywords{analog synthesis, transistor sizing, \texorpdfstring{$g_m/I_D$}{gm/Id} design, PVT corners, LLM agents, SKY130}
+\keywords{analog circuit sizing, PVT corners, simulation budget, \texorpdfstring{$g_m/I_D$}{gm/Id} design, LLM agents, SKY130}
 
 \maketitle
 

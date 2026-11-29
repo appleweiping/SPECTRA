@@ -1,67 +1,103 @@
 \section{Experiments}
 \label{sec:exp}
-The experiments ask whether \sys closes more held-out tasks than published frameworks under the same budget, which modules matter, what corner exchange costs and buys, and whether the method transfers to third-party topologies.
-% RESULTS TEXT IS WRITTEN AFTER THE HELD-OUT MATRICES FINISH. Every number must come from ../shared/c27_numbers.tex.
+The experiments answer three questions, ordered by the evidence they carry: how much PVT closure corner exchange buys at a fixed simulation budget, for \sys and for other searchers (\S\ref{sec:cx-exp}); where \sys stands among ten sizing methods and against three end-to-end agents on certified held-out tasks (\S\ref{sec:main}, \S\ref{sec:e2e}); and which modules matter and whether the result carries over to other backbones and third-party topologies (\S\ref{sec:ablation}, \S\ref{sec:transfer}).
 
 \input{sections/setup}
 
-\subsection{Main Comparison}
-\label{sec:main}
-This comparison tests, track by track, whether \sys closes more held-out tasks than each re-implemented framework and optimizer under identical budgets and the shared context of \S\ref{sec:setup} (Table~\ref{tab:main}).
+
+\subsection{Corner Exchange and PVT Closure}
+\label{sec:cx-exp}
+This experiment separates the corner protocol from the proposal mechanism: it measures how many robust tasks close on all \NPVT{} conditions at the same \BudgetSims{}-unit budget when only the protocol changes. \sys runs on the \NHeldRobust{} robust tasks with seeds 0--2 in five arms (Table~\ref{tab:pvt}): the practitioner screening set (TT, ss at $125^\circ$C and ff at $-40^\circ$C, both at 1.8\,V, with acceptance by the same oracle and no promotion; a rejected candidate keeps its screening score, whereas the baselines' screening runs rank it by its verified violation, \appref{app:baselines}), the full grid for every candidate, random verification order, prior order without the forecast, and no guard band ($\lambda=0$). An exploratory study (Addenda C and D, seeds 0--1) re-runs the nine external rows with the screening set, and TPE and AnaFlow-style with the full grid (Table~\ref{tab:proto}).
 
 \begin{table}[t]
 \centering
-\caption{Main comparison on \benchH (\NHeld{} tasks, three seeds). Closure with 95\% template-bootstrap interval, PVT success on the \NHeldRobust{} robust tasks, mean simulations and calls per cell, per-task better/tied/worse counts against \sys and Holm-adjusted Wilcoxon $p$. $^\dagger$Privileged topology access.}
-\label{tab:main}
-\resultbox{2.3in}{fixed-topology rows (\sys, seven ``-style'' frameworks, TPE, CMA-ES) and end-to-end rows (\sys, AnalogCoder-style, Gen+TPE, AMSnet-KG-style$^\dagger$, \textsc{SPECTRA-min}); macros \texttt{\textbackslash Fix*}, \texttt{\textbackslash Ete*}}
+\caption{Corner protocol for \sys on the \NHeldRobust{} robust tasks (seeds 0--2, \BudgetSims{} units): PVT closure, mean units per run, median units of closed runs, difference to corner exchange and Holm-adjusted Wilcoxon $p$.}
+\label{tab:pvt}
+\resizebox{\columnwidth}{!}{\input{../shared/tables/pvt_mech_3seeds}}
 \end{table}
-
-\resultsnote{main-comparison text: closure and PVT success per track, pre-registered tests, per-family pattern (per-family tables in \appref{app:results})}
-
-\subsection{Ablation Study}
-\label{sec:ablation}
-The ablations remove or replace one mechanism at a time to measure what each contributes on the held-out suite (Table~\ref{tab:ablation}). On the fixed-topology track (seeds 0 and 1 as pre-registered, extended to seed 2 in Addendum~D) the arms are: no intent (the model proposes raw values and the same search runs in the raw box), no diagnosis (shortfall table only), no knowledge cards, no trust-region refinement (model revisions with random local probes) and no raw polish. On the \NHeldRobust{} robust tasks, with the same seeds, the corner arms are: no guard band, random verification order, no forecast (no guard band and prior order), three fixed corners (TT, SS/$125^\circ$C and FF/$-40^\circ$C at 1.8\,V, never promoted) with oracle acceptance, and the full grid for every candidate. End-to-end arms (seed 0) remove intent, diagnosis, refinement or cards, or replace corner exchange with our earlier adaptive loop that verifies on the full grid and adds the two worst conditions per round. Each arm is paired with the same seeds of the main-matrix \sys cells.
 
 \begin{table}[t]
 \centering
-\caption{Ablations on \benchH. Closure (PVT success for the corner arms) and the paired difference to full \sys with its Holm-adjusted $p$; corner arms also report simulated conditions per verification round.}
-\label{tab:ablation}
-\resultbox{1.75in}{component arms (\texttt{\textbackslash FixAbl*}, \texttt{\textbackslash EteAbl*}) and corner arms (\texttt{\textbackslash PvtAbl*})}
+\caption{Exploratory corner-protocol study (robust tasks, seeds 0--1): PVT closure with the full grid (three rows), the fixed screening set and corner exchange; per-task wins/ties/losses of exchange over the screening set and Holm-adjusted $p$.}
+\label{tab:proto}
+\resizebox{\columnwidth}{!}{\input{../shared/tables/protocol_study}}
 \end{table}
 
-\resultsnote{ablation text: which mechanisms matter on which track; any arm that matches or beats the full method is reported unchanged}
+\textbf{PVT closure.} Corner exchange closes \PvtAblThreeSpectraPvtsuccess{} of robust runs, the fixed screening set \PvtAblThreePvtFixedPvtsuccess{} ($p_{\mathrm{H}}=\PvtAblThreePvtFixedP{}$) and the full grid \PvtAblThreePvtFullPvtsuccess{} ($p_{\mathrm{H}}$\,\PvtAblThreePvtFullP{}): exchange doubles PVT closure over the practitioner screening set and quadruples it over full-grid checking. The full grid charges \NPVT{} units per candidate and affords about six candidates per run. The screening set contains no low-supply condition, so it passes candidates that the \NPVT{}-condition check then rejects, and the conditions that reject them never enter the search; exchange adds each failing condition to the active set, and the next candidates are searched against it. Closed runs need a median of \PvtAblThreeSpectraSimsSucc{} units with exchange, \PvtAblThreePvtFixedSimsSucc{} with the screening set and \PvtAblThreePvtFullSimsSucc{} with the full grid.
 
-\subsection{In-Depth Analysis}
-\label{sec:analysis}
-\textbf{Corner forecast and verification cost.} Does the forecast put failing corners early, and what does a rejected candidate cost? For every TT-passing design of a robust task in the main matrix, the full grid is simulated once outside any budget; the shift model of Eq.~\eqref{eq:shift} is fitted from $k$ observed corners and ranks the rest. We report the Spearman correlation between forecast and simulated violation on the unobserved corners, the recall of the worst corner within the top three, and the rank $r_\pi$ of the first failing corner under forecast, prior and random orders, the quantity that bounds the rejection cost in Proposition~\ref{prop:cost} (Fig.~\ref{fig:corner}).
+\textbf{Which part matters.} Random verification order (\PvtAblThreeRandOrderPvtsuccess{}, $p_{\mathrm{H}}=\PvtAblThreeRandOrderP{}$), prior order without the forecast (\PvtAblThreeNoForecastPvtsuccess{}) and no guard band (\PvtAblThreeNoGuardPvtsuccess{}) do not differ significantly from the full method. The gain comes from early-exit verification and the lazily grown active set; the forecast order and the guard band have no measurable effect on closure. The out-of-budget forecast evaluation agrees. On \CxDesigns{} TT-passing robust designs simulated on all conditions, the first failing condition appears after \CxPriorFirstFail{} simulations in prior order and \CxRandomFirstFail{} in random order, while a full sweep simulates every remaining condition. The fitted forecast beats the prior only after eight observed conditions (\CxForecastFirstFailEight{} against \CxPriorFirstFailHeldEight{}); after two it predicts no violation in \CxAllZeroTwo{} of cases, and the oracle falls back to the prior. Fig.~\ref{fig:verify} shows the same for every row of the main comparison: a failed check stops far short of a full sweep, so a run can afford many rejections.
 
 \begin{figure}[t]
 \centering
-\resultbox{1.55in}{forecast rank correlation and top-3 recall versus $k$; conditions simulated until the first failure under forecast, prior and random order}
-\caption{Corner-shift forecast quality and early-exit verification cost on the robust held-out tasks.}
-\Description{Placeholder for the corner forecast and verification cost plots.}
-\label{fig:corner}
+\includegraphics[width=\columnwidth]{../shared/figs/fix_verify_cost.pdf}
+\caption{Mean conditions simulated per failed verification check on the robust fixed-topology tasks of the main comparison. Dashed: a full sweep of the unsimulated conditions.}
+\Description{Bar chart: every row spends a similar small number of conditions per failed verification check, far below the dashed full-sweep line.}
+\label{fig:verify}
 \end{figure}
 
-\resultsnote{corner-forecast and verification-cost text}
+\textbf{Other searchers.} Given to other search methods, the exchange has the same effect (Table~\ref{tab:proto}). GLOVA-style, the baseline with the highest PVT closure in the main comparison, rises from \ProtoGlovaFixed{} with the screening set to \ProtoGlovaExchange{} ($p_{\mathrm{H}}={}$\ProtoGlovaPHolm{}), and \sys from \ProtoSpectraFixed{} to \ProtoSpectraExchange{} ($p_{\mathrm{H}}=\ProtoSpectraPHolm{}$). TPE, AutoSizer-style, CMA-ES and ATLAS-style gain between $\ProtoAtlasDelta$ and $\ProtoTpeDelta$ points without significance, ADO-LLM-, Artisan- and AnaFlow-style are flat, and AnalogCoder-style, which simulates few candidates, changes by $\ProtoAnalogCoderDelta$ points (n.s.). Over the nine external rows, mean PVT closure rises from \ProtoExtMeanFixed{} to \ProtoExtMeanExchange{}; with the full grid, TPE closes \ProtoTpeFull{} and AnaFlow-style \ProtoAnaFlowFull{}. At a fixed budget, the corner protocol decides robust closure more than the proposal mechanism does. Since every row of the main comparison already uses the generic exchange, that comparison measures the other parts of \sys.
 
-\textbf{Mismatch yield.} The corner grid models global variation only, so we also check whether PVT-closed designs survive local mismatch. Final netlists that the verifier closes on all \NPVT{} conditions are simulated at TT, $27^\circ$C with 100 Pelgrom mismatch samples drawn from the PDK's mismatch slopes~\cite{pelgrom1989matching}, outside any budget; yield is the fraction of samples that meet every specification.
-\resultsnote{mismatch-yield text}
+\subsection{Fixed-Topology Comparison}
+\label{sec:main}
+This comparison tests the first pre-registered endpoint: whether \sys closes more held-out tasks than each of nine rows that receive the same circuit context, budget and corner protocol (Table~\ref{tab:main}, top).
+
+\begin{figure*}[t]
+\centering
+\includegraphics[width=0.9\textwidth]{../shared/figs/fix_anytime.pdf}
+\caption{Anytime closure on the fixed-topology track: fraction of closed cells against charged condition units (left) and model calls (right).}
+\Description{Closure curves of the ten fixed-topology rows against condition evaluations and against model calls.}
+\label{fig:anytime}
+\end{figure*}
+
+\begin{table*}[t]
+\centering
+\caption{Pre-registered comparison on \benchH (\NHeld{} tasks, \NHeldRobust{} robust, seeds 0--2). Top: fixed topology; bottom: end to end. Closure (\%) with 95\% template-bootstrap interval, TT and PVT success, mean normalized violation of the returned design on its task's conditions, mean condition units and model calls per run, tasks on which \sys closes more/equally many/fewer seeds than the row (W/T/L), and Holm-adjusted Wilcoxon $p$ for closure and for PVT success. Bold: best value; underlined: strongest baseline closure. $^\dagger$Privileged topology access.}
+\label{tab:main}
+\small
+\begin{tabular}{@{}c@{}}
+\textit{Fixed topology} \\[1pt]
+\input{../shared/tables/main_fix}
+\\[6pt]
+\textit{End to end} \\[1pt]
+\input{../shared/tables/main_e2e}
+\end{tabular}
+\end{table*}
+
+\textbf{Closure.} \sys closes \FixSpectraClosure{} of runs, ADO-LLM-style \FixAdoLlmClosure{} and GLOVA-style \FixGlovaClosure{}; every other row closes at most \FixAnaFlowClosure{}, and uniform random search \FixFloorRandomClosure{}. The pre-registered tests put \sys ahead of AnalogCoder-style, ATLAS-style and TPE ($p_{\mathrm{H}}\le\FixTpeP{}$) and find no significant difference from the other six, so the superiority criterion holds for three of nine rows. The secondary template-level test puts \sys ahead of seven rows ($p_{\mathrm{H}}\le\TmplFixAnaFlowP{}$) and level with ADO-LLM-style ($p_{\mathrm{H}}=\TmplFixAdoLlmP{}$) and GLOVA-style ($p_{\mathrm{H}}=\TmplFixGlovaP{}$). Mean task ranks are \RankFixGlova{} for GLOVA-style, \RankFixAdoLlm{} for ADO-LLM-style and \RankFixSpectra{} for \sys, and these three rows share the probability of ranking first under the template bootstrap (\RankFixGlovaFirst{}, \RankFixAdoLlmFirst{}, \RankFixSpectraFirst{}). \sys is in the top group of ten sizing methods, not above it.
+
+\textbf{PVT closure.} On the robust tasks (co-primary endpoint), \sys closes \FixSpectraPvtsuccess{}, level with GLOVA-style (\FixGlovaPvtsuccess{}) and ADO-LLM-style (\FixAdoLlmPvtsuccess{}) and ahead of AnalogCoder-style and ATLAS-style ($p_{\mathrm{H}}\le\FixAtlasPvtP{}$); every other row closes at most \FixAnaFlowPvtsuccess{}.
+
+\textbf{Stability of the ranking.} Without the \NHeldFlagged{} tasks flagged as close to or dominated by earlier-release tasks or with degenerate targets, GLOVA-style closes \SensFixGlova{}, ADO-LLM-style \SensFixAdoLlm{}, \sys \SensFixSpectra{} and every other row at most \SensFixArtisan{}, so the top group is unchanged. Per-family closure is in \appref{app:results}.
+
+\textbf{Cost and route to closure.} \sys spends \FixSpectraCalls{} model calls and \FixSpectraSims{} units per run, ADO-LLM-style \FixAdoLlmCalls{} and \FixAdoLlmSims{}, and GLOVA-style \FixGlovaCalls{} and \FixGlovaSims{}; Fig.~\ref{fig:anytime} shows closure as the budget is spent. \SpectraClosedIntentPct{} of \sys's closures end in the intent space of its program and \SpectraClosedAfterPolishPct{} after the raw polish; \SpectraEditAcceptPct{} of \textsc{Edit}s pass their trial, and \SpectraRawFallbackPct{} of runs fall back to raw proposals. The program is thus the space in which \sys closes, with parameters a designer can read (inversion levels, branch currents, compensation ratios) instead of raw widths.
+
+\subsection{End-to-End Synthesis}
+\label{sec:e2e}
+The second pre-registered endpoint gives the agent only the specification, so it must also choose the topology (Table~\ref{tab:main}, bottom).
+
+\textbf{Closure.} End to end, \sys closes \EteSpectraClosure{} and trails the AnalogCoder-style generator, which closes \EteDirectClosure{} ($p_{\mathrm{H}}=\EteDirectP{}$); it is not significantly different from Gen+TPE (\EteGenTpeClosure{}, $p_{\mathrm{H}}=\EteGenTpeP{}$) or from the AMSnet-KG-style row with privileged templates (\EteAmsGenClosure{}). On robust tasks AnalogCoder-style and Gen+TPE close \EteDirectPvtsuccess{} and \EteGenTpePvtsuccess{} against \EteSpectraPvtsuccess{} ($p_{\mathrm{H}}=\EteDirectPvtP{}$ and \EteGenTpePvtP{}). The template-level test finds no difference ($p_{\mathrm{H}}=\TmplEteDirectP{}$). \sys also spends more, \EteSpectraSims{} units per run against \EteDirectSims{}. The end-to-end endpoint is not met.
+
+\textbf{Where the cost sits.} The end-to-end ablations (seed 0, \appref{app:results}) put the largest cost in lookup-table sizing. Disabling lookup-table sizing, so that programs set widths and lengths directly, raises closure from \EteAblSpectraClosure{} to \EteAblNoIntentClosure{} (unadjusted $p=\EteAblNoIntentWilcoxonP{}$, $p_{\mathrm{H}}=\EteAblNoIntentP{}$); removing diagnosis, \textsc{Refine} or the knowledge cards, or restoring the earlier adaptive corner loop, also closes more than the full method (\EteAblPvtAdaptiveClosure{} to \EteAblNoDiagClosure{}, n.s.). \textsc{SPECTRA-min}, one program without diagnosis or repair, closes \EteSpectraMinClosure{}. With the larger Opus backbone (seed 0), the AnalogCoder-style generator closes \BbEteOpusDirectClosure{} and \sys \BbEteOpusSpectraClosure{}. When the agent must also generate the topology, program actions cost closure at this budget, and only the largest backbone closes the gap.
 
 \begin{table}[t]
 \centering
-\caption{Backbone study (seed 0) and AnalogGym transfer (three seeds): closure per row, with PVT success on the robust AnalogGym tasks.}
-\label{tab:transfer}
-\resultbox{1.0in}{backbone rows with \texttt{claude-haiku-5-5} and \texttt{claude-opus-5-5} (macros \texttt{\textbackslash Bb*}); AnalogGym rows}
+\caption{Component ablations on the fixed topology (\NHeld{} tasks, seeds 0--2): closure, PVT and nominal closure, mean units, difference to full \sys and Holm-adjusted $p$. Without intent programs, the model proposes raw values and the same search runs in the raw box.}
+\label{tab:ablation}
+\resizebox{\columnwidth}{!}{\input{../shared/tables/ablation_3seeds}}
 \end{table}
 
-\textbf{Backbone.} To see whether the result depends on the language model (Table~\ref{tab:transfer}), we re-run \sys, the AnaFlow-style and AutoSizer-style rows (fixed topology) and \sys and the AnalogCoder-style generator (end to end) with \texttt{claude-haiku-5-5} and \texttt{claude-opus-5-5} on seed 0.
-\resultsnote{backbone text (macros \texttt{\textbackslash Bb*})}
+\subsection{Component Ablations and Backbones}
+\label{sec:ablation}
+The ablations remove one module at a time on the fixed topology with seeds 0--2 (Table~\ref{tab:ablation}; the pre-registered seeds 0--1 are in \appref{app:results}), and the backbone study swaps the language model.
 
-\textbf{AnalogGym transfer.} Third-party topologies, turned into tasks with derived testbenches and certified targets only after the method freeze, test transfer (Table~\ref{tab:transfer}). All ten fixed-topology rows run the AnalogGym suite with seeds 0--2 under the same budget and corner protocol; \sys runs with the syntax-tree sandbox check, next to its default-check row.
-\resultsnote{AnalogGym transfer text}
+\textbf{Closure.} No arm differs significantly from the full method with either seed set. Removing the raw polish (\FixAblThreeNoPolishClosure{}) or the intent program (\FixAblThreeNoIntentClosure{}) gives the largest drops from \FixAblThreeSpectraClosure{}; removing \textsc{Refine} lowers PVT closure to \FixAblThreeNoRefinePvtsuccess{} from \FixAblThreeSpectraPvtsuccess{}; diagnosis changes closure little (\FixAblThreeNoDiagClosure{} without it), and the knowledge cards add nothing (\FixAblThreeNoKnowClosure{}). The no-intent arm removes the program and the lookup tables together, and no baseline receives the tables, so the study does not separate the two. At this budget no single module is necessary for fixed-topology closure: the evidence for programs is that \sys reaches the top group while closing inside them, not a significant gain over raw proposals under the same search.
 
-\subsection{Qualitative Example and Limitations}
-\label{sec:qual}
-A traced run shows how diagnosis, repair and corner exchange interact on one robust task, and the failure cases show where the method stops working. Every pre-registered endpoint is reported in this section whatever its outcome; per-family breakdowns and secondary unfavourable results are collected in \appref{app:results}, and \appref{app:limitations} states the limitations.
-\resultsnote{qualitative trace of one robust held-out run and the dominant failure modes; secondary unfavourable results are collected in the appendix}
+\textbf{Backbones.} With Haiku, Sonnet and Opus (seed 0), \sys closes \BbFtHaikuSpectraClosure{}, \BbFtSonnetSpectraClosure{} and \BbFtOpusSpectraClosure{} of fixed-topology runs, AnaFlow-style \BbFtHaikuAnaFlowClosure{}, \BbFtSonnetAnaFlowClosure{} and \BbFtOpusAnaFlowClosure{}, and AutoSizer-style \BbFtHaikuAutoSizerClosure{}, \BbFtSonnetAutoSizerClosure{} and \BbFtOpusAutoSizerClosure{}. \sys leads both rows numerically with Sonnet and Opus and trails AnaFlow-style with Haiku; no difference is significant (\appref{app:results}).
+
+\subsection{Transfer and Mismatch Yield}
+\label{sec:transfer}
+Third-party topologies test whether the fixed-topology result carries over beyond our templates (\NGymTasks{} tasks on \NGymTopologies{} AnalogGym amplifiers; table in \appref{app:results}).
+
+\textbf{Closure.} \sys closes \GymSpectraClosure{} with the syntax-tree sandbox check and \GymRegexSpectraClosure{} with the frozen word filter, which rejects every program that names a node \texttt{input} (Addendum~B). It is mid-pack: ahead of TPE, CMA-ES and ATLAS-style ($p_{\mathrm{H}}\le\GymTpeP{}$), not significantly different from the other rows, and behind AutoSizer-style numerically (\GymAutoSizerClosure{}, $p_{\mathrm{H}}=\GymAutoSizerP{}$); ADO-LLM-style closes \GymAdoLlmClosure{}, AnaFlow-style \GymAnaFlowClosure{}, Artisan-style \GymArtisanClosure{} and GLOVA-style \GymGlovaClosure{}. \GymSpectraClosedIntentPct{} of \sys's closures end in the intent space. AnalogGym orders the rows differently from the held-out suite, with AutoSizer-style first and GLOVA-style below \sys. Its certificates come from CMA-ES and targets were relaxed where the certificate missed them, so the suite measures transfer at the difficulty of what CMA-ES found.
+
+\textbf{Mismatch yield.} The corner grid models global variation only. PVT-closed designs of five rows (seed 0) were simulated at TT and $27^\circ$C with \McSamples{} Pelgrom mismatch samples~\cite{pelgrom1989matching} outside any budget. Mean yield is \McSpectraYield{} over \McSpectraDesigns{} designs of \sys, and \McGlovaYield{}, \McAdoLlmYield{}, \McAnaFlowYield{} and \McAutoSizerYield{} for GLOVA-, ADO-LLM-, AnaFlow- and AutoSizer-style.
