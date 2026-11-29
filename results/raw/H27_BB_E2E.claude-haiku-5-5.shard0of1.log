@@ -66,3 +66,22 @@ direct@claude-haiku-5-5 H-ldo-04                           s0 budget_exhausted  
 spectra@claude-haiku-5-5 H-ref-00                           s0 budget_exhausted   tt=False pvt=False calls=12 sims=27 $0.14 1141s
 spectra@claude-haiku-5-5 H-ref-01                           s0 budget_exhausted   tt=True pvt=False calls=12 sims=511 $0.11 1071s
 spectra@claude-haiku-5-5 H-ref-02                           s0 budget_exhausted   tt=False pvt=False calls=12 sims=72 $0.09 743s
+67 runs to do
+/usr/local/lib/python3.13/site-packages/cma/s.py:17: UserWarning: Could not import matplotlib.pyplot, therefore ``cma.plot()`` etc. is not available
+  _warnings.warn('Could not import matplotlib.pyplot, therefore'
+spectra@claude-haiku-5-5 H-ref-04                           s0 success            tt=True pvt=None calls=7 sims=123 $0.05 205s
+direct@claude-haiku-5-5 H-ref-01                           s0 budget_exhausted   tt=True pvt=False calls=12 sims=102 $0.13 321s
+direct@claude-haiku-5-5 H-ref-00                           s0 budget_exhausted   tt=True pvt=False calls=12 sims=281 $0.18 358s
+direct@claude-haiku-5-5 H-ref-02                           s0 success            tt=True pvt=True calls=4 sims=184 $0.11 555s
+/usr/local/lib/python3.13/site-packages/cma/s.py:17: UserWarning: Could not import matplotlib.pyplot, therefore ``cma.plot()`` etc. is not available
+  _warnings.warn('Could not import matplotlib.pyplot, therefore'
+direct@claude-haiku-5-5 H-ref-04                           s0 success            tt=True pvt=None calls=4 sims=4 $0.06 516s
+spectra@claude-haiku-5-5 H-ref-03                           s0 budget_exhausted   tt=False pvt=None calls=12 sims=45 $0.15 912s
+direct@claude-haiku-5-5 H-ref-03                           s0 budget_exhausted   tt=False pvt=None calls=12 sims=12 $0.14 1045s
+/usr/local/lib/python3.13/site-packages/cma/s.py:17: UserWarning: Could not import matplotlib.pyplot, therefore ``cma.plot()`` etc. is not available
+  _warnings.warn('Could not import matplotlib.pyplot, therefore'
+direct@claude-haiku-5-5 H-comparator-00                    s0 budget_exhausted   tt=False pvt=False calls=12 sims=12 $0.08 775s
+spectra@claude-haiku-5-5 H-comparator-00                    s0 budget_exhausted   tt=True pvt=False calls=12 sims=249 $0.11 890s
+spectra@claude-haiku-5-5 H-comparator-01                    s0 budget_exhausted   tt=True pvt=False calls=12 sims=518 $0.09 851s
+spectra@claude-haiku-5-5 H-comparator-02                    s0 budget_exhausted   tt=False pvt=False calls=12 sims=81 $0.09 768s
+spectra@claude-haiku-5-5 H-comparator-03                    s0 budget_exhausted   tt=False pvt=None calls=12 sims=100 $0.08 662s
