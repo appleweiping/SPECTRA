@@ -91,3 +91,10 @@ anaflow@claude-sonnet-5-5 H-latch-00                         s1 budget_exhausted
 anaflow@claude-sonnet-5-5 H-latch-01                         s1 budget_exhausted   tt=True pvt=False calls=1 sims=270 $0.00 42s
 anaflow@claude-sonnet-5-5 H-latch-02                         s1 budget_exhausted   tt=True pvt=False calls=1 sims=270 $0.00 42s
 classical_tpe@claude-sonnet-5-5 H-vco-00                           s0 budget_exhausted   tt=True pvt=False calls=0 sims=270 $0.00 989s
+classical_tpe@claude-sonnet-5-5 H-vco-00                           s1 budget_exhausted   tt=False pvt=False calls=0 sims=270 $0.00 1100s
+anaflow@claude-sonnet-5-5 H-vco-00                           s0 budget_exhausted   tt=True pvt=False calls=1 sims=270 $0.02 1125s
+classical_tpe@claude-sonnet-5-5 H-vco-01                           s0 budget_exhausted   tt=False pvt=False calls=0 sims=270 $0.00 1161s
+anaflow@claude-sonnet-5-5 H-vco-00                           s1 budget_exhausted   tt=False pvt=False calls=1 sims=270 $0.01 1167s
+anaflow@claude-sonnet-5-5 H-vco-01                           s0 budget_exhausted   tt=True pvt=False calls=1 sims=270 $0.02 1205s
+classical_tpe@claude-sonnet-5-5 H-vco-01                           s1 budget_exhausted   tt=False pvt=False calls=0 sims=270 $0.00 1359s
+classical_tpe@claude-sonnet-5-5 H-vco-02                           s0 budget_exhausted   tt=False pvt=False calls=0 sims=270 $0.00 1605s
