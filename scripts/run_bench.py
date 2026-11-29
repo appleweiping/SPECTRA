@@ -9,9 +9,12 @@ Tasks that carry a 'sizing' field belong to the fixed-topology track and need --
 --e2e-on-sizing-tasks override); --strict-sizing needs tasks with a 'sizing' field.
 
 Every cell runs in its own child process (and process group) under the same watchdog for every method: a cell that
-runs longer than SPECTRA_CELL_TIMEOUT_S seconds (default 4 h; pauses for LLM usage limits are not counted) or whose
-resident memory exceeds SPECTRA_CELL_MAX_RSS_MB (default 4096) is killed together with its ngspice and CLI
-subprocesses and recorded with status 'timeout' and no final netlist, which the verifier scores as a failure.
+runs longer than SPECTRA_CELL_TIMEOUT_S seconds (default 4 h; time spent on model calls that gave no answer, i.e.
+failed or timed-out attempts, their retry backoff and usage-limit pauses, is not counted) or whose resident memory
+exceeds SPECTRA_CELL_MAX_RSS_MB (default 4096) is killed together with its ngspice and CLI subprocesses and recorded
+with status 'timeout', the field 'watchdog' and no final netlist, which the verifier scores as a failure.  A runner
+whose track does not match the tasks (an end-to-end runner under --strict-sizing, or a fixed-topology row on tasks
+without a 'sizing' field) is refused before any cell starts.
 """
 import argparse, hashlib, json, os, re, signal, subprocess, sys, threading, time, traceback
 import multiprocessing as mp
@@ -137,14 +140,19 @@ def _cell_main(conn, state, method, model, strict_sizing, task, seed):
     """Body of one cell in its child process: sends (result JSON, LLM-failure flag, source digest) to the parent.
 
     The child leads its own process group so the watchdog can stop it together with its ngspice and CLI
-    subprocesses.  ``state`` mirrors llm.RATE_LIMIT_WAIT_S and whether any LLM call of the cell failed for good."""
+    subprocesses.  ``state`` mirrors llm.LLM_STALL_S and whether any LLM call of the cell failed for good."""
+    parent = os.getppid()
     if hasattr(os, "setsid"):
         os.setsid()
     from spectra.agent import llm
 
     def mirror():
         while True:
-            state[0], state[1] = llm.RATE_LIMIT_WAIT_S, float(bool(llm.FAILED_TAGS))
+            state[0], state[1] = llm.LLM_STALL_S, float(bool(llm.FAILED_TAGS))
+            if os.getppid() != parent:          # the runner was killed: do not leave the cell running
+                if hasattr(os, "killpg"):
+                    os.killpg(0, signal.SIGKILL)
+                os._exit(1)
             time.sleep(1)
     threading.Thread(target=mirror, daemon=True).start()
     try:
@@ -194,7 +202,8 @@ def _run_cell(method, model, strict_sizing, task, seed, label):
             if state[1]:
                 reason = "unrecovered LLM failure"
             elif time.time() - t0 - state[0] > CELL_TIMEOUT_S:
-                reason = f"wall-clock time exceeded {CELL_TIMEOUT_S:g} s (excluding LLM usage-limit pauses)"
+                reason = (f"wall-clock time exceeded {CELL_TIMEOUT_S:g} s (excluding {state[0]:.0f} s spent on "
+                          "failed, timed-out or rate-limited LLM calls)")
             elif _rss_mb(p.pid) > CELL_MAX_RSS_MB:
                 reason = f"resident memory exceeded {CELL_MAX_RSS_MB:g} MB"
             else:
@@ -337,6 +346,17 @@ def main():
                     jobs.append((m, tag, t, s, out))
     print(f"{len(jobs)} runs to do", flush=True)
     runners = {m: make_runner(m, a.model, strict_sizing=a.strict_sizing) for m in methods}   # validates names
+    if a.strict_sizing:
+        e2e = [m for m in methods if runners[m].track != "fixed_topology"]
+        if e2e:
+            raise SystemExit("--strict-sizing runs the fixed-topology track, but these methods resolve to end-to-end "
+                             f"runners: {', '.join(e2e)}")
+    elif any(not isinstance(t.get("sizing"), dict) for t in tasks):
+        # The fixed-topology rows read task['sizing'] (the oracle optimises the reference template instead).
+        ft = [m for m in methods if runners[m].track == "fixed_topology" and not m.startswith("oracle_")]
+        if ft:
+            raise SystemExit("these fixed-topology rows need a 'sizing' field, which some tasks lack (every cell would "
+                             f"crash): {', '.join(ft)}")
     dirty = _git("status", "--porcelain", "--", "spectra", "scripts/run_bench.py")
     run_info = {"code_commit": _git("rev-parse", "HEAD"), "code_dirty": None if dirty is None else bool(dirty),
                 "code_sha256": _code_sha256(), "strict_sizing": a.strict_sizing,
@@ -351,9 +371,9 @@ def main():
             return f"DEFERRED {label}: unrecovered LLM failure, cell not recorded"
         if code is not None and code != run_info["code_sha256"]:
             return f"ERROR {label}: source files changed on disk while the cell ran, cell not recorded"
-        if res is None:
-            res = {"status": "timeout", "error": f"stopped by the cell watchdog: {stop_reason}", "final_netlist": None,
-                   "wall_seconds": round(time.time() - t0, 1)}
+        if res is None:     # the method's own counters died with the cell: calls/sims are unknown, not zero
+            res = {"status": "timeout", "watchdog": stop_reason, "error": f"stopped by the cell watchdog: {stop_reason}",
+                   "final_netlist": None, "calls": None, "sims": None, "wall_seconds": round(time.time() - t0, 1)}
         res["verify"] = verify(t, res.get("final_netlist"))
         res["evidence"] = _evidence_record(a.exp, tag, m, t, s, a.model,
                                             budget_for(t, a.strict_sizing), res, res["verify"],
@@ -361,10 +381,12 @@ def main():
         res["task_meta"] = {"family": t["family"], "tier": t.get("tier"), "robust": t.get("robust", False),
                             "infeasible": t.get("infeasible", False)}
         out.parent.mkdir(parents=True, exist_ok=True)
-        out.write_text(json.dumps(res, default=float))
+        tmp = out.with_suffix(f".tmp{os.getpid()}_{threading.get_ident()}")   # atomic: no partial cell after a kill
+        tmp.write_text(json.dumps(res, default=float))
+        os.replace(tmp, out)
         return f"{tag:22s} {t['id']:34s} s{s} {res.get('status'):18s} tt={res['verify']['tt_pass']} " \
                f"pvt={res['verify'].get('pvt_pass')} calls={res.get('calls')} sims={res.get('sims')} " \
-               f"${res.get('cost_usd', 0):.2f} {time.time() - t0:.0f}s"
+               f"${res.get('cost_usd') or 0:.2f} {time.time() - t0:.0f}s"
 
     signal.signal(signal.SIGTERM, lambda *_: sys.exit(143))     # so the cleanup below also runs on SIGTERM
     with ThreadPoolExecutor(max_workers=a.workers) as ex:

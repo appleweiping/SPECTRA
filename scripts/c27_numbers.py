@@ -1,12 +1,14 @@
 """Generate paper/shared/c27_numbers.tex from task files and C27 aggregate JSONs.
 
 Every number quoted in the 2027 manuscripts comes from this file.  Missing aggregates produce
-the placeholder "\\textbf{??}" so an incomplete build is visible in the PDF.
+the placeholder "\\textbf{??}" so an incomplete build is visible in the PDF.  So do rows with fewer cells than
+expected (and tests and best-baseline macros that involve such a row) unless --allow-incomplete is given.
 
-  PYTHONPATH=. python3 scripts/c27_numbers.py
+  PYTHONPATH=. python3 scripts/c27_numbers.py [--allow-incomplete]
 """
 from __future__ import annotations
 
+import argparse
 import json
 from collections import Counter
 from pathlib import Path
@@ -71,38 +73,69 @@ BASELINE_NAMES = {"analogcoder": "AnalogCoder", "ado_llm": "ADO-LLM", "anaflow":
                   "amsgen": "AMSnet-KG"}
 
 
-def emit_summary(lines, prefix, summary):
+def complete(row):
+    return row.get("cells", 0) >= row.get("expected", float("inf"))
+
+
+def emit_summary(lines, prefix, summary, allow_incomplete=False):
+    """Row and test macros of one matrix; a macro that uses an incomplete row is ?? unless allow_incomplete,
+    except <Prefix><Alias>Cells and Expected, which are always printed.  Tests: Holm-adjusted Wilcoxon p (P),
+    unadjusted Wilcoxon p, task-level W/T/L and exact sign test p; the co-primary PVT test on robust tasks uses the
+    same names with a Pvt infix (e.g. FixAnaFlowPvtP)."""
     if summary is None:
         return
-    for m, r in summary["rows"].items():
+    rows = summary["rows"]
+    ok = {m: allow_incomplete or complete(r) for m, r in rows.items()}
+
+    def nc(name, value, valid):
+        lines.append(f"\\newcommand{{\\{name}}}{{{value if valid else MISSING}}}")
+
+    for m, r in rows.items():
         a = ALIASES.get(m, macro_name(m))
         for key, fmt in (("closure", pct), ("tt_success", pct), ("pvt_success", pct), ("nominal_closure", pct)):
-            lines.append(f"\\newcommand{{\\{prefix}{a}{macro_name(key)}}}{{{fmt(r.get(key))}}}")
+            nc(f"{prefix}{a}{macro_name(key)}", fmt(r.get(key)), ok[m])
         ci = r.get("closure_ci") or [None, None]
-        lines.append(f"\\newcommand{{\\{prefix}{a}ClosureCI}}{{[{pct(ci[0], 0)[:-2] if ci[0] is not None else '??'}, "
-                     f"{pct(ci[1], 0)[:-2] if ci[1] is not None else '??'}]}}")
-        lines.append(f"\\newcommand{{\\{prefix}{a}TTViol}}{{{num(r.get('mean_tt_violation'), 3)}}}")
-        lines.append(f"\\newcommand{{\\{prefix}{a}PVTViol}}{{{num(r.get('mean_pvt_violation'), 3)}}}")
-        lines.append(f"\\newcommand{{\\{prefix}{a}Sims}}{{{num(r.get('mean_sims'), 0)}}}")
-        lines.append(f"\\newcommand{{\\{prefix}{a}SimsSucc}}{{{num(r.get('median_sims_success'), 0)}}}")
-        lines.append(f"\\newcommand{{\\{prefix}{a}Calls}}{{{num(r.get('mean_calls'), 1)}}}")
-        lines.append(f"\\newcommand{{\\{prefix}{a}KTok}}{{{num((r.get('mean_tokens') or 0) / 1000 if r.get('mean_tokens') is not None else None, 1)}}}")
-        lines.append(f"\\newcommand{{\\{prefix}{a}Cells}}{{{r.get('cells')}}}")
-    for m, t in summary.get("tests", {}).items():
-        a = ALIASES.get(m, macro_name(m))
-        lines.append(f"\\newcommand{{\\{prefix}{a}WL}}{{{t['wins']}/{t['losses']}}}")
-        lines.append(f"\\newcommand{{\\{prefix}{a}P}}{{{pval(t.get('holm_p'))}}}")
+        nc(f"{prefix}{a}ClosureCI", f"[{pct(ci[0], 0)[:-2] if ci[0] is not None else '??'}, "
+                                    f"{pct(ci[1], 0)[:-2] if ci[1] is not None else '??'}]", ok[m])
+        nc(f"{prefix}{a}TTViol", num(r.get('mean_tt_violation'), 3), ok[m])
+        nc(f"{prefix}{a}PVTViol", num(r.get('mean_pvt_violation'), 3), ok[m])
+        nc(f"{prefix}{a}Sims", num(r.get('mean_sims'), 0), ok[m])
+        nc(f"{prefix}{a}SimsSucc", num(r.get('median_sims_success'), 0), ok[m])
+        nc(f"{prefix}{a}Calls", num(r.get('mean_calls'), 1), ok[m])
+        nc(f"{prefix}{a}KTok", num((r.get('mean_tokens') or 0) / 1000 if r.get('mean_tokens') is not None else None, 1),
+           ok[m])
+        # never masked: the manuscript needs them to disclose a shortfall (e.g. 170/180 cells)
+        nc(f"{prefix}{a}Cells", r.get('cells'), True)
+        nc(f"{prefix}{a}Expected", r.get('expected', MISSING), True)
+    ref = summary.get("ref", "spectra")
+    for block, infix in (("tests", ""), ("pvt_tests", "Pvt")):
+        for m, t in (summary.get(block) or {}).items():
+            a = ALIASES.get(m, macro_name(m))
+            valid = ok.get(m, False) and ok.get(ref, False)
+            ties = t["task_n"] - t["task_wins"] - t["task_losses"]
+            nc(f"{prefix}{a}{infix}P", pval(t.get("holm_p")), valid)
+            nc(f"{prefix}{a}{infix}WilcoxonP", pval(t.get("wilcoxon_p")), valid)
+            nc(f"{prefix}{a}{infix}TaskWTL", f"{t['task_wins']}/{ties}/{t['task_losses']}", valid)
+            nc(f"{prefix}{a}{infix}SignP", pval(t.get("task_sign_p")), valid)
+            if not infix:     # cell-level wins/losses (not the pre-registered unit; kept for the appendix)
+                nc(f"{prefix}{a}CellWL", f"{t['wins']}/{t['losses']}", valid)
 
 
 def main():
+    ap = argparse.ArgumentParser()
+    ap.add_argument("--allow-incomplete", action="store_true",
+                    help="emit numbers for rows with fewer cells than expected instead of ??")
+    a = ap.parse_args()
     lines = ["% auto-generated by scripts/c27_numbers.py -- do not edit by hand"]
+    if a.allow_incomplete:
+        lines.append("% --allow-incomplete: rows with fewer cells than expected are NOT masked")
     alltasks = tasks("all_tasks.jsonl")
     fams = Counter(t["family"] for t in alltasks)
     designer = tasks("designer_tasks.jsonl")
     primary = tasks("E1_primary.jsonl")
     sizing36 = tasks("paper_sizing_tasks.jsonl")
     sizing92 = tasks("all_sizing_tasks.jsonl")
-    dev = tasks("dev_sizing_tasks.jsonl")
+    dev = tasks("dev24_sizing_tasks.jsonl")          # pre-registered development split
     held = tasks("heldout_tasks.jsonl")
     lines += [
         f"\\newcommand{{\\NTasksTotal}}{{{len(alltasks)}}}",
@@ -130,23 +163,31 @@ def main():
                          ("FixAbl", "h27_fixabl_a_summary"), ("PvtAbl", "h27_fixabl_p_summary"),
                          ("EteAbl", "h27_e2eabl_summary"), ("BbFtHaiku", "h27_bb_ft_haiku_summary"),
                          ("BbFtOpus", "h27_bb_ft_opus_summary"), ("BbEteHaiku", "h27_bb_e2e_haiku_summary"),
-                         ("BbEteOpus", "h27_bb_e2e_opus_summary")):
+                         ("BbEteOpus", "h27_bb_e2e_opus_summary"), ("BbFtSonnet", "h27_bb_ft_sonnet_summary"),
+                         ("BbEteSonnet", "h27_bb_e2e_sonnet_summary")):
         summ = load(name)
-        emit_summary(lines, prefix, summ)
+        emit_summary(lines, prefix, summ, a.allow_incomplete)
         if summ and prefix in ("Fix", "Ete"):
-            # strongest non-SPECTRA row by closure (SPECTRA-min is our own variant and is excluded)
-            others = [(r["closure"], m) for m, r in summ["rows"].items()
-                      if m not in ("spectra", "spectra_min") and r.get("closure") is not None and r["cells"]]
+            # strongest non-SPECTRA row by closure (SPECTRA-min is our own variant and is excluded); undefined
+            # while any baseline row is incomplete
+            base = {m: r for m, r in summ["rows"].items() if m not in ("spectra", "spectra_min")}
+            others = [(r["closure"], m) for m, r in base.items() if r.get("closure") is not None and r["cells"]]
+            valid = a.allow_incomplete or all(complete(r) for r in base.values())
             if others:
                 best_c, best_m = max(others)
-                lines.append(f"\\newcommand{{\\{prefix}BestBaselineClosure}}{{{pct(best_c)}}}")
-                lines.append(f"\\newcommand{{\\{prefix}BestBaselineName}}{{{BASELINE_NAMES.get(best_m, best_m)}}}")
+                lines.append(f"\\newcommand{{\\{prefix}BestBaselineClosure}}{{{pct(best_c) if valid else MISSING}}}")
+                lines.append(f"\\newcommand{{\\{prefix}BestBaselineName}}"
+                             f"{{{BASELINE_NAMES.get(best_m, best_m) if valid else MISSING}}}")
     tot = load("h27_compute_totals")
     if tot:
-        lines += [f"\\newcommand{{\\NRunCells}}{{{intf(tot['cells'])}}}",
+        # NSimUnitsTotal = budget-charged units + verifier condition units; see the totals' "note"
+        lines += [f"% compute totals cover {', '.join(tot.get('experiments') or ['?'])} only",
+                  f"\\newcommand{{\\NRunCells}}{{{intf(tot['cells'])}}}",
                   f"\\newcommand{{\\NLLMCallsTotal}}{{{intf(tot['calls'])}}}",
                   f"\\newcommand{{\\NTokensTotal}}{{{num(tot['tokens'] / 1e6, 0)}\\,M}}",
                   f"\\newcommand{{\\NSimUnitsTotal}}{{{intf(tot['sims'])}}}",
+                  f"\\newcommand{{\\NSimUnitsSearch}}{{{intf(tot.get('sims_search'))}}}",
+                  f"\\newcommand{{\\NSimUnitsVerify}}{{{intf(tot.get('sims_verify'))}}}",
                   f"\\newcommand{{\\NWallHoursTotal}}{{{intf(tot['wall_hours'])}}}"]
     extra = load("c27_extra_numbers")
     if extra:

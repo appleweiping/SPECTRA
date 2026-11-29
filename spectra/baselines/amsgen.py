@@ -26,9 +26,10 @@ three stages on the shared SPECTRA interface:
 3. *Topology regeneration.*  If the spec is missed, the LLM receives the
    achieved metrics as a solved example (for a design that failed
    verification, the metrics at its failing PVT condition) and is asked for a
-   topology that can reach the true targets, up to the shared call and
-   simulation caps.  A family with a single library entry skips this call and
-   keeps sizing that entry.
+   topology that can reach the true targets, for up to ``rounds`` (three)
+   retrieve-and-size rounds within the shared call and simulation caps, i.e.
+   at most three LLM calls.  A family with a single library entry skips this
+   call and keeps sizing that entry (one LLM call in total).
 
 The knowledge graph includes the templates used to certify the benchmark
 specifications, so this baseline has privileged topology access; the paper

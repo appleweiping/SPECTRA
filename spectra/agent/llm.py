@@ -64,9 +64,23 @@ class LLMError(Exception):
 # silently scored with a deterministic fallback.
 FAILED_TAGS: set = set()
 
-# Seconds this process has paused for usage or rate limits (each pause is counted when it starts).  The benchmark
-# runner's per-cell watchdog does not count these pauses against a cell's wall-clock limit.
-RATE_LIMIT_WAIT_S = 0.0
+# Seconds this process has spent on model calls that gave no answer: failed or timed-out attempts (counted when the
+# attempt ends), the backoff sleeps after them and usage/rate-limit pauses (counted when the sleep starts).  The
+# benchmark runner's per-cell watchdog does not count this time against a cell's wall-clock limit, so slowness of the
+# model service never turns into a scored timeout; it is bounded by the retry and pause limits below instead.
+LLM_STALL_S = 0.0
+
+
+def _stall(seconds: float) -> None:
+    global LLM_STALL_S
+    with _lock:
+        LLM_STALL_S += seconds
+
+
+def _pause(seconds: float) -> None:
+    """Sleep before a retry; the sleep is stall time."""
+    _stall(seconds)
+    time.sleep(seconds)
 
 
 def call(prompt: str, system: str, model: str = DEFAULT_MODEL, run_tag: str = "", tag: str = "", timeout: int = 900,
@@ -78,9 +92,13 @@ def call(prompt: str, system: str, model: str = DEFAULT_MODEL, run_tag: str = ""
     key = hashlib.sha256(json.dumps([model_id, system, prompt, run_tag, effort]).encode()).hexdigest()
     cp = CACHE / key[:2] / f"{key}.json"
     if cp.exists():
-        d = json.loads(cp.read_text())
-        d["cached"] = True
-        return d
+        try:
+            d = json.loads(cp.read_text())
+        except (OSError, ValueError):        # unreadable entry (e.g. truncated by an old non-atomic write): a miss
+            d = None
+        if isinstance(d, dict):
+            d["cached"] = True
+            return d
     if is_claude:
         try:
             rec = _call_claude(prompt, system, model_id, timeout, retries, effort)
@@ -132,8 +150,9 @@ def call(prompt: str, system: str, model: str = DEFAULT_MODEL, run_tag: str = ""
                 p = client.chat.completions.create(**kwargs)
             except Exception as exc:
                 last = f"{type(exc).__name__}: {exc}"
+                _stall(time.time() - t0)
                 if attempt + 1 < retry_count:
-                    time.sleep(min(300, 15 * 2 ** attempt))
+                    _pause(min(300, 15 * 2 ** attempt))
                 continue
         dt = time.time() - t0
         try:
@@ -141,13 +160,15 @@ def call(prompt: str, system: str, model: str = DEFAULT_MODEL, run_tag: str = ""
             text = choice.message.content or ""
         except Exception as exc:
             last = f"Malformed OpenAI response: {exc}"
+            _stall(dt)
             if attempt + 1 < retry_count:
-                time.sleep(min(300, 15 * 2 ** attempt))
+                _pause(min(300, 15 * 2 ** attempt))
             continue
         if not text.strip():
             last = "OpenAI returned an empty response"
+            _stall(dt)
             if attempt + 1 < retry_count:
-                time.sleep(min(300, 15 * 2 ** attempt))
+                _pause(min(300, 15 * 2 ** attempt))
             continue
         u = getattr(p, "usage", None)
         input_tokens = int(getattr(u, "prompt_tokens", 0) or 0)
@@ -175,7 +196,9 @@ def call(prompt: str, system: str, model: str = DEFAULT_MODEL, run_tag: str = ""
 
 def _store(cp: Path, rec: dict, tag: str, run_tag: str) -> None:
     cp.parent.mkdir(parents=True, exist_ok=True)
-    cp.write_text(json.dumps(rec))
+    tmp = cp.with_suffix(f".tmp{os.getpid()}_{threading.get_ident()}")    # atomic: a killed cell leaves no partial entry
+    tmp.write_text(json.dumps(rec))
+    os.replace(tmp, cp)
     with _lock:
         USAGE.parent.mkdir(parents=True, exist_ok=True)
         with open(USAGE, "a") as f:
@@ -192,7 +215,6 @@ def _call_claude(prompt: str, system: str, model_id: str, timeout: int, retries:
     through stdin to avoid argument-length limits.  The process runs in an
     empty scratch directory so no project instructions are picked up.
     """
-    global RATE_LIMIT_WAIT_S
     import shutil
     import subprocess
     import tempfile
@@ -245,17 +267,16 @@ def _call_claude(prompt: str, system: str, model_id: str, timeout: int, retries:
                             "input_tokens": input_tokens, "output_tokens": output_tokens,
                             "cost_usd": round(float(d.get("total_cost_usd") or 0.0), 8),
                             "reported_models": reported}
+        _stall(dt)                          # the attempt failed or timed out
         low = last.lower()
         if ("limit" in low or "rate" in low or "overloaded" in low or "529" in low) and waited < limit_wait:
             # Usage or rate limit: pause instead of failing the cell.
-            with _lock:
-                RATE_LIMIT_WAIT_S += 600
-            time.sleep(600)
+            _pause(600)
             waited += 600
             attempt -= 1
             continue
         if attempt < retry_count:
-            time.sleep(min(240, 10 * 2 ** attempt))
+            _pause(min(240, 10 * 2 ** attempt))
     raise LLMError(f"Claude CLI call failed after {retry_count} attempts: {last}")
 
 

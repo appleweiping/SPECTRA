@@ -2,8 +2,9 @@
 
 Up to `rounds` sizing rounds with regeneration feedback of the best TPE result, under the same LLM and simulation
 budget as SPECTRA.  A reply that yields no simulatable netlist (no ```spice block, or only parse/ERC errors, which
-are refunded) charges no simulation units and does not use up one of the `rounds`: the row keeps regenerating
-while LLM calls and simulation units remain, and the budget split applies to the rounds that size a netlist.
+are refunded) charges no simulation units, and a reply without tunable parameters is evaluated once (plus
+verification on robust tasks); neither uses up one of the `rounds`: the row keeps regenerating while LLM calls
+and simulation units remain, and the budget split applies to the rounds that size a netlist.
 
 For PVT-robust tasks the row uses the shared corner protocol v2 (``spectra.opt.pvt.CornerExchange``): the TPE
 objective is the worst case over the active set (TT plus the corners promoted so far), a candidate that passes it
@@ -108,7 +109,7 @@ def run_genbo(task, model="claude-sonnet-5-5", seed=0, budget=None, rounds=3, me
     text = ctx.ask(GENBO_PLAN.format(**t), SYSTEM_DIRECT, "plan")
     status, final = "budget_exhausted", None
     best_overall = NO_DESIGN
-    sized, it = 0, 0      # rounds that charged simulation units; regenerations asked
+    sized, it = 0, 0      # rounds that sized a netlist (charged units, had parameters); regenerations asked
     while True:
         net, vars_, init = _parse(text)
         best = NO_DESIGN
@@ -198,8 +199,8 @@ def run_genbo(task, model="claude-sonnet-5-5", seed=0, budget=None, rounds=3, me
             fb = "No ```spice block found."
         if best[0] < best_overall[0]:
             best_overall = best
-        if ctx.sims > sims0:
-            sized += 1        # only a round that simulated something uses up one of the `rounds`
+        if ctx.sims > sims0 and vars_:
+            sized += 1        # only a round that sized (simulated and tuned) a netlist uses up one of the `rounds`
         cost = len(cx.active) if cx is not None else len(conds)
         if sized >= rounds or ctx.calls_left() <= 0 or ctx.sims_left() < cost:
             break
