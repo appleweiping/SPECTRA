@@ -1,0 +1,1 @@
+{"text": "{\"bounds\": {\"Wn\": [0.6, 1.8], \"Wnf\": [2.0, 5.0], \"Wp\": [0.42, 0.8], \"Wpf\": [4.0, 9.0], \"Wi\": [0.42, 1.0]}, \"params\": {\"Wn\": 1.2, \"Wnf\": 3.6, \"Wp\": 0.55, \"Wpf\": 7.0, \"Wi\": 0.75}}", "model": "claude-sonnet-5-5", "seconds": 5.04, "input_tokens": 4614, "output_tokens": 145, "cost_usd": 0.019902, "reported_models": ["claude-sonnet-5-5"]}
