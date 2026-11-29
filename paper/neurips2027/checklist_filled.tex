@@ -7,7 +7,7 @@
 \item {\bf Claims}
     \item[] Question: Do the main claims made in the abstract and introduction accurately reflect the paper's contributions and scope?
     \item[] Answer: \answerYes{} % Replace by \answerYes{}, \answerNo{}, or \answerNA{}.
-    \item[] Justification: The abstract and introduction state the benchmark, the held-out protocol, the harness and the study (Sections~\ref{sec:bench} and~\ref{sec:harness}); Section~\ref{sec:results} reports the outcomes of the pre-registered tests, and every number quoted in the abstract is generated from the raw cells.
+    \item[] Justification: The abstract and introduction state the benchmark, the held-out protocol, the harness and the study (Sections~\ref{sec:bench} and~\ref{sec:harness}) and the findings that Section~\ref{sec:results} supports, including the pre-registered end-to-end result that goes against the reference agent. The corner-protocol study of external rows is labelled exploratory, and every number quoted is generated from the raw cells.
     \item[] Guidelines:
     \begin{itemize}
         \item The answer \answerNA{} means that the abstract and introduction do not include the claims made in the paper.
@@ -19,7 +19,7 @@
 \item {\bf Limitations}
     \item[] Question: Does the paper discuss the limitations of the work performed by the authors?
     \item[] Answer: \answerYes{} % Replace by \answerYes{}, \answerNo{}, or \answerNA{}.
-    \item[] Justification: Section~\ref{sec:conclusion} states the main limitations and Appendix~\ref{app:limitations} discusses pre-layout scope, a single PDK and simulator, template-derived tasks, re-implemented baselines, a single model family and cost.
+    \item[] Justification: Section~\ref{sec:conclusion} states the main limitations, Section~\ref{sec:heldout} flags the held-out tasks that are dominated by or close to development tasks or have degenerate targets, Section~\ref{sec:res-resolve} states what the suite cannot resolve, and Appendix~\ref{app:limitations} discusses pre-layout scope, a single PDK and simulator, template-derived tasks, re-implemented and uncalibrated baselines, a single model family, a single budget point and cost.
     \item[] Guidelines:
     \begin{itemize}
         \item The answer \answerNA{} means that the paper has no limitation while the answer \answerNo{} means that the paper has limitations, but those are not discussed in the paper. 
@@ -34,8 +34,8 @@
 
 \item {\bf Theory assumptions and proofs}
     \item[] Question: For each theoretical result, does the paper provide the full set of assumptions and a complete (and correct) proof?
-    \item[] Answer: \answerYes{} % Replace by \answerYes{}, \answerNo{}, or \answerNA{}.
-    \item[] Justification: The two propositions about the reference agent's corner oracle state their assumptions in Appendix~\ref{app:agent} and are proved in Appendix~\ref{app:proofs}.
+    \item[] Answer: \answerNA{} % Replace by \answerYes{}, \answerNo{}, or \answerNA{}.
+    \item[] Justification: The paper makes no theoretical claims; the cost bound of early-exit verification stated in Section~\ref{sec:harness} follows directly from the batch rule.
     \item[] Guidelines:
     \begin{itemize}
         \item The answer \answerNA{} means that the paper does not include theoretical results. 
@@ -98,7 +98,7 @@
 \item {\bf Experiment statistical significance}
     \item[] Question: Does the paper report error bars suitably and correctly defined or other appropriate information about the statistical significance of the experiments?
     \item[] Answer: \answerYes{} % Replace by \answerYes{}, \answerNo{}, or \answerNA{}.
-    \item[] Justification: We report 95\% bootstrap intervals that resample templates and Holm-corrected two-sided Wilcoxon signed-rank tests on per-task closure rates over three seeds, with exact sign tests alongside, as pre-registered (Section~\ref{sec:harness}).
+    \item[] Justification: Closure is reported with 95\% bootstrap intervals that resample templates, so they capture variability over the task sample with the tasks of a template moving together; per-task scores average seeds 0--2. Differences are tested with pre-registered two-sided Wilcoxon signed-rank tests on per-task closure rates with Holm correction within each view, with exact sign tests alongside, and with a secondary template-level sign-flip permutation test; rank stability is reported as the template-bootstrap probability of ranking first (Sections~\ref{sec:harness} and~\ref{sec:results}). Ablations of the reference agent use three seeds on the fixed topology and one seed end to end, the backbone study one seed, and the exploratory corner-protocol study two seeds; we say so wherever these are reported.
     \item[] Guidelines:
     \begin{itemize}
         \item The answer \answerNA{} means that the paper does not include experiments.
@@ -115,7 +115,7 @@
 \item {\bf Experiments compute resources}
     \item[] Question: For each experiment, does the paper provide sufficient information on the computer resources (type of compute workers, memory, time of execution) needed to reproduce the experiments?
     \item[] Answer: \answerYes{} % Replace by \answerYes{}, \answerNo{}, or \answerNA{}.
-    \item[] Justification: Appendix~\ref{app:repro} reports the machine type, simulator concurrency and the totals of cells, model calls, tokens and condition units, and Table~\ref{tab:app-cost} reports calls, units, tokens and wall time per method.
+    \item[] Justification: Appendix~\ref{app:repro} reports the machine type (4-vCPU cloud containers with 16\,GB of memory) and simulator concurrency, and Appendix~\ref{app:cost} the totals: \NRunCells{} held-out cells, \NLLMCallsTotal{} model calls, \NTokensTotal{} tokens, \NSimUnitsTotal{} condition units and \NWallHoursTotal{} cell-hours, plus \GymRunCells{} AnalogGym-derived cells; Table~\ref{tab:app-cost} gives per-method units, calls, tokens and wall time. Development, pilot, certification and Monte Carlo runs are not included in these totals.
     \item[] Guidelines:
     \begin{itemize}
         \item The answer \answerNA{} means that the paper does not include experiments.

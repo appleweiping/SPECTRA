@@ -1,36 +1,111 @@
 \section{Results}
 \label{sec:results}
-% SKELETON ONLY. Results text is written after the held-out matrices finish (H27_FIX, H27_E2E, H27_FIXABL_A,
-% H27_FIXABL_P, H27_E2EABL, H27_BB, AG_FIX) from the pre-registered tests in scripts/aggregate_c27.py.
-% Every number must be a macro from paper/shared/c27_numbers.tex. Every pre-registered endpoint is reported in the
-% main text whatever its outcome; per-family breakdowns and secondary unfavourable results go to the appendix.
 
-This section reports the pre-registered study of Section~\ref{sec:harness} on \benchH and the AnalogGym suite. Every pre-registered endpoint is reported here whatever its outcome; per-family breakdowns and secondary unfavourable results are collected in the appendix.
+Section~\ref{sec:res-main} reports every pre-registered endpoint; Sections~\ref{sec:res-protocol}--\ref{sec:res-resolve} answer five benchmark questions whose answers hold whichever method wins. Appendix~\ref{app:results} gives all breakdowns and every unfavourable secondary result.
 
-\subsection{Main comparison}
+\begin{table}[t]
+\centering
+\caption{Pre-registered endpoints on \benchH (\NHeld{} tasks, seeds 0--2). Closure with 95\% template-bootstrap interval; TT: typical-condition success; PVT: closure on the \NHeldRobust{} robust tasks; Viol.: mean grid violation on robust tasks; Units, Calls: means per cell; W/T/L: tasks on which \sys closes more, equally or less often than the row; $p_\mathrm{Holm}$, $p^\mathrm{PVT}_\mathrm{Holm}$: pre-registered Holm-adjusted Wilcoxon tests against \sys. Underlined: highest closure; bold: highest TT and PVT. $^\dagger$Privileged template access.}
+\label{tab:main}
+\footnotesize
+\setlength{\tabcolsep}{3pt}
+\textit{(a) Fixed topology}\\[1pt]
+\input{../shared/tables/main_fix}\\[4pt]
+\textit{(b) End to end}\\[1pt]
+\input{../shared/tables/main_e2e}
+\end{table}
+
+\subsection{Pre-registered endpoints}
 \label{sec:res-main}
-This comparison measures closure on the primary endpoint in both views and tests every re-implemented baseline against the reference agent with the pre-registered procedure.
-% PENDING: table of closure, TT success and PVT success per row and view with template-clustered intervals and
-% Holm-adjusted p-values (H27_FIX, H27_E2E); the AMSnet-KG-style row is marked as privileged.
+This comparison measures closure in both views and tests each row against the reference agent as pre-registered (Table~\ref{tab:main}).
 
-\subsection{Where the benchmark is hard}
-\label{sec:res-difficulty}
-This analysis locates the remaining difficulty by family, by robust versus nominal tasks and by the budget spent before first closure.
-% PENDING: per-family closure, robust vs nominal split, anytime closure curves (units and calls to first success).
+\textbf{Fixed topology.} Three rows form the top group: ADO-LLM-style closes \FixAdoLlmClosure{} of cells, \sys \FixSpectraClosure{} \FixSpectraClosureCI{} and GLOVA-style \FixGlovaClosure{}; the weakest closes \FixAtlasClosure{} (ATLAS-style). The reference agent is ahead of AnalogCoder-style, ATLAS-style and TPE (\pHle\FixTpeP) and not of the strongest row: it is level with ADO-LLM- and GLOVA-style (\pH\FixAdoLlmP{} for both) and with the other four rows ($p_\mathrm{Holm}$ from \FixAutoSizerP{} to \FixArtisanP{}). On the co-primary endpoint, PVT closure on robust tasks, GLOVA-style closes \FixGlovaPvtsuccess{}, \sys \FixSpectraPvtsuccess{} and ADO-LLM-style \FixAdoLlmPvtsuccess{}, and the reference agent is ahead of AnalogCoder- and ATLAS-style only (\pH\FixAnalogCoderPvtP{} and \FixAtlasPvtP{}). Typical-condition scoring would overstate every row: on robust tasks the reference agent passes TT in \PvtAblThreeSpectraTtsuccess{} of cells and the grid in \PvtAblThreeSpectraPvtsuccess{}.
 
-\subsection{Cost of robust verification}
-\label{sec:res-verify}
-This experiment measures how many condition units robust closure costs under the shared corner protocol and under the corner-exchange ablations.
-% PENDING: verification cost and PVT success for no guard band, random order, no forecast, fixed three corners and
-% full grid (H27_FIXABL_P); mismatch yield of grid-closed designs.
+\textbf{End to end.} The AnalogCoder-style generator closes \EteDirectClosure{}, Gen+TPE \EteGenTpeClosure{} and the privileged AMSnet-KG-style row \EteAmsGenClosure{}, against \EteSpectraClosure{} for \sys. The generator is ahead of the reference agent under the pre-registered test (\pH\EteDirectP; Gen+TPE \EteGenTpeP{}), and on robust tasks both are ahead (PVT \EteDirectPvtsuccess{} and \EteGenTpePvtsuccess{} against \EteSpectraPvtsuccess{}, \pH\EteDirectPvtP{} and \EteGenTpePvtP{}). The end-to-end endpoint thus goes against the reference agent (Section~\ref{sec:res-e2e}).
 
-\subsection{Ablations and backbones}
-\label{sec:res-ablation}
-These runs test whether the benchmark separates the components of the reference agent and whether the ranking of rows holds across backbone sizes.
-% PENDING: component ablations (H27_FIXABL_A, H27_E2EABL) and the backbone study (H27_BB).
+\subsection{The corner protocol decides robust closure}
+\label{sec:res-protocol}
+This experiment changes only which conditions a candidate is simulated on, to measure how much of a row's robust closure comes from the corner protocol (Table~\ref{tab:findings}; Appendix~\ref{app:res-protocol}).
 
-\subsection{Transfer to AnalogGym}
+\textbf{Reference agent, pre-registered arms.} With the shared exchange \sys closes \PvtAblThreeSpectraPvtsuccess{} of robust cells (seeds 0--2). A fixed screening set (TT, SS at 125$^\circ$C, FF at $-40^\circ$C) lowers this to \PvtAblThreePvtFixedPvtsuccess{} (\pH\PvtAblThreePvtFixedP): its runs pass the screen and then fail conditions they never simulated. The full grid for every candidate lowers it to \PvtAblThreePvtFullPvtsuccess{} ($p_\mathrm{Holm}$\,\PvtAblThreePvtFullP): each candidate costs \NPVT{} units, and the runs pass even TT in only \PvtAblThreePvtFullTtsuccess{} of cells. Within the exchange, random verification order (\PvtAblThreeRandOrderPvtsuccess{}), prior order without the forecast (\PvtAblThreeNoForecastPvtsuccess{}) and no guard band (\PvtAblThreeNoGuardPvtsuccess{}) do not differ significantly from the full method: early exit and the growing active set carry the effect, not the forecast.
+
+\textbf{External rows, exploratory.} Replacing the shared exchange by the same fixed screening set lowers the mean PVT closure of the nine external rows from \ProtoExtMeanExchange{} to \ProtoExtMeanFixed{} (seeds 0--1). GLOVA-style, the strongest robust row under the exchange, falls from \ProtoGlovaExchange{} to \ProtoGlovaFixed{} (\pH\ProtoGlovaPHolm) and into the bottom group; ADO-LLM-, AnaFlow- and Artisan-style are flat, and AnalogCoder-style, which spends few units, closes more with the fixed set (\ProtoAnalogCoderFixed{} against \ProtoAnalogCoderExchange{}, \pH\ProtoAnalogCoderPHolm). With the full grid, TPE closes \ProtoTpeFull{} and AnaFlow-style \ProtoAnaFlowFull{}; no full-grid arm closed more than \ProtoSpectraFull{}.
+
+\textbf{What this shows.} The protocol moves a row's robust closure by as much as the choice of row does: under the exchange the external rows span \ProtoAnalogCoderExchange{} to \ProtoGlovaExchange{}, and GLOVA-style alone moves by \ProtoGlovaDelta{} points between two protocols. A robust-closure number describes a method together with its corner protocol, so a benchmark has to fix the protocol or report it with every row.
+
+\begin{table}[t]
+\centering
+\caption{Fixed-topology rows across analyses, ordered by mean task rank on \benchH. Calls: mean model calls per cell. Closure on \benchH (seeds 0--2), all tasks and without the \NHeldFlagged{} flagged ones; mean task rank and template-bootstrap probability $P_1$ of ranking first; PVT closure on the \NHeldRobust{} robust tasks (seeds 0--1) with a fixed screening set and with the shared exchange (exploratory); closure on the AnalogGym-derived suite (seeds 0--2). Values in \pctsign. $^\ddagger$Syntax-tree sandbox check; \GymRegexSpectraClosure{} with the frozen word filter.}
+\label{tab:findings}
+\footnotesize\nopct
+\setlength{\tabcolsep}{4.5pt}
+\begin{tabular}{@{}lrrrrrrrr@{}}
+\toprule
+ & & \multicolumn{2}{c}{Closure} & \multicolumn{2}{c}{Rank} & \multicolumn{2}{c}{PVT, robust} & AnalogGym \\
+\cmidrule(lr){3-4}\cmidrule(lr){5-6}\cmidrule(lr){7-8}
+Row & Calls & all & w/o flag. & mean & $P_1$ & fixed & exch. & closure \\
+\midrule
+GLOVA-style & \FixGlovaCalls & \FixGlovaClosure & \SensFixGlova & \RankFixGlova & \RankFixGlovaFirst & \ProtoGlovaFixed & \ProtoGlovaExchange & \GymGlovaClosure \\
+ADO-LLM-style & \FixAdoLlmCalls & \FixAdoLlmClosure & \SensFixAdoLlm & \RankFixAdoLlm & \RankFixAdoLlmFirst & \ProtoAdoLlmFixed & \ProtoAdoLlmExchange & \GymAdoLlmClosure \\
+\sys (ours) & \FixSpectraCalls & \FixSpectraClosure & \SensFixSpectra & \RankFixSpectra & \RankFixSpectraFirst & \ProtoSpectraFixed & \ProtoSpectraExchange & \GymSpectraClosure\rlap{$^\ddagger$} \\
+Artisan-style & \FixArtisanCalls & \FixArtisanClosure & \SensFixArtisan & \RankFixArtisan & \RankFixArtisanFirst & \ProtoArtisanFixed & \ProtoArtisanExchange & \GymArtisanClosure \\
+AnaFlow-style & \FixAnaFlowCalls & \FixAnaFlowClosure & \SensFixAnaFlow & \RankFixAnaFlow & \RankFixAnaFlowFirst & \ProtoAnaFlowFixed & \ProtoAnaFlowExchange & \GymAnaFlowClosure \\
+CMA-ES & \FixCmaesCalls & \FixCmaesClosure & \SensFixCmaes & \RankFixCmaes & \RankFixCmaesFirst & \ProtoCmaesFixed & \ProtoCmaesExchange & \GymCmaesClosure \\
+AutoSizer-style & \FixAutoSizerCalls & \FixAutoSizerClosure & \SensFixAutoSizer & \RankFixAutoSizer & \RankFixAutoSizerFirst & \ProtoAutoSizerFixed & \ProtoAutoSizerExchange & \GymAutoSizerClosure \\
+TPE & \FixTpeCalls & \FixTpeClosure & \SensFixTpe & \RankFixTpe & \RankFixTpeFirst & \ProtoTpeFixed & \ProtoTpeExchange & \GymTpeClosure \\
+AnalogCoder-style & \FixAnalogCoderCalls & \FixAnalogCoderClosure & \SensFixAnalogCoder & \RankFixAnalogCoder & \RankFixAnalogCoderFirst & \ProtoAnalogCoderFixed & \ProtoAnalogCoderExchange & \GymAnalogCoderClosure \\
+ATLAS-style & \FixAtlasCalls & \FixAtlasClosure & \SensFixAtlas & \RankFixAtlas & \RankFixAtlasFirst & \ProtoAtlasFixed & \ProtoAtlasExchange & \GymAtlasClosure \\
+\midrule
+Random search & \FixFloorRandomCalls & \FixFloorRandomClosure & -- & -- & -- & -- & -- & -- \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{Closure does not track model calls}
+\label{sec:res-calls}
+This analysis asks whether fixed-topology closure comes from model calls or from the simulation units that a search spends (Figure~\ref{fig:anytime}, Table~\ref{tab:findings}).
+
+\textbf{Calls.} The two best-ranked rows make \FixGlovaCalls{} and \FixAdoLlmCalls{} calls per run: GLOVA-style makes a single call and reaches its final closure right after it. AnalogCoder-style, which asks the model for every design point and makes \FixAnalogCoderCalls{} calls, closes \FixAnalogCoderClosure{}, and CMA-ES without any model call closes as much as AutoSizer-style (\FixCmaesClosure{} and \FixAutoSizerClosure{}). Removing the family knowledge text and cards from the reference agent leaves its closure at \FixAblThreeNoKnowClosure{} against \FixAblThreeSpectraClosure{} (\pH\FixAblThreeNoKnowP), and no component arm changes it significantly (Appendix~\ref{app:res-ablation}).
+
+\textbf{Units.} Closure grows with the units a search spends, and most curves are still rising at \BudgetSims{} units, so rankings at larger budgets may differ. Uniform random search with the same units closes \FixFloorRandomClosure{}, a fraction of every row's closure: the search mechanism decides what the units buy.
+
+\textbf{Backbone.} From Haiku to Opus (seed 0), fixed-topology closure rises from \BbFtHaikuSpectraClosure{} to \BbFtOpusSpectraClosure{} for \sys, \BbFtHaikuAnaFlowClosure{} to \BbFtOpusAnaFlowClosure{} for AnaFlow-style and \BbFtHaikuAutoSizerClosure{} to \BbFtOpusAutoSizerClosure{} for AutoSizer-style: the quality of a row's few calls matters, their number does not predict closure. On the AnalogGym-derived suite the leading row is AutoSizer-style, whose model sets search regions for an inner TPE loop with \GymAutoSizerCalls{} calls per run.
+
+\textbf{What this shows.} On fixed topologies the model contributes a starting region or a handful of proposals, and the search that spends the simulation budget decides closure. Cost comparisons between agents should therefore be made in simulation units, not in model calls.
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=0.9\linewidth]{../shared/figs/fix_anytime.pdf}
+\caption{Fixed-topology closure on \benchH as a function of condition units spent (left) and of model calls made (right), as the fraction of all cells closed by that point of the run (seeds 0--2).}
+\label{fig:anytime}
+\end{figure}
+
+\subsection{Rankings do not transfer between suites}
 \label{sec:res-transfer}
-This experiment tests whether the conclusions hold on third-party topologies, with tasks, targets and certificates built after the reference agent was frozen; development-time pilots had used \NGymPilotTopologies{} of these topologies (Section~\ref{sec:gym}).
-% PENDING: closure and PVT success of the ten fixed-topology rows on the AnalogGym suite (AG_FIX; the reference agent's row
-% from AG_FIX_AST with the syntax-tree sandbox check, its default-check AG_FIX row next to it in the same table).
+This comparison runs the ten fixed-topology rows unchanged on the AnalogGym-derived suite to test whether the ordering measured on \benchH holds on third-party topologies (Table~\ref{tab:findings}; Appendix~\ref{app:res-gym}).
+
+\textbf{Closure.} AutoSizer-style leads with \GymAutoSizerClosure{} \GymAutoSizerClosureCI{}; on \benchH it closes \FixAutoSizerClosure{} and never ranks first in the bootstrap. GLOVA-style, most often first on \benchH (\RankFixGlovaFirst{}), closes \GymGlovaClosure{}. The three rows without model calls lose the most, CMA-ES from \FixCmaesClosure{} to \GymCmaesClosure{}, ATLAS-style from \FixAtlasClosure{} to \GymAtlasClosure{} and TPE from \FixTpeClosure{} to \GymTpeClosure{}, while AnaFlow-style changes little (\FixAnaFlowClosure{} and \GymAnaFlowClosure{}). \sys closes \GymSpectraClosure{} with the syntax-tree sandbox check (\GymRegexSpectraClosure{} with the frozen word filter); it is ahead of TPE, CMA-ES and ATLAS-style (\pHle\GymTpeP) and level with the other rows, AutoSizer-style included (\pH\GymAutoSizerP).
+
+\textbf{What this shows.} The suites differ in circuit class, design-space size, target setting and passive models, so the change has no single cause, but a ranking on one suite does not predict the other.
+
+\subsection{End to end, direct generation leads at this budget}
+\label{sec:res-e2e}
+This part explains the end-to-end endpoint (Appendices~\ref{app:res-ablation}, \ref{app:res-backbone}).
+
+\textbf{Closure and cost.} The direct generator spends \EteDirectSims{} units per cell against \EteSpectraSims{} for \sys and still closes more. The agent's ablation points to its program interface: with programs disabled, so that the model writes widths and lengths, it closes \EteAblNoIntentClosure{} against \EteAblSpectraClosure{} on seed 0 (\pRaw\EteAblNoIntentWilcoxonP, \pH\EteAblNoIntentP), and no other end-to-end arm differs significantly. \sys-min, which plans once, closes \EteSpectraMinClosure{}.
+
+\textbf{Backbone.} On seed 0 the generator leads with Haiku (\BbEteHaikuDirectClosure{} against \BbEteHaikuSpectraClosure{}) and Sonnet (\BbEteSonnetDirectClosure{} against \BbEteSonnetSpectraClosure{}), and with Opus both close \BbEteOpusDirectClosure{}. End to end, both rows more than double their closure from Haiku to Opus, more than any fixed-topology row gains.
+
+\textbf{What this shows.} At this budget, writing and revising netlists directly is the stronger end-to-end strategy; restricting the model to programs over lookup-table sizing pays off on fixed topologies, where the search does the work, but not when the model must also choose the circuit, unless the backbone is strong.
+
+\subsection{What the suite can resolve}
+\label{sec:res-resolve}
+This analysis asks which differences \benchH detects (Table~\ref{tab:findings}; Appendix~\ref{app:res-flagged}).
+
+\textbf{Headroom.} Every target is certified as reachable, yet the best row closes \FixAdoLlmClosure{} of fixed-topology and \EteDirectClosure{} of end-to-end cells, and random search closes \FixFloorRandomClosure{}: the suite is neither saturated nor solved by chance.
+
+\textbf{Flagged tasks.} Without the \NHeldFlagged{} flagged tasks (\SensFixTasks{} remain), the fixed-topology top group is unchanged, GLOVA-style \SensFixGlova{}, ADO-LLM-style \SensFixAdoLlm{} and \sys \SensFixSpectra{}, with every other row at most \SensFixArtisan{}; the end-to-end order is unchanged as well (\SensEteDirect{}, \SensEteGenTpe{}, \SensEteAmsGen{}, \SensEteSpectra{}).
+
+\textbf{Ranks.} Mean task ranks put GLOVA-style (\RankFixGlova{}), ADO-LLM-style (\RankFixAdoLlm{}) and \sys (\RankFixSpectra{}) ahead of the others, and only these three ever rank first under the template bootstrap (\RankFixGlovaFirst{}, \RankFixAdoLlmFirst{}, \RankFixSpectraFirst{}). The suite separates a top group but does not order it.
+
+\textbf{Unit of analysis.} The pre-registered task-level test separates \sys from three of the nine fixed-topology rows; the template-level test, with the \NHeldTemplates{} templates as units, separates it from seven (\pHle\TmplFixAnaFlowP) and leaves it level with ADO-LLM- and GLOVA-style (\pH\TmplFixAdoLlmP{} and \TmplFixGlovaP{}). End to end the template-level test finds no difference where the task-level test favours the generator (\pH\TmplEteDirectP). The Wilcoxon test drops the many tied tasks, while a task-level test counts a difference concentrated on a few templates several times; users of the benchmark should report both.
