@@ -39,3 +39,9 @@
   deferred-cell re-runs; exact Wilcoxon ties, co-primary PVT test, completeness gates. The suite
   itself was regenerated under a minimum distance of 0.10 to every v1 reference (several held-out
   references had been within 0.05 of v1/dev references). Method code unchanged since the freeze.
+- 2026-11-29 03:15: held-out matrices started. Workers check out the branch head when the manifest
+  appears, so cells carry code commit 3df31d3 (suite freeze) or 8bef779 (the AnalogGym merge pushed
+  minutes later). The two differ only by AnalogGym additions guarded by the `external` task flag and
+  AnalogGym template names; all 59 held-out tasks produce identical circuit context, task texts and
+  template builds at both commits. Every cell records its commit (`evidence.code_commit`).
+  One worker container restarted before the launch (H27_FIX shard 1/6); a replacement session runs it.
