@@ -72,12 +72,17 @@ def analyse(task, netlist, ks=(2, 4, 8), seed=0):
             true = [viol[cond_name(c)] for c in held]
             rho = _spearman(pred, true)
             order = [c for _, c in sorted(zip(pred, held), key=lambda t: (-t[0], -prior_risk(t[1])))]
+            prior_held = [c for c in prior_order if c in held]
             held_fails = {cond_name(c) for c in held} & fails
             worst = max(held, key=lambda c: viol[cond_name(c)])
             rows.append({"rho": rho,
                          "top3_worst": cond_name(worst) in {cond_name(c) for c in order[:3]} if held_fails else None,
                          "forecast_first_fail": _first_fail(order, held_fails) if held_fails else None,
-                         "observed_fail": len({cond_name(c) for c in obs} & fails)})
+                         "observed_fail": len({cond_name(c) for c in obs} & fails),
+                         # how often the forecast changes what the oracle simulates first (its first batch of 4)
+                         "first_batch_differs": {cond_name(c) for c in order[:4]} != {cond_name(c) for c in prior_held[:4]},
+                         "forecast_all_zero": bool(all(v <= 0 for v in pred)),
+                         "prior_first_fail_held": _first_fail(prior_held, held_fails) if held_fails else None})
         out["by_k"][k] = rows
     return out
 
@@ -106,7 +111,20 @@ def main():
             v = rec.get("verify", {})
             if v.get("tt_pass") and rec.get("final_netlist"):
                 designs.append((str(p), t, rec["final_netlist"]))
-    designs = designs[:a.max]
+    # one design per task first (rows in a seeded random order), then further designs round-robin over tasks,
+    # so the sample covers the robust tasks instead of the first rows in path order
+    rng = random.Random(0)
+    rng.shuffle(designs)
+    by_task = {}
+    for d in designs:
+        by_task.setdefault(d[1]["id"], []).append(d)
+    picked, depth = [], 0
+    while len(picked) < a.max and any(len(v) > depth for v in by_task.values()):
+        for tid in sorted(by_task):
+            if len(by_task[tid]) > depth and len(picked) < a.max:
+                picked.append(by_task[tid][depth])
+        depth += 1
+    designs = picked
     results = []
     for path, t, net in designs:
         r = analyse(t, net)
@@ -120,7 +138,13 @@ def main():
         rhos = [x["rho"] for r in results for x in r["by_k"][k] if x["rho"] is not None]
         ff = [x["forecast_first_fail"] for r in results for x in r["by_k"][k] if x["forecast_first_fail"] is not None]
         t3 = [x["top3_worst"] for r in results for x in r["by_k"][k] if x["top3_worst"] is not None]
+        diff = [x["first_batch_differs"] for r in results for x in r["by_k"][k]]
+        zero = [x["forecast_all_zero"] for r in results for x in r["by_k"][k]]
+        pff = [x["prior_first_fail_held"] for r in results for x in r["by_k"][k] if x["prior_first_fail_held"] is not None]
         summary[k] = {"median_rho": float(np.median(rhos)) if rhos else None, "n": len(rhos),
+                      "first_batch_differs_frac": float(np.mean(diff)) if diff else None,
+                      "forecast_all_zero_frac": float(np.mean(zero)) if zero else None,
+                      "mean_prior_first_fail_same_held": float(np.mean(pff)) if pff else None,
                       "mean_forecast_first_fail": float(np.mean(ff)) if ff else None,
                       "top3_worst_recall": float(np.mean(t3)) if t3 else None}
     pf = [r["prior_first_fail"] for r in results if r["prior_first_fail"] is not None]
