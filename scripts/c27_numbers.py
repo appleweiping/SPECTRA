@@ -269,6 +269,76 @@ def main():
         lines += [f"\\newcommand{{\\GymRunCells}}{{{intf(gtot['cells'])}}}",
                   f"\\newcommand{{\\GymLLMCallsTotal}}{{{intf(gtot['calls'])}}}",
                   f"\\newcommand{{\\GymSimUnitsTotal}}{{{intf(gtot['sims'])}}}"]
+    # exploratory corner-protocol study (scripts/protocol_study.py)
+    ps = load("protocol_study")
+    if ps:
+        ext = []
+        for m, r in ps["rows"].items():
+            a_ = ALIASES.get(m, macro_name(m))
+            ok = r.get("complete")
+            for key, val in (("Exchange", r.get("pvt_exchange")), ("Fixed", r.get("pvt_fixed3")),
+                             ("Full", r.get("pvt_fullgrid"))):
+                if val is not None or key != "Full":
+                    lines.append(f"\\newcommand{{\\Proto{a_}{key}}}{{{(pct(val) if val is not None and ok else MISSING)}}}")
+            d_ = r.get("delta")       # percentage points, without a percent sign
+            lines.append(f"\\newcommand{{\\Proto{a_}Delta}}{{{f'{100 * d_:+.1f}' if d_ is not None and ok else MISSING}}}")
+            q = r.get("p_holm")
+            lines.append(f"\\newcommand{{\\Proto{a_}PHolm}}{{{pval(q) if q is not None and ok else MISSING}}}")
+            lines.append(f"\\newcommand{{\\Proto{a_}WTL}}{{{r['wins']}/{r['ties']}/{r['losses']}}}")
+            if m != "spectra" and ok:
+                ext.append(r)
+        if ext:
+            lines.append(f"\\newcommand{{\\ProtoExtMeanExchange}}{{{pct(sum(r['pvt_exchange'] for r in ext) / len(ext))}}}")
+            lines.append(f"\\newcommand{{\\ProtoExtMeanFixed}}{{{pct(sum(r['pvt_fixed3'] for r in ext) / len(ext))}}}")
+    # secondary analyses (scripts/h27_analyses.py)
+    an = load("h27_analyses")
+    if an:
+        for view, pre in (("fix", "Fix"), ("e2e", "Ete")):
+            for m, t in (an.get(f"template_test_{view}") or {}).items():
+                if t:
+                    lines.append(f"\\newcommand{{\\Tmpl{pre}{ALIASES.get(m, macro_name(m))}P}}"
+                                 f"{{{pval(t.get('p_holm', t['p']))}}}")
+            for m, r in (an.get(f"ranking_{view}") or {}).items():
+                if m != "tasks":
+                    lines.append(f"\\newcommand{{\\Rank{pre}{ALIASES.get(m, macro_name(m))}}}{{{r['mean_rank']:.2f}}}")
+                    lines.append(f"\\newcommand{{\\Rank{pre}{ALIASES.get(m, macro_name(m))}First}}{{{100 * r['p_first']:.0f}\\%}}")
+            sens = an.get(f"sensitivity_{view}") or {}
+            if sens:
+                lines.append(f"\\newcommand{{\\Sens{pre}Tasks}}{{{sens['tasks_kept']}}}")
+                for m, c in sens["closure"].items():
+                    if c is not None:
+                        lines.append(f"\\newcommand{{\\Sens{pre}{ALIASES.get(m, macro_name(m))}}}{{{pct(c)}}}")
+        cr = an.get("closure_route_gym_ast") or {}
+        if cr.get("closed"):
+            lines.append(f"\\newcommand{{\\GymSpectraClosedIntentPct}}"
+                         f"{{{100 * cr['closed_by_final_space'].get('intent', 0) / cr['closed']:.0f}\\%}}")
+    # corner-forecast evaluation (scripts/corner_forecast_eval.py on H27_FIX robust designs)
+    cx = load("corner_forecast_eval_h27")
+    if cx:
+        sm = cx["summary"]
+        lines += [f"\\newcommand{{\\CxDesigns}}{{{sm['n_designs']}}}",
+                  f"\\newcommand{{\\CxFailDesigns}}{{{sm['n_pvt_fail_designs']}}}",
+                  f"\\newcommand{{\\CxPriorFirstFail}}{{{num(sm['prior_first_fail_mean'], 1)}}}",
+                  f"\\newcommand{{\\CxRandomFirstFail}}{{{num(sm['random_first_fail_mean'], 1)}}}"]
+        for k, word in (("2", "Two"), ("4", "Four"), ("8", "Eight")):
+            r = sm.get(k) or sm.get(int(k)) or {}
+            for key, name, d in (("median_rho", "Rho", 2), ("mean_forecast_first_fail", "ForecastFirstFail", 1),
+                                 ("mean_prior_first_fail_same_held", "PriorFirstFailHeld", 1),
+                                 ("first_batch_differs_frac", "FirstBatchDiffers", None),
+                                 ("forecast_all_zero_frac", "AllZero", None), ("top3_worst_recall", "TopThree", None)):
+                v = r.get(key)
+                if v is not None:
+                    lines.append(f"\\newcommand{{\\Cx{name}{word}}}{{{pct(v) if d is None else num(v, d)}}}")
+    # mismatch Monte Carlo of PVT-closed designs (scripts/mc_yield_h27.py)
+    mc = load("h27_fix_mc_yield")
+    if mc and mc.get("summary"):
+        lines.append(f"\\newcommand{{\\McSamples}}{{{mc.get('n_samples')}}}")
+        for m, r in mc["summary"].items():
+            a_ = ALIASES.get(m, macro_name(m))
+            lines.append(f"\\newcommand{{\\Mc{a_}Designs}}{{{r['designs']}}}")
+            if r.get("mean_yield") is not None:
+                lines.append(f"\\newcommand{{\\Mc{a_}Yield}}{{{pct(r['mean_yield'])}}}")
+                lines.append(f"\\newcommand{{\\Mc{a_}GeNinety}}{{{r['ge90']}}}")
     for k, v in (load("h27_extra_numbers") or {}).items():       # scripts/h27_analyses.py
         lines.append(f"\\newcommand{{\\{k}}}{{{v}}}")
     extra = load("c27_extra_numbers")
@@ -283,7 +353,7 @@ def main():
     for tex in list((ROOT / "paper").glob("*/sections/*.tex")) + list((ROOT / "paper" / "shared").glob("*.tex")):
         if tex.name == OUT.name or "archive" in tex.parts:
             continue
-        used |= set(re.findall(r"\\((?:Fix|Ete|PvtAbl|FixAbl|EteAbl|Bb|Gym|NHeld|NRun|NLLM|NTok|NSim|NWall|Spectra)[A-Za-z]*)", tex.read_text()))
+        used |= set(re.findall(r"\\((?:Fix|Ete|PvtAbl|FixAbl|EteAbl|Bb|Gym|NHeld|NRun|NLLM|NTok|NSim|NWall|Spectra|Proto|Tmpl|Rank|Sens|Cx|Mc|Sbx)[A-Za-z]*)", tex.read_text()))
     for m in sorted(used - defined):
         lines.append(f"\\providecommand{{\\{m}}}{{{MISSING}}}")
     OUT.parent.mkdir(parents=True, exist_ok=True)
