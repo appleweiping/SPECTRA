@@ -361,3 +361,7 @@ ado_llm@claude-sonnet-5-5 H-vco-01                           s2 success         
   _warnings.warn('Could not import matplotlib.pyplot, therefore'
 ado_llm@claude-sonnet-5-5 H-vco-02                           s2 success            tt=True pvt=True calls=1 sims=73 $0.02 774s
 atlas@claude-sonnet-5-5 H-vco-01                           s1 budget_exhausted   tt=True pvt=False calls=0 sims=298 $0.00 2812s
+artisan@claude-sonnet-5-5 H-vco-02                           s0 budget_exhausted   tt=True pvt=False calls=1 sims=296 $0.02 2637s
+atlas@claude-sonnet-5-5 H-vco-02                           s1 budget_exhausted   tt=True pvt=False calls=0 sims=296 $0.00 2655s
+classical_tpe@claude-sonnet-5-5 H-vco-02                           s2 success            tt=True pvt=True calls=0 sims=226 $0.00 1600s
+atlas@claude-sonnet-5-5 H-vco-03                           s1 budget_exhausted   tt=False pvt=None calls=0 sims=300 $0.00 1848s
