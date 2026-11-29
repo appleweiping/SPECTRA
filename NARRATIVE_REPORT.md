@@ -86,6 +86,16 @@ the held-out suite (AutoSizer-style first, GLOVA-style sixth).
 Final corner-forecast evaluation, mismatch Monte Carlo of PVT-closed designs (top five rows), the sandbox
 secondary analysis (H27_SBX_*), and two AnalogGym cells (ADO-LLM-style, Artisan-style).
 
+
+### 2.8 Addendum E: stronger comparators (SPECTRA final; external rows pending)
+SPECTRA on the 35 robust tasks, seeds 0-2, PVT closure: corner exchange 51.4%; industrial five-corner set
+(TT, ss/-40 C and ss/125 C at 1.62 V, ff/-40 C and ff/125 C at 1.98 V; verified violations scored) 41.0%
+(p_H 0.031); fixed screening set 25.7% (p_H 8.9e-4); TT-gated full verification 23.8% (p_H 4.1e-4); full grid
+12.4% (p_H 7.6e-5). The exchange beats the strongest static protocol by 10.4 points; checking a TT-passing
+candidate on all 44 conditions is barely better than the weak screening set, because each check costs 44 units.
+Failing designs fail a median of 20 of 44 conditions, most often at high supply and 125 C (ff/125 C/1.98 V in
+77% of them), which contradicts the designer prior used to order the oracle and explains why order matters little.
+
 ## 3. Claims (see refine-logs/CLAIMS_FROM_RESULTS.md for the decision rules)
 
 Supported: C9 (exchange vs fixed set and full grid), C12 for GLOVA-style and SPECTRA (exploratory), C17 pending
