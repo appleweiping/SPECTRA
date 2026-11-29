@@ -118,3 +118,56 @@ anaflow@claude-opus-5-5 H-ldo-03                           s0 budget_exhausted  
 spectra@claude-opus-5-5 H-ref-01                           s0 success            tt=True pvt=True calls=3 sims=284 $0.29 372s
 autosizer@claude-opus-5-5 H-ref-00                           s0 budget_exhausted   tt=True pvt=False calls=4 sims=300 $0.22 596s
 anaflow@claude-opus-5-5 H-ref-00                           s0 budget_exhausted   tt=True pvt=False calls=3 sims=300 $0.18 649s
+spectra@claude-opus-5-5 H-ref-02                           s0 budget_exhausted   tt=True pvt=False calls=5 sims=295 $0.47 493s
+anaflow@claude-opus-5-5 H-ref-01                           s0 budget_exhausted   tt=True pvt=False calls=3 sims=299 $0.18 655s
+/usr/local/lib/python3.13/site-packages/cma/s.py:17: UserWarning: Could not import matplotlib.pyplot, therefore ``cma.plot()`` etc. is not available
+  _warnings.warn('Could not import matplotlib.pyplot, therefore'
+autosizer@claude-opus-5-5 H-ref-01                           s0 budget_exhausted   tt=True pvt=False calls=4 sims=299 $0.21 758s
+spectra@claude-opus-5-5 H-ref-04                           s0 success            tt=True pvt=None calls=1 sims=29 $0.13 126s
+anaflow@claude-opus-5-5 H-ref-02                           s0 budget_exhausted   tt=True pvt=False calls=3 sims=300 $0.17 623s
+anaflow@claude-opus-5-5 H-ref-03                           s0 success            tt=True pvt=None calls=4 sims=119 $0.23 421s
+autosizer@claude-opus-5-5 H-ref-02                           s0 budget_exhausted   tt=True pvt=False calls=4 sims=300 $0.24 590s
+spectra@claude-opus-5-5 H-ref-03                           s0 budget_exhausted   tt=False pvt=None calls=7 sims=299 $0.44 548s
+anaflow@claude-opus-5-5 H-ref-04                           s0 success            tt=True pvt=None calls=2 sims=49 $0.12 137s
+autosizer@claude-opus-5-5 H-ref-04                           s0 success            tt=True pvt=None calls=1 sims=37 $0.06 74s
+/usr/local/lib/python3.13/site-packages/cma/s.py:17: UserWarning: Could not import matplotlib.pyplot, therefore ``cma.plot()`` etc. is not available
+  _warnings.warn('Could not import matplotlib.pyplot, therefore'
+spectra@claude-opus-5-5 H-comparator-01                    s0 success            tt=True pvt=True calls=2 sims=65 $0.24 181s
+anaflow@claude-opus-5-5 H-comparator-01                    s0 success            tt=True pvt=True calls=3 sims=258 $0.17 361s
+spectra@claude-opus-5-5 H-comparator-00                    s0 budget_exhausted   tt=True pvt=False calls=6 sims=291 $0.43 408s
+anaflow@claude-opus-5-5 H-comparator-00                    s0 budget_exhausted   tt=True pvt=False calls=3 sims=297 $0.17 420s
+autosizer@claude-opus-5-5 H-comparator-00                    s0 budget_exhausted   tt=True pvt=False calls=4 sims=298 $0.21 436s
+spectra@claude-opus-5-5 H-comparator-03                    s0 success            tt=True pvt=None calls=1 sims=5 $0.11 49s
+autosizer@claude-opus-5-5 H-ref-03                           s0 budget_exhausted   tt=False pvt=None calls=6 sims=300 $0.31 861s
+autosizer@claude-opus-5-5 H-comparator-01                    s0 success            tt=True pvt=True calls=3 sims=275 $0.15 342s
+/usr/local/lib/python3.13/site-packages/cma/s.py:17: UserWarning: Could not import matplotlib.pyplot, therefore ``cma.plot()`` etc. is not available
+  _warnings.warn('Could not import matplotlib.pyplot, therefore'
+anaflow@claude-opus-5-5 H-comparator-02                    s0 success            tt=True pvt=True calls=3 sims=149 $0.15 197s
+spectra@claude-opus-5-5 H-comparator-02                    s0 success            tt=True pvt=True calls=3 sims=144 $0.34 222s
+anaflow@claude-opus-5-5 H-comparator-03                    s0 success            tt=True pvt=None calls=2 sims=56 $0.11 115s
+autosizer@claude-opus-5-5 H-comparator-03                    s0 success            tt=True pvt=None calls=1 sims=68 $0.04 116s
+spectra@claude-opus-5-5 H-comparator-04                    s0 success            tt=True pvt=None calls=2 sims=29 $0.22 107s
+autosizer@claude-opus-5-5 H-latch-00                         s0 success            tt=True pvt=True calls=1 sims=66 $0.04 46s
+anaflow@claude-opus-5-5 H-latch-00                         s0 success            tt=True pvt=True calls=2 sims=109 $0.09 87s
+anaflow@claude-opus-5-5 H-comparator-04                    s0 success            tt=True pvt=None calls=2 sims=57 $0.10 103s
+spectra@claude-opus-5-5 H-latch-00                         s0 success            tt=True pvt=True calls=2 sims=80 $0.18 100s
+autosizer@claude-opus-5-5 H-comparator-02                    s0 budget_exhausted   tt=True pvt=False calls=4 sims=297 $0.20 323s
+anaflow@claude-opus-5-5 H-latch-01                         s0 success            tt=True pvt=True calls=2 sims=98 $0.08 59s
+autosizer@claude-opus-5-5 H-latch-01                         s0 success            tt=True pvt=True calls=1 sims=131 $0.04 76s
+/usr/local/lib/python3.13/site-packages/cma/s.py:17: UserWarning: Could not import matplotlib.pyplot, therefore ``cma.plot()`` etc. is not available
+  _warnings.warn('Could not import matplotlib.pyplot, therefore'
+spectra@claude-opus-5-5 H-latch-01                         s0 success            tt=True pvt=True calls=3 sims=102 $0.24 123s
+anaflow@claude-opus-5-5 H-latch-02                         s0 success            tt=True pvt=True calls=2 sims=111 $0.09 80s
+spectra@claude-opus-5-5 H-latch-02                         s0 success            tt=True pvt=True calls=2 sims=179 $0.17 121s
+spectra@claude-opus-5-5 H-latch-03                         s0 success            tt=True pvt=None calls=2 sims=25 $0.16 65s
+autosizer@claude-opus-5-5 H-latch-03                         s0 success            tt=True pvt=None calls=1 sims=33 $0.04 27s
+anaflow@claude-opus-5-5 H-latch-04                         s0 success            tt=True pvt=None calls=1 sims=25 $0.03 13s
+autosizer@claude-opus-5-5 H-comparator-04                    s0 success            tt=True pvt=None calls=2 sims=151 $0.10 254s
+anaflow@claude-opus-5-5 H-latch-03                         s0 success            tt=True pvt=None calls=2 sims=54 $0.08 48s
+autosizer@claude-opus-5-5 H-latch-02                         s0 success            tt=True pvt=True calls=2 sims=194 $0.09 106s
+autosizer@claude-opus-5-5 H-latch-04                         s0 success            tt=True pvt=None calls=1 sims=42 $0.04 29s
+spectra@claude-opus-5-5 H-latch-04                         s0 success            tt=True pvt=None calls=2 sims=29 $0.16 59s
+/usr/local/lib/python3.13/site-packages/cma/s.py:17: UserWarning: Could not import matplotlib.pyplot, therefore ``cma.plot()`` etc. is not available
+  _warnings.warn('Could not import matplotlib.pyplot, therefore'
+/usr/local/lib/python3.13/site-packages/cma/s.py:17: UserWarning: Could not import matplotlib.pyplot, therefore ``cma.plot()`` etc. is not available
+  _warnings.warn('Could not import matplotlib.pyplot, therefore'
