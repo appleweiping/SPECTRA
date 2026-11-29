@@ -68,3 +68,12 @@
   shard logs keep the lines. The worker script now retries the install and stops with an ERROR, and
   run_bench refuses to start without a simulator. No other matrix has an ngspice-missing cell (checked on
   every H27 and AnalogGym cell).
+- 2026-11-29 13:40: interim corner-forecast evaluation (80 TT-passing robust designs from H27_FIX, one or
+  more per task, 51 of them fail some condition; scripts/corner_forecast_eval.py). Early-exit verification
+  reaches the first failing condition after about 3 simulations in the designer-prior order (random order
+  3.6; a full sweep is 44). The fitted forecast orders the held-out conditions no better than the prior
+  after 2-4 observed conditions (first failure at 3.3 vs 3.5 and 2.9 vs 2.9) and better after 8 (2.5 vs
+  2.9); its Spearman correlation with the simulated violations rises from 0.32 to 0.58. In 45-63% of cases
+  it predicts no violation anywhere and the oracle falls back to the prior order. Reading: corner
+  exchange's benefit comes mostly from early exit and the lazily grown active set, not from the forecast;
+  the paper must not credit the forecast for the cheap rejections. Final numbers from the full run.
