@@ -62,3 +62,9 @@ program the run wrote (`program_snippet`, lookup-table calls highlighted), the f
 (`bode`, from `ac_dm.txt`), and the 45-condition pass map from the independent verifier with the run's final
 active set outlined (`corner_grid`: 45/45 pass, 4 conditions simulated during search). `lut_gmid_nfet` is the
 SKY130 nFET gm/Id table. `PROVENANCE.json` in the same folder records the exact inputs.
+
+## Draft in the manuscripts
+
+`scripts/make_framework_figure.py` draws a draft to this brief (vector PDF plus 600 dpi PNG in
+`paper/shared/figs/framework.{pdf,png}`), which the ICCAD and ICML manuscripts include until the final
+figure replaces it. The final figure may change the drawing but not the module names, the flow or the insets.
