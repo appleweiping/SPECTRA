@@ -596,3 +596,6 @@ classical_tpe@claude-sonnet-5-5 ag-azc                             s0 success   
 /usr/local/lib/python3.13/site-packages/cma/s.py:17: UserWarning: Could not import matplotlib.pyplot, therefore ``cma.plot()`` etc. is not available
   _warnings.warn('Could not import matplotlib.pyplot, therefore'
 atlas@claude-sonnet-5-5 ag-tcfc-pvt                        s2 budget_exhausted   tt=True pvt=False calls=0 sims=297 $0.00 2664s
+spectra@claude-sonnet-5-5 ag-azc                             s2 success            tt=True pvt=None calls=3 sims=102 $0.26 2681s
+/usr/local/lib/python3.13/site-packages/cma/s.py:17: UserWarning: Could not import matplotlib.pyplot, therefore ``cma.plot()`` etc. is not available
+  _warnings.warn('Could not import matplotlib.pyplot, therefore'
