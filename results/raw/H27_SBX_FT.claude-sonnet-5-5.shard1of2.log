@@ -95,3 +95,4 @@ spectra_norefine@claude-sonnet-5-5 H-filter-03                        s2 budget_
 spectra_pvt_fullgrid@claude-sonnet-5-5 H-opamp_app-02                     s1 budget_exhausted   tt=False pvt=False calls=1 sims=270 $0.03 75s
 spectra_nopolish@claude-sonnet-5-5 H-opamp_app-00                     s2 success            tt=True pvt=True calls=2 sims=66 $0.05 107s
 spectra_nopolish@claude-sonnet-5-5 H-schmitt-01                       s2 budget_exhausted   tt=True pvt=False calls=5 sims=298 $0.13 244s
+run_bench pass 1 exited with code 0
