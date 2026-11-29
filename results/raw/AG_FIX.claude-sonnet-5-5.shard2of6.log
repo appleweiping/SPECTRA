@@ -620,3 +620,26 @@ ERROR atlas@claude-sonnet-5-5 ag-azc-pvt s2: source files changed on disk while 
 /usr/local/lib/python3.13/site-packages/optuna/trial/_trial.py:642: UserWarning: Fixed parameter MOSFET_23_1_M_gm3_NMOS with value 7.0710678118654755 is out of range for distribution IntDistribution(high=50, log=False, low=1, step=1).
   optuna_warn(
 ERROR classical_tpe@claude-sonnet-5-5 ag-azc-pvt s0: source files changed on disk while the cell ran, cell not recorded
+ERROR artisan@claude-sonnet-5-5 ag-azc-pvt s1: source files changed on disk while the cell ran, cell not recorded
+ERROR classical_tpe@claude-sonnet-5-5 ag-cfcc s0: source files changed on disk while the cell ran, cell not recorded
+ERROR atlas@claude-sonnet-5-5 ag-azc s2: source files changed on disk while the cell ran, cell not recorded
+ERROR atlas@claude-sonnet-5-5 ag-cfcc s2: source files changed on disk while the cell ran, cell not recorded
+/usr/local/lib/python3.13/site-packages/optuna/trial/_trial.py:642: UserWarning: Fixed parameter MOSFET_0_8_M_BIASCM_PMOS with value 7.0710678118654755 is out of range for distribution IntDistribution(high=50, log=False, low=1, step=1).
+  optuna_warn(
+/usr/local/lib/python3.13/site-packages/optuna/trial/_trial.py:642: UserWarning: Fixed parameter MOSFET_7_1_M_gmf1_PMOS with value 7.0710678118654755 is out of range for distribution IntDistribution(high=50, log=False, low=1, step=1).
+  optuna_warn(
+/usr/local/lib/python3.13/site-packages/optuna/trial/_trial.py:642: UserWarning: Fixed parameter MOSFET_8_2_M_gm1_PMOS with value 7.0710678118654755 is out of range for distribution IntDistribution(high=50, log=False, low=1, step=1).
+  optuna_warn(
+/usr/local/lib/python3.13/site-packages/optuna/trial/_trial.py:642: UserWarning: Fixed parameter MOSFET_10_1_M_gm2_PMOS with value 7.0710678118654755 is out of range for distribution IntDistribution(high=50, log=False, low=1, step=1).
+  optuna_warn(
+/usr/local/lib/python3.13/site-packages/optuna/trial/_trial.py:642: UserWarning: Fixed parameter MOSFET_11_1_M_gmf2_PMOS with value 7.0710678118654755 is out of range for distribution IntDistribution(high=50, log=False, low=1, step=1).
+  optuna_warn(
+/usr/local/lib/python3.13/site-packages/optuna/trial/_trial.py:642: UserWarning: Fixed parameter MOSFET_15_2_M_gmc_NMOS with value 7.0710678118654755 is out of range for distribution IntDistribution(high=50, log=False, low=1, step=1).
+  optuna_warn(
+/usr/local/lib/python3.13/site-packages/optuna/trial/_trial.py:642: UserWarning: Fixed parameter MOSFET_17_7_M_BIASCM_NMOS with value 7.0710678118654755 is out of range for distribution IntDistribution(high=50, log=False, low=1, step=1).
+  optuna_warn(
+/usr/local/lib/python3.13/site-packages/optuna/trial/_trial.py:642: UserWarning: Fixed parameter MOSFET_21_2_M_LOAD2_NMOS with value 7.0710678118654755 is out of range for distribution IntDistribution(high=50, log=False, low=1, step=1).
+  optuna_warn(
+/usr/local/lib/python3.13/site-packages/optuna/trial/_trial.py:642: UserWarning: Fixed parameter MOSFET_23_1_M_gm3_NMOS with value 7.0710678118654755 is out of range for distribution IntDistribution(high=50, log=False, low=1, step=1).
+  optuna_warn(
+ERROR classical_tpe@claude-sonnet-5-5 ag-cfcc-pvt s0: source files changed on disk while the cell ran, cell not recorded
