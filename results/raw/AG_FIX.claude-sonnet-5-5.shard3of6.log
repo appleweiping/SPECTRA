@@ -225,3 +225,4 @@ classical_cmaes@claude-sonnet-5-5 ag-az                              s0 budget_e
 glova@claude-sonnet-5-5 ag-az                              s2 budget_exhausted   tt=False pvt=None calls=1 sims=300 $0.05 462s
 autosizer@claude-sonnet-5-5 ag-az                              s1 budget_exhausted   tt=False pvt=None calls=6 sims=300 $0.37 778s
 anaflow@claude-sonnet-5-5 ag-az                              s0 success            tt=True pvt=None calls=7 sims=237 $0.52 1039s
+run_bench pass 1 exited with code 0
