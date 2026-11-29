@@ -1,0 +1,41 @@
+25 runs to do
+/usr/local/lib/python3.13/site-packages/cma/s.py:17: UserWarning: Could not import matplotlib.pyplot, therefore ``cma.plot()`` etc. is not available
+  _warnings.warn('Could not import matplotlib.pyplot, therefore'
+ado_llm@claude-sonnet-5-5 H-filter-01                        s0 success            tt=True pvt=True calls=3 sims=134 $0.07 174s
+/usr/local/lib/python3.13/site-packages/cma/s.py:17: UserWarning: Could not import matplotlib.pyplot, therefore ``cma.plot()`` etc. is not available
+  _warnings.warn('Could not import matplotlib.pyplot, therefore'
+/usr/local/lib/python3.13/site-packages/cma/s.py:17: UserWarning: Could not import matplotlib.pyplot, therefore ``cma.plot()`` etc. is not available
+  _warnings.warn('Could not import matplotlib.pyplot, therefore'
+spectra@claude-sonnet-5-5 H-filter-02                        s2 success            tt=True pvt=True calls=3 sims=155 $0.08 191s
+atlas@claude-sonnet-5-5 H-filter-01                        s2 success            tt=True pvt=True calls=0 sims=211 $0.00 207s
+artisan@claude-sonnet-5-5 H-vco-04                           s1 success            tt=True pvt=None calls=1 sims=22 $0.02 209s
+spectra@claude-sonnet-5-5 H-vco-03                           s2 success            tt=True pvt=None calls=2 sims=118 $0.05 318s
+classical_tpe@claude-sonnet-5-5 H-filter-00                        s0 budget_exhausted   tt=True pvt=False calls=0 sims=298 $0.00 336s
+/usr/local/lib/python3.13/site-packages/cma/s.py:17: UserWarning: Could not import matplotlib.pyplot, therefore ``cma.plot()`` etc. is not available
+  _warnings.warn('Could not import matplotlib.pyplot, therefore'
+/usr/local/lib/python3.13/site-packages/cma/s.py:17: UserWarning: Could not import matplotlib.pyplot, therefore ``cma.plot()`` etc. is not available
+  _warnings.warn('Could not import matplotlib.pyplot, therefore'
+atlas@claude-sonnet-5-5 H-schmitt-00                       s2 success            tt=True pvt=True calls=0 sims=253 $0.00 182s
+ado_llm@claude-sonnet-5-5 H-schmitt-00                       s0 success            tt=True pvt=True calls=4 sims=204 $0.08 194s
+ado_llm@claude-sonnet-5-5 H-schmitt-04                       s0 success            tt=True pvt=None calls=1 sims=21 $0.02 23s
+classical_tpe@claude-sonnet-5-5 H-filter-04                        s0 budget_exhausted   tt=False pvt=None calls=0 sims=300 $0.00 278s
+spectra@claude-sonnet-5-5 H-schmitt-01                       s2 budget_exhausted   tt=True pvt=False calls=5 sims=290 $0.11 156s
+artisan@claude-sonnet-5-5 H-schmitt-02                       s1 success            tt=True pvt=True calls=1 sims=252 $0.02 152s
+artisan@claude-sonnet-5-5 H-filter-03                        s1 budget_exhausted   tt=False pvt=None calls=4 sims=300 $0.12 339s
+classical_tpe@claude-sonnet-5-5 H-schmitt-03                       s0 success            tt=True pvt=None calls=0 sims=165 $0.00 129s
+/usr/local/lib/python3.13/site-packages/cma/s.py:17: UserWarning: Could not import matplotlib.pyplot, therefore ``cma.plot()`` etc. is not available
+  _warnings.warn('Could not import matplotlib.pyplot, therefore'
+spectra@claude-sonnet-5-5 H-opamp_app-01                     s2 success            tt=True pvt=True calls=1 sims=95 $0.03 53s
+atlas@claude-sonnet-5-5 H-schmitt-04                       s2 success            tt=True pvt=None calls=0 sims=198 $0.00 128s
+spectra@claude-sonnet-5-5 H-opamp_app-00                     s2 success            tt=True pvt=True calls=3 sims=147 $0.07 102s
+/usr/local/lib/python3.13/site-packages/cma/s.py:17: UserWarning: Could not import matplotlib.pyplot, therefore ``cma.plot()`` etc. is not available
+  _warnings.warn('Could not import matplotlib.pyplot, therefore'
+spectra@claude-sonnet-5-5 H-opamp_app-03                     s0 success            tt=True pvt=None calls=1 sims=37 $0.04 44s
+ado_llm@claude-sonnet-5-5 H-opamp_app-03                     s1 success            tt=True pvt=None calls=3 sims=87 $0.06 86s
+artisan@claude-sonnet-5-5 H-opamp_app-03                     s2 success            tt=True pvt=None calls=1 sims=137 $0.02 79s
+classical_tpe@claude-sonnet-5-5 H-opamp_app-01                     s0 budget_exhausted   tt=False pvt=False calls=0 sims=300 $0.00 191s
+atlas@claude-sonnet-5-5 H-opamp_app-04                     s0 success            tt=True pvt=None calls=0 sims=147 $0.00 91s
+classical_tpe@claude-sonnet-5-5 H-opamp_app-02                     s1 budget_exhausted   tt=True pvt=False calls=0 sims=300 $0.00 158s
+atlas@claude-sonnet-5-5 H-opamp_app-02                     s0 budget_exhausted   tt=True pvt=False calls=0 sims=299 $0.00 166s
+classical_tpe@claude-sonnet-5-5 H-opamp_app-04                     s1 budget_exhausted   tt=False pvt=None calls=0 sims=300 $0.00 135s
+run_bench pass 1 exited with code 0
