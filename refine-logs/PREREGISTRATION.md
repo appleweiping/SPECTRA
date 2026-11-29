@@ -97,6 +97,3 @@ Written after the held-out suite was generated and before any method was run on 
   failed, atomic cache writes and stall accounting; these apply to every method identically. SPECTRA's
   decision code (`fixed_topology.py`, `spectra_agent.py`, `spectra/opt/`, sandbox, diagnosis, knowledge
   cards) is byte-identical to the frozen commit. Final suite: 59 tasks (35 robust), slot `amp:1` failed.
-* **Launch provenance.** Held-out cells run at commit 3df31d3 (suite freeze) or 8bef779 (AnalogGym
-  merge); the two are identical on every native-task code path (checked for all 59 tasks), and each cell
-  records its commit. The AnalogGym transfer suite was added after the freeze and is reported as such.

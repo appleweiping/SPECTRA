@@ -11,4 +11,4 @@
 | H27_BB | Polish | backbone generalization | spectra, anaflow, autosizer (FT); spectra, direct (E2E) with haiku-5-5 and opus-5-5, seed 0 | held-out 60 | closure | MUST | running (4 workers: H27_BB_FT, H27_BB_E2E x 2 models) | |
 | H27_E6 | Analysis | corner-shift forecast accuracy and oracle cost | forecast vs prior vs random order | TT-passing robust designs from H27_FIX | Spearman, top-3 recall, first-fail rank | MUST | after H27_FIX | scripts/corner_forecast_eval.py |
 | H27_MC | Analysis | mismatch yield | PVT-closed designs, 100 Pelgrom samples | held-out robust | yield | MUST | after H27_FIX | scripts/mc_yield_h27.py |
-| AG_FIX | Transfer | third-party benchmark | all 10 fixed-topology rows, 3 seeds | AnalogGym amplifiers (31 certified tasks over 16 topologies, 15 robust) | closure, PVT | MUST | running (6 worker shards) | post-freeze addition, native paths verified unchanged |
+| AG_FIX | Transfer | third-party benchmark | spectra + top rows | AnalogGym amplifiers (16 topologies) | closure, PVT | MUST | integration in progress | subagent worktree |
