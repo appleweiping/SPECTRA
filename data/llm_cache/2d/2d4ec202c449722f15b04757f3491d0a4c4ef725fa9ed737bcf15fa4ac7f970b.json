@@ -1,0 +1,1 @@
+{"text": "```json\n{\"params\": {\"R0\": 10000, \"C0\": 1e-12, \"R1\": 5000, \"R2\": 5000, \"C1\": 1.84e-12, \"C2\": 1.84e-12, \"Cc\": 1e-12}}\n```", "model": "claude-haiku-5-5", "seconds": 12.31, "input_tokens": 3268, "output_tokens": 1806, "cost_usd": 0.0015564, "reported_models": ["claude-haiku-5-5"]}

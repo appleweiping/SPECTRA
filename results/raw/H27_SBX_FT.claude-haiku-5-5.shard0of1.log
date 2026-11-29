@@ -1,0 +1,82 @@
+40 runs to do
+/usr/local/lib/python3.13/site-packages/cma/s.py:17: UserWarning: Could not import matplotlib.pyplot, therefore ``cma.plot()`` etc. is not available
+  _warnings.warn('Could not import matplotlib.pyplot, therefore'
+spectra@claude-haiku-5-5 H-opamp-03                         s0 success            tt=True pvt=None calls=1 sims=33 $0.02 66s
+/usr/local/lib/python3.13/site-packages/cma/s.py:17: UserWarning: Could not import matplotlib.pyplot, therefore ``cma.plot()`` etc. is not available
+  _warnings.warn('Could not import matplotlib.pyplot, therefore'
+/usr/local/lib/python3.13/site-packages/cma/s.py:17: UserWarning: Could not import matplotlib.pyplot, therefore ``cma.plot()`` etc. is not available
+  _warnings.warn('Could not import matplotlib.pyplot, therefore'
+/usr/local/lib/python3.13/site-packages/cma/s.py:17: UserWarning: Could not import matplotlib.pyplot, therefore ``cma.plot()`` etc. is not available
+  _warnings.warn('Could not import matplotlib.pyplot, therefore'
+/usr/local/lib/python3.13/site-packages/cma/s.py:17: UserWarning: Could not import matplotlib.pyplot, therefore ``cma.plot()`` etc. is not available
+  _warnings.warn('Could not import matplotlib.pyplot, therefore'
+spectra@claude-haiku-5-5 H-opamp-02                         s0 success            tt=True pvt=True calls=3 sims=266 $0.02 341s
+/usr/local/lib/python3.13/site-packages/cma/s.py:17: UserWarning: Could not import matplotlib.pyplot, therefore ``cma.plot()`` etc. is not available
+  _warnings.warn('Could not import matplotlib.pyplot, therefore'
+/usr/local/lib/python3.13/site-packages/cma/s.py:17: UserWarning: Could not import matplotlib.pyplot, therefore ``cma.plot()`` etc. is not available
+  _warnings.warn('Could not import matplotlib.pyplot, therefore'
+spectra@claude-haiku-5-5 H-tia-00                           s0 budget_exhausted   tt=True pvt=False calls=5 sims=298 $0.04 492s
+spectra@claude-haiku-5-5 H-opamp-00                         s0 budget_exhausted   tt=True pvt=False calls=5 sims=300 $0.04 538s
+spectra@claude-haiku-5-5 H-cmirror-01                       s0 success            tt=True pvt=True calls=1 sims=45 $0.01 33s
+spectra@claude-haiku-5-5 H-cmirror-04                       s0 success            tt=True pvt=None calls=1 sims=1 $0.01 1s
+/usr/local/lib/python3.13/site-packages/cma/s.py:17: UserWarning: Could not import matplotlib.pyplot, therefore ``cma.plot()`` etc. is not available
+  _warnings.warn('Could not import matplotlib.pyplot, therefore'
+/usr/local/lib/python3.13/site-packages/cma/s.py:17: UserWarning: Could not import matplotlib.pyplot, therefore ``cma.plot()`` etc. is not available
+  _warnings.warn('Could not import matplotlib.pyplot, therefore'
+spectra@claude-haiku-5-5 H-tia-03                           s0 budget_exhausted   tt=False pvt=None calls=8 sims=300 $0.03 480s
+spectra@claude-haiku-5-5 H-ldo-01                           s0 budget_exhausted   tt=True pvt=False calls=4 sims=294 $0.03 293s
+spectra@claude-haiku-5-5 H-tia-02                           s0 budget_exhausted   tt=True pvt=False calls=7 sims=295 $0.05 871s
+/usr/local/lib/python3.13/site-packages/cma/s.py:17: UserWarning: Could not import matplotlib.pyplot, therefore ``cma.plot()`` etc. is not available
+  _warnings.warn('Could not import matplotlib.pyplot, therefore'
+/usr/local/lib/python3.13/site-packages/cma/s.py:17: UserWarning: Could not import matplotlib.pyplot, therefore ``cma.plot()`` etc. is not available
+  _warnings.warn('Could not import matplotlib.pyplot, therefore'
+spectra@claude-haiku-5-5 H-opamp-01                         s0 budget_exhausted   tt=True pvt=False calls=7 sims=296 $0.06 1149s
+spectra@claude-haiku-5-5 H-opamp-04                         s0 budget_exhausted   tt=False pvt=None calls=9 sims=300 $0.05 1166s
+spectra@claude-haiku-5-5 H-tia-04                           s0 success            tt=True pvt=None calls=6 sims=289 $0.04 676s
+/usr/local/lib/python3.13/site-packages/cma/s.py:17: UserWarning: Could not import matplotlib.pyplot, therefore ``cma.plot()`` etc. is not available
+  _warnings.warn('Could not import matplotlib.pyplot, therefore'
+/usr/local/lib/python3.13/site-packages/cma/s.py:17: UserWarning: Could not import matplotlib.pyplot, therefore ``cma.plot()`` etc. is not available
+  _warnings.warn('Could not import matplotlib.pyplot, therefore'
+/usr/local/lib/python3.13/site-packages/cma/s.py:17: UserWarning: Could not import matplotlib.pyplot, therefore ``cma.plot()`` etc. is not available
+  _warnings.warn('Could not import matplotlib.pyplot, therefore'
+/usr/local/lib/python3.13/site-packages/cma/s.py:17: UserWarning: Could not import matplotlib.pyplot, therefore ``cma.plot()`` etc. is not available
+  _warnings.warn('Could not import matplotlib.pyplot, therefore'
+spectra@claude-haiku-5-5 H-comparator-00                    s0 budget_exhausted   tt=True pvt=False calls=4 sims=296 $0.02 248s
+spectra@claude-haiku-5-5 H-ldo-04                           s0 budget_exhausted   tt=False pvt=None calls=8 sims=300 $0.04 555s
+spectra@claude-haiku-5-5 H-ldo-02                           s0 budget_exhausted   tt=True pvt=False calls=8 sims=298 $0.05 612s
+spectra@claude-haiku-5-5 H-ref-03                           s0 budget_exhausted   tt=False pvt=None calls=9 sims=300 $0.04 552s
+spectra@claude-haiku-5-5 H-comparator-02                    s0 budget_exhausted   tt=True pvt=False calls=6 sims=300 $0.03 324s
+spectra@claude-haiku-5-5 H-comparator-01                    s0 budget_exhausted   tt=True pvt=False calls=5 sims=299 $0.03 327s
+spectra@claude-haiku-5-5 H-latch-01                         s0 success            tt=True pvt=True calls=1 sims=142 $0.01 24s
+spectra@claude-haiku-5-5 H-latch-04                         s0 success            tt=True pvt=None calls=1 sims=37 $0.01 8s
+/usr/local/lib/python3.13/site-packages/cma/s.py:17: UserWarning: Could not import matplotlib.pyplot, therefore ``cma.plot()`` etc. is not available
+  _warnings.warn('Could not import matplotlib.pyplot, therefore'
+/usr/local/lib/python3.13/site-packages/cma/s.py:17: UserWarning: Could not import matplotlib.pyplot, therefore ``cma.plot()`` etc. is not available
+  _warnings.warn('Could not import matplotlib.pyplot, therefore'
+/usr/local/lib/python3.13/site-packages/cma/s.py:17: UserWarning: Could not import matplotlib.pyplot, therefore ``cma.plot()`` etc. is not available
+  _warnings.warn('Could not import matplotlib.pyplot, therefore'
+/usr/local/lib/python3.13/site-packages/cma/s.py:17: UserWarning: Could not import matplotlib.pyplot, therefore ``cma.plot()`` etc. is not available
+  _warnings.warn('Could not import matplotlib.pyplot, therefore'
+/usr/local/lib/python3.13/site-packages/cma/s.py:17: UserWarning: Could not import matplotlib.pyplot, therefore ``cma.plot()`` etc. is not available
+  _warnings.warn('Could not import matplotlib.pyplot, therefore'
+spectra@claude-haiku-5-5 H-latch-03                         s0 success            tt=True pvt=None calls=3 sims=177 $0.01 85s
+spectra@claude-haiku-5-5 H-latch-00                         s0 success            tt=True pvt=True calls=6 sims=132 $0.03 150s
+/usr/local/lib/python3.13/site-packages/cma/s.py:17: UserWarning: Could not import matplotlib.pyplot, therefore ``cma.plot()`` etc. is not available
+  _warnings.warn('Could not import matplotlib.pyplot, therefore'
+spectra@claude-haiku-5-5 H-comparator-03                    s0 success            tt=True pvt=None calls=3 sims=149 $0.02 229s
+/usr/local/lib/python3.13/site-packages/cma/s.py:17: UserWarning: Could not import matplotlib.pyplot, therefore ``cma.plot()`` etc. is not available
+  _warnings.warn('Could not import matplotlib.pyplot, therefore'
+spectra@claude-haiku-5-5 H-latch-02                         s0 success            tt=True pvt=True calls=5 sims=294 $0.02 146s
+/usr/local/lib/python3.13/site-packages/cma/s.py:17: UserWarning: Could not import matplotlib.pyplot, therefore ``cma.plot()`` etc. is not available
+  _warnings.warn('Could not import matplotlib.pyplot, therefore'
+spectra@claude-haiku-5-5 H-comparator-04                    s0 success            tt=True pvt=None calls=6 sims=287 $0.02 269s
+/usr/local/lib/python3.13/site-packages/cma/s.py:17: UserWarning: Could not import matplotlib.pyplot, therefore ``cma.plot()`` etc. is not available
+  _warnings.warn('Could not import matplotlib.pyplot, therefore'
+spectra@claude-haiku-5-5 H-filter-02                        s0 success            tt=True pvt=True calls=5 sims=234 $0.02 136s
+/usr/local/lib/python3.13/site-packages/cma/s.py:17: UserWarning: Could not import matplotlib.pyplot, therefore ``cma.plot()`` etc. is not available
+  _warnings.warn('Could not import matplotlib.pyplot, therefore'
+/usr/local/lib/python3.13/site-packages/cma/s.py:17: UserWarning: Could not import matplotlib.pyplot, therefore ``cma.plot()`` etc. is not available
+  _warnings.warn('Could not import matplotlib.pyplot, therefore'
+spectra@claude-haiku-5-5 H-schmitt-01                       s0 success            tt=True pvt=True calls=1 sims=87 $0.00 18s
+/usr/local/lib/python3.13/site-packages/cma/s.py:17: UserWarning: Could not import matplotlib.pyplot, therefore ``cma.plot()`` etc. is not available
+  _warnings.warn('Could not import matplotlib.pyplot, therefore'
