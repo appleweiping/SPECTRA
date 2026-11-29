@@ -1,0 +1,1 @@
+{"text": "{\"params\": {\"W1\": 8.0, \"L1\": 0.5, \"W3\": 12.0, \"L3\": 0.5, \"kt\": 5.0, \"Wpass\": 2000, \"Lpass\": 0.3, \"Rtot\": 300000, \"Cc\": 3e-12}}", "model": "claude-sonnet-5-5", "seconds": 10.07, "input_tokens": 4253, "output_tokens": 777, "cost_usd": 0.024778, "reported_models": ["claude-sonnet-5-5"]}

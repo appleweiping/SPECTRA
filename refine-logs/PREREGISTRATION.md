@@ -101,3 +101,36 @@ Written after the held-out suite was generated and before any method was run on 
   (8bef779, 7ebabd7, 2711f51, ...) whose code differs from it only by the AnalogGym additions; native-task
   code paths are identical (checked for all 59 tasks), and each cell records its commit and code digest.
   The AnalogGym transfer suite was added after the freeze and is reported as such.
+
+## Addendum B (2026-11-29 09:00, during the held-out runs): sandbox false positives
+
+* **Defect.** The design-program sandbox (`spectra/agent/sandbox_worker.py`) finds forbidden constructs with
+  a word regex over the whole source, so it also rejects the words `input`, `open`, `compile`, `vars`, ...
+  inside strings and comments (a node named `"input"`, a comment on the open-loop gain). A rejected program
+  costs a repair call, and after three rejections SPECTRA falls back to raw-variable search without its
+  intent program. In interim cells this hit 17 of 25 SPECTRA cells on the AnalogGym suite, whose netlists
+  name nodes `input`, and 4 of about 450 SPECTRA-family cells of the held-out matrices.
+* **Fix.** A syntax-tree check (`--sandbox-check ast`) rejects import statements, the banned names used as
+  identifiers and the banned dunder attributes. Every program the regex accepts is also accepted by the
+  tree check, so the two modes differ only on programs the regex rejected. Model prompts are unchanged.
+* **Held-out matrices.** Unchanged: they keep running with the default (regex) check, so the pre-registered
+  analysis stays on the frozen method. Held-out cells that start after this change run the new
+  `sandbox_worker.py` in its default mode, which applies the same regex through a function and returns the
+  same verdict for every program (their evidence records carry the new code digest). As a secondary analysis we re-run, with the tree check, the
+  SPECTRA-family cells whose logs show a sandbox rejection, and report both numbers.
+* **AnalogGym (post-freeze transfer suite).** The SPECTRA row is re-run on all 31 tasks and 3 seeds with
+  the tree check (`AG_FIX_AST`); the comparison table uses it, and the regex-check SPECTRA row from
+  `AG_FIX` is reported next to it in the appendix. The baseline rows run no design programs and are not
+  affected.
+
+## Addendum C (2026-11-29 09:40, during the held-out runs): exploratory corner-protocol study
+
+* **Question.** Every external fixed-topology row runs the shared corner protocol (the generic part of
+  SPECTRA's corner exchange). How much of their robust-task closure does that protocol provide?
+* **Design.** `H27_NATPVT`: the nine external fixed-topology rows on the 35 robust held-out tasks, seeds 0
+  and 1, with `--baseline-pvt fixed3`: the fixed screening set of SPECTRA's `spectra_pvt_fixed3` ablation
+  (TT, ss/125 C/1.8 V, ff/-40 C/1.8 V), acceptance by the same early-exit oracle, failing conditions
+  never added to the active set. Paired with the same rows, tasks and seeds of `H27_FIX`, and with
+  `spectra_pvt_fixed3` versus SPECTRA in `H27_FIXABL_P`, this gives a 2x2 comparison (row x protocol).
+* **Status.** Exploratory: not part of the pre-registered win rule; reported with its own paired tests.
+  The default (`exchange`) code path is unchanged for every other matrix.
