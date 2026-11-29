@@ -1,0 +1,21 @@
+118 runs to do
+/usr/local/lib/python3.13/site-packages/cma/s.py:17: UserWarning: Could not import matplotlib.pyplot, therefore ``cma.plot()`` etc. is not available
+  _warnings.warn('Could not import matplotlib.pyplot, therefore'
+/usr/local/lib/python3.13/site-packages/cma/s.py:17: UserWarning: Could not import matplotlib.pyplot, therefore ``cma.plot()`` etc. is not available
+  _warnings.warn('Could not import matplotlib.pyplot, therefore'
+/usr/local/lib/python3.13/site-packages/cma/s.py:17: UserWarning: Could not import matplotlib.pyplot, therefore ``cma.plot()`` etc. is not available
+  _warnings.warn('Could not import matplotlib.pyplot, therefore'
+direct@claude-opus-5-5 H-opamp-02                         s0 budget_exhausted   tt=True pvt=False calls=12 sims=236 $1.06 633s
+direct@claude-opus-5-5 H-opamp-01                         s0 budget_exhausted   tt=True pvt=False calls=12 sims=146 $1.42 858s
+spectra@claude-opus-5-5 H-opamp-02                         s0 budget_exhausted   tt=True pvt=False calls=11 sims=600 $1.23 865s
+/usr/local/lib/python3.13/site-packages/cma/s.py:17: UserWarning: Could not import matplotlib.pyplot, therefore ``cma.plot()`` etc. is not available
+  _warnings.warn('Could not import matplotlib.pyplot, therefore'
+spectra@claude-opus-5-5 H-opamp-00                         s0 budget_exhausted   tt=True pvt=False calls=12 sims=539 $1.57 1042s
+spectra@claude-opus-5-5 H-opamp-01                         s0 budget_exhausted   tt=True pvt=False calls=12 sims=597 $1.11 1277s
+/usr/local/lib/python3.13/site-packages/cma/s.py:17: UserWarning: Could not import matplotlib.pyplot, therefore ``cma.plot()`` etc. is not available
+  _warnings.warn('Could not import matplotlib.pyplot, therefore'
+/usr/local/lib/python3.13/site-packages/cma/s.py:17: UserWarning: Could not import matplotlib.pyplot, therefore ``cma.plot()`` etc. is not available
+  _warnings.warn('Could not import matplotlib.pyplot, therefore'
+spectra@claude-opus-5-5 H-opamp-03                         s0 success            tt=True pvt=None calls=7 sims=138 $1.18 922s
+spectra@claude-opus-5-5 H-opamp-04                         s0 budget_exhausted   tt=False pvt=None calls=8 sims=300 $1.17 812s
+direct@claude-opus-5-5 H-opamp-00                         s0 budget_exhausted   tt=True pvt=False calls=12 sims=145 $4.58 1730s
