@@ -1,0 +1,9 @@
+158 runs to do
+/usr/local/lib/python3.13/site-packages/cma/s.py:17: UserWarning: Could not import matplotlib.pyplot, therefore ``cma.plot()`` etc. is not available
+  _warnings.warn('Could not import matplotlib.pyplot, therefore'
+/usr/local/lib/python3.13/site-packages/cma/s.py:17: UserWarning: Could not import matplotlib.pyplot, therefore ``cma.plot()`` etc. is not available
+  _warnings.warn('Could not import matplotlib.pyplot, therefore'
+analogcoder@claude-sonnet-5-5 H-opamp-00                         s1 budget_exhausted   tt=True pvt=False calls=12 sims=52 $0.41 360s
+classical_cmaes@claude-sonnet-5-5 H-opamp-00                         s1 budget_exhausted   tt=False pvt=False calls=0 sims=300 $0.00 1120s
+atlas@claude-sonnet-5-5 H-opamp-00                         s0 budget_exhausted   tt=False pvt=False calls=0 sims=300 $0.00 1178s
+artisan@claude-sonnet-5-5 H-opamp-01                         s0 budget_exhausted   tt=False pvt=False calls=1 sims=300 $0.04 1478s
