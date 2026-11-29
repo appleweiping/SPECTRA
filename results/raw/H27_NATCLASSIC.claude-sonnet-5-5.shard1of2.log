@@ -104,3 +104,4 @@ classical_tpe@claude-sonnet-5-5 H-opamp_app-01                     s1 budget_exh
 glova@claude-sonnet-5-5 H-opamp_app-02                     s1 budget_exhausted   tt=False pvt=False calls=1 sims=300 $0.02 118s
 ado_llm@claude-sonnet-5-5 H-opamp_app-02                     s0 budget_exhausted   tt=True pvt=False calls=7 sims=296 $0.13 184s
 classical_tpe@claude-sonnet-5-5 H-opamp_app-02                     s1 budget_exhausted   tt=True pvt=False calls=0 sims=297 $0.00 102s
+run_bench pass 1 exited with code 0
