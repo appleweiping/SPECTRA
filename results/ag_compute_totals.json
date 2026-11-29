@@ -1,0 +1,15 @@
+{
+ "experiments": [
+  "AG_FIX",
+  "AG_FIX_AST"
+ ],
+ "cells": 1021,
+ "calls": 3371,
+ "tokens": 42922413,
+ "sims": 235557,
+ "sims_search": 212307,
+ "sims_verify": 23250,
+ "verify_tt_ngspice_jobs": 2040,
+ "wall_hours": 175.52269444444414,
+ "note": "cells of results/raw/{AG_FIX,AG_FIX_AST} only (the AnalogGym transfer suite; sims = budget-charged condition units (sims_search) + verifier condition units (sims_verify: 1 TT + 45 PVT per robust cell, from verify.n_sims); verify_tt_ngspice_jobs = sum of verify.n_sims (TT testbench runs; PVT runs are not recorded per job); wall_hours = per-cell wall-clock (SPECTRA and its variants batch 4 simulations in parallel, baseline rows simulate one candidate at a time; cells record no simulator-seconds)"
+}

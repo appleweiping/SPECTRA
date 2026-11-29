@@ -1,0 +1,12 @@
+\begin{tabular}{lrrrrrrrrr}
+\toprule
+Method & Closure (\%) & TT (\%) & PVT (\%) & Viol. & Units & Calls & W/T/L & $p_\mathrm{Holm}$ & $p^\mathrm{PVT}_\mathrm{Holm}$ \\
+\midrule
+\sys (ours) & 37.9\,\tiny[28,50] & 68.4 & 37.1 & 0.834 & 328 & 7.5 & -- & -- & -- \\
+\midrule
+AnalogCoder-style & \underline{50.8}\,\tiny[38,64] & 73.4 & 53.3 & 0.483 & 107 & 8.1 & 8/30/21 & 0.015 & 0.042 \\
+Gen+TPE (AnalogCoder-Pro-style) & 48.0\,\tiny[34,62] & 70.6 & \textbf{55.2} & 0.344 & 153 & 7.6 & 6/37/16 & 0.098 & 0.035 \\
+AMSnet-KG-style$^\dagger$ & 43.5\,\tiny[27,58] & \textbf{76.3} & 38.1 & 0.493 & 355 & 1.8 & 21/15/23 & 0.464 & 0.907 \\
+\textsc{SPECTRA}-min & 9.6\,\tiny[4,17] & 33.3 & 13.3 & 1.282 & 255 & 1.3 & 30/26/3 & $<$0.001 & $<$0.001 \\
+\bottomrule
+\end{tabular}

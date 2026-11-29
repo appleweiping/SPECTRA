@@ -1,0 +1,23 @@
+% Wall (min): per-cell wall-clock (SPECTRA and SPECTRA-min batch 4 simulations in parallel; the baseline rows simulate one candidate at a time). Units: budget-charged condition units, verifier simulations excluded.
+\begin{tabular}{llrrrr}
+\toprule
+View & Method & Units & Calls & kTokens & Wall (min) \\
+\midrule
+Fixed topology & \sys (ours) & 197 & 3.8 & 22 & 4.6 \\
+ & AnalogCoder-style & 30 & 10.1 & 54 & 2.6 \\
+ & ADO-LLM-style & 176 & 4.5 & 23 & 7.2 \\
+ & AnaFlow-style & 196 & 3.7 & 20 & 6.0 \\
+ & Artisan-style & 216 & 1.6 & 8 & 6.6 \\
+ & AutoSizer-style & 231 & 3.3 & 17 & 6.1 \\
+ & ATLAS-style & 258 & 0.0 & 0 & 7.5 \\
+ & GLOVA-style & 192 & 1.0 & 5 & 4.9 \\
+ & TPE & 229 & 0.0 & 0 & 6.9 \\
+ & CMA-ES & 233 & 0.0 & 0 & 5.8 \\
+\midrule
+End to end & \sys (ours) & 328 & 7.5 & 64 & 7.6 \\
+ & AnalogCoder-style & 107 & 8.1 & 56 & 6.5 \\
+ & Gen+TPE (AnalogCoder-Pro-style) & 153 & 7.6 & 44 & 7.8 \\
+ & AMSnet-KG-style$^\dagger$ & 355 & 1.8 & 7 & 7.5 \\
+ & \textsc{SPECTRA}-min & 255 & 1.3 & 15 & 4.9 \\
+\bottomrule
+\end{tabular}

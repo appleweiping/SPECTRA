@@ -1,0 +1,11 @@
+\begin{tabular}{lrrrrrrrrrrrr}
+\toprule
+Method & Op-amp & Amp & TIA & Mirror & LDO & Ref & Comp. & Filter & VCO & Latch & Schmitt & Op-amp app. \\
+\midrule
+\sys (ours) & \textbf{20} & 25 & 20 & \textbf{80} & 7 & 47 & 33 & 80 & 47 & 20 & 40 & 33 \\
+AnalogCoder-style & 13 & 17 & 53 & \textbf{80} & 13 & \textbf{53} & 47 & \textbf{93} & 47 & 40 & \textbf{100} & \textbf{47} \\
+Gen+TPE (AnalogCoder-Pro-style) & 7 & 25 & 40 & 73 & 7 & 47 & 33 & 47 & \textbf{67} & 80 & \textbf{100} & \textbf{47} \\
+AMSnet-KG-style$^\dagger$ & 7 & \textbf{33} & \textbf{73} & 47 & \textbf{27} & 27 & \textbf{60} & 20 & 13 & \textbf{100} & 80 & 33 \\
+\textsc{SPECTRA}-min & 0 & 0 & 13 & 60 & 7 & 7 & 0 & 20 & 0 & 0 & 0 & 7 \\
+\bottomrule
+\end{tabular}

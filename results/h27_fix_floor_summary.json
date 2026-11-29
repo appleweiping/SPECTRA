@@ -1,0 +1,298 @@
+{
+ "exp": "H27_FIX",
+ "model": "claude-sonnet-5-5",
+ "seeds": [
+  0,
+  1,
+  2
+ ],
+ "n_tasks": 59,
+ "n_robust": 35,
+ "rows": {
+  "spectra": {
+   "method": "spectra",
+   "source_exp": "H27_FIX",
+   "cells": 177,
+   "expected": 177,
+   "complete": true,
+   "closure": 0.6101694915254238,
+   "closure_ci": [
+    0.4865,
+    0.7544
+   ],
+   "tt_success": 0.8983050847457628,
+   "tt_ci": [
+    0.8357,
+    0.9577
+   ],
+   "pvt_success": 0.5142857142857142,
+   "pvt_ci": [
+    0.3496,
+    0.7011
+   ],
+   "pvt_cells": 105,
+   "nominal_closure": 0.75,
+   "mean_tt_violation": 0.03433573579179594,
+   "mean_pvt_violation": 0.30394596756706727,
+   "median_pvt_violation": 0.0,
+   "mean_sims": 197.08474576271186,
+   "median_sims_success": 112.0,
+   "mean_calls": 3.847457627118644,
+   "median_calls_success": 2.0,
+   "mean_tokens": 21505.248587570622,
+   "mean_cost_usd": 0.12017627118644068,
+   "mean_wall_s": 276.08474576271186,
+   "crashes": 0,
+   "by_family": {
+    "amp": 0.5,
+    "cmirror": 1.0,
+    "comparator": 0.7333,
+    "filter": 0.6,
+    "latch": 1.0,
+    "ldo": 0.3333,
+    "opamp": 0.4,
+    "opamp_app": 1.0,
+    "ref": 0.3333,
+    "schmitt": 0.4667,
+    "tia": 0.2667,
+    "vco": 0.6667
+   },
+   "anytime": {
+    "25": 0.07344632768361582,
+    "50": 0.11299435028248588,
+    "100": 0.2768361581920904,
+    "150": 0.3785310734463277,
+    "200": 0.4576271186440678,
+    "300": 0.6101694915254238,
+    "450": 0.6101694915254238,
+    "600": 0.6101694915254238
+   }
+  },
+  "classical_random": {
+   "method": "classical_random",
+   "source_exp": "H27_FIX",
+   "cells": 177,
+   "expected": 177,
+   "complete": true,
+   "closure": 0.07344632768361582,
+   "closure_ci": [
+    0.0278,
+    0.1358
+   ],
+   "tt_success": 0.4463276836158192,
+   "tt_ci": [
+    0.3333,
+    0.5389
+   ],
+   "pvt_success": 0.0761904761904762,
+   "pvt_ci": [
+    0.019,
+    0.1524
+   ],
+   "pvt_cells": 105,
+   "nominal_closure": 0.06944444444444445,
+   "mean_tt_violation": 0.3130921125259208,
+   "mean_pvt_violation": 0.6450604832074769,
+   "median_pvt_violation": 0.23859101409121847,
+   "mean_sims": 285.0282485875706,
+   "median_sims_success": 65.0,
+   "mean_calls": 0.0,
+   "median_calls_success": 0.0,
+   "mean_tokens": 0.0,
+   "mean_cost_usd": 0.0,
+   "mean_wall_s": 281.9316384180791,
+   "crashes": 0,
+   "by_family": {
+    "amp": 0.25,
+    "cmirror": 0.0,
+    "comparator": 0.0667,
+    "filter": 0.2,
+    "latch": 0.1333,
+    "ldo": 0.0667,
+    "opamp": 0.0667,
+    "opamp_app": 0.0,
+    "ref": 0.1333,
+    "schmitt": 0.0,
+    "tia": 0.0,
+    "vco": 0.0
+   },
+   "anytime": {
+    "25": 0.011299435028248588,
+    "50": 0.022598870056497175,
+    "100": 0.05084745762711865,
+    "150": 0.05649717514124294,
+    "200": 0.062146892655367235,
+    "300": 0.07344632768361582,
+    "450": 0.07344632768361582,
+    "600": 0.07344632768361582
+   }
+  }
+ },
+ "tests": {
+  "classical_random": {
+   "common": 177,
+   "wins": 96,
+   "losses": 1,
+   "ties": 80,
+   "sign_p": 1.2369338993865465e-27,
+   "task_wins": 41,
+   "task_losses": 0,
+   "task_n": 59,
+   "task_sign_p": 9.094947017729282e-13,
+   "wilcoxon_p": 9.094947017729282e-13,
+   "wilcoxon_stat": 0.0,
+   "wilcoxon_n": 41,
+   "mean_task_diff": 0.536723163841808,
+   "diff_ci": [
+    0.4167,
+    0.6735
+   ],
+   "holm_family": "baselines",
+   "per_task_diff": {
+    "H-opamp-00": "0",
+    "H-opamp-01": "0",
+    "H-opamp-02": "2/3",
+    "H-opamp-03": "2/3",
+    "H-opamp-04": "1/3",
+    "H-amp-00": "0",
+    "H-amp-02": "0",
+    "H-amp-03": "0",
+    "H-amp-04": "1",
+    "H-tia-00": "1/3",
+    "H-tia-01": "0",
+    "H-tia-02": "0",
+    "H-tia-03": "1/3",
+    "H-tia-04": "2/3",
+    "H-cmirror-00": "1",
+    "H-cmirror-01": "1",
+    "H-cmirror-02": "1",
+    "H-cmirror-03": "1",
+    "H-cmirror-04": "1",
+    "H-ldo-00": "2/3",
+    "H-ldo-01": "0",
+    "H-ldo-02": "0",
+    "H-ldo-03": "1/3",
+    "H-ldo-04": "1/3",
+    "H-ref-00": "0",
+    "H-ref-01": "2/3",
+    "H-ref-02": "0",
+    "H-ref-03": "0",
+    "H-ref-04": "1/3",
+    "H-comparator-00": "0",
+    "H-comparator-01": "2/3",
+    "H-comparator-02": "2/3",
+    "H-comparator-03": "1",
+    "H-comparator-04": "1",
+    "H-latch-00": "1/3",
+    "H-latch-01": "1",
+    "H-latch-02": "1",
+    "H-latch-03": "1",
+    "H-latch-04": "1",
+    "H-vco-00": "0",
+    "H-vco-01": "1/3",
+    "H-vco-02": "1",
+    "H-vco-03": "1",
+    "H-vco-04": "1",
+    "H-filter-00": "1",
+    "H-filter-01": "2/3",
+    "H-filter-02": "0",
+    "H-filter-03": "1/3",
+    "H-filter-04": "0",
+    "H-schmitt-00": "0",
+    "H-schmitt-01": "0",
+    "H-schmitt-02": "1/3",
+    "H-schmitt-03": "1",
+    "H-schmitt-04": "1",
+    "H-opamp_app-00": "1",
+    "H-opamp_app-01": "1",
+    "H-opamp_app-02": "1",
+    "H-opamp_app-03": "1",
+    "H-opamp_app-04": "1"
+   },
+   "holm_p": 9.094947017729282e-13,
+   "holm_m": 1
+  }
+ },
+ "pvt_tests": {
+  "classical_random": {
+   "common": 105,
+   "wins": 46,
+   "losses": 0,
+   "ties": 59,
+   "sign_p": 2.842170943040401e-14,
+   "task_wins": 20,
+   "task_losses": 0,
+   "task_n": 35,
+   "task_sign_p": 1.9073486328125e-06,
+   "wilcoxon_p": 1.9073486328125e-06,
+   "wilcoxon_stat": 0.0,
+   "wilcoxon_n": 20,
+   "mean_task_diff": 0.4380952380952381,
+   "diff_ci": [
+    0.2926,
+    0.6092
+   ],
+   "holm_family": "baselines",
+   "per_task_diff": {
+    "H-opamp-00": "0",
+    "H-opamp-01": "0",
+    "H-opamp-02": "2/3",
+    "H-amp-00": "0",
+    "H-amp-02": "0",
+    "H-tia-00": "1/3",
+    "H-tia-01": "0",
+    "H-tia-02": "0",
+    "H-cmirror-00": "1",
+    "H-cmirror-01": "1",
+    "H-cmirror-02": "1",
+    "H-ldo-00": "2/3",
+    "H-ldo-01": "0",
+    "H-ldo-02": "0",
+    "H-ref-00": "0",
+    "H-ref-01": "2/3",
+    "H-ref-02": "0",
+    "H-comparator-00": "0",
+    "H-comparator-01": "2/3",
+    "H-comparator-02": "2/3",
+    "H-latch-00": "1/3",
+    "H-latch-01": "1",
+    "H-latch-02": "1",
+    "H-vco-00": "0",
+    "H-vco-01": "1/3",
+    "H-vco-02": "1",
+    "H-filter-00": "1",
+    "H-filter-01": "2/3",
+    "H-filter-02": "0",
+    "H-schmitt-00": "0",
+    "H-schmitt-01": "0",
+    "H-schmitt-02": "1/3",
+    "H-opamp_app-00": "1",
+    "H-opamp_app-01": "1",
+    "H-opamp_app-02": "1"
+   },
+   "holm_p": 1.9073486328125e-06,
+   "holm_m": 1
+  }
+ },
+ "holm_families": {
+  "closure": {
+   "baselines": [
+    "classical_random"
+   ]
+  },
+  "pvt": {
+   "baselines": [
+    "classical_random"
+   ]
+  }
+ },
+ "wilcoxon": {
+  "alternative": "two-sided",
+  "zero_method": "wilcox (zero differences dropped)",
+  "ties": "mid-ranks of exact per-task differences",
+  "method": "exact conditional null: all 2^n sign flips of the observed ranks (dynamic programming); equals scipy.stats.wilcoxon(zero_method='wilcox', method=PermutationMethod(n_resamples=inf))",
+  "unit": "task: rate over the seeds both rows have (fractions.Fraction)"
+ },
+ "ref": "spectra",
+ "incomplete_rows": []
+}
