@@ -161,3 +161,12 @@ classical_cmaes@claude-sonnet-5-5 ag-tcfc-pvt                        s1 budget_e
 glova@claude-sonnet-5-5 ag-azc                             s0 success            tt=True pvt=None calls=1 sims=44 $0.05 863s
 /usr/local/lib/python3.13/site-packages/cma/s.py:17: UserWarning: Could not import matplotlib.pyplot, therefore ``cma.plot()`` etc. is not available
   _warnings.warn('Could not import matplotlib.pyplot, therefore'
+42 runs to do
+/usr/local/lib/python3.13/site-packages/cma/s.py:17: UserWarning: Could not import matplotlib.pyplot, therefore ``cma.plot()`` etc. is not available
+  _warnings.warn('Could not import matplotlib.pyplot, therefore'
+/usr/local/lib/python3.13/site-packages/cma/s.py:17: UserWarning: Could not import matplotlib.pyplot, therefore ``cma.plot()`` etc. is not available
+  _warnings.warn('Could not import matplotlib.pyplot, therefore'
+anaflow@claude-sonnet-5-5 ag-azc                             s1 success            tt=True pvt=None calls=2 sims=60 $0.13 725s
+analogcoder@claude-sonnet-5-5 ag-azc-pvt                         s0 budget_exhausted   tt=True pvt=False calls=12 sims=34 $0.83 1279s
+classical_cmaes@claude-sonnet-5-5 ag-azc                             s1 success            tt=True pvt=None calls=0 sims=148 $0.00 1357s
+analogcoder@claude-sonnet-5-5 ag-cfcc                            s0 budget_exhausted   tt=False pvt=None calls=12 sims=12 $0.82 375s
