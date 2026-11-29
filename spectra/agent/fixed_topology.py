@@ -27,7 +27,7 @@ from dataclasses import dataclass
 import numpy as np
 
 from ..bench.templates import T
-from ..opt.pvt import CornerExchange, cond_pass
+from ..opt.pvt import CornerExchange, cond_pass, prior_risk
 from ..opt.sizing import Var
 from ..sim.evaluate import NOMINAL, PVT, cond_name, shaping_extra, spec_key
 from . import diagnose, llm
@@ -124,7 +124,7 @@ class FixedConfig:
     use_diag: bool = True          # structured diagnosis + archive attribution in revisions
     use_refine: bool = True        # trust-region CMA-ES (else LLM-only revisions plus a random local probe)
     use_knowledge: bool = True     # retrieved family cards
-    pvt: str = "exchange"          # exchange | fullgrid | fixed3
+    pvt: str = "exchange"          # exchange | fullgrid | fixed3 | prior5
     capacity: int = 6
     batch: int = 4
     raw_polish: bool = True
@@ -246,12 +246,17 @@ class FixedSpectra:
         self.program = None
         self.space = RawSpace(self.raw_vars)
         if self.robust:
-            fixed3 = self.cfg.pvt == "fixed3"
+            fixed3 = self.cfg.pvt in ("fixed3", "prior5")      # static screening sets, never promoted
             self.cx = CornerExchange(task, capacity=self.cfg.capacity, batch=self.cfg.batch,
                                      order=self.cfg.order, guard=self.cfg.guard and not fixed3,
                                      promote_failures=not fixed3, seed=seed)
             if self.cfg.pvt == "fullgrid":
                 self.cx.active = list(PVT)
+            elif self.cfg.pvt == "prior5":
+                # Static set from the designer prior (Addendum E): TT and the four conditions the prior ranks
+                # riskiest; acceptance by the same oracle, never promoted, verified violations always scored.
+                self.cx.active = [NOMINAL] + sorted((c for c in PVT if cond_name(c) != cond_name(NOMINAL)),
+                                                    key=lambda c: -prior_risk(c))[:4]
             elif fixed3:
                 # Fixed practitioner screening set; acceptance by the same oracle, never promoted.
                 self.cx.active = [NOMINAL, {"corner": "ss", "temp": 125, "vdd": 1.8},
@@ -419,6 +424,8 @@ class FixedSpectra:
         tt = ev.per_cond.get(cond_name(NOMINAL)) or {}
         vio = rec.get("vio", {})
         active = {cond_name(c) for c in self.cx.active}
+        if self.cfg.pvt == "prior5":      # a static set never grows, so a verified failure counts wherever it is
+            active = set(vio) | active
         sim = max([v for k, v in vio.items() if k in active] + [0.0])
         pred_active, pred_rest = 0.0, 0.0
         if self.cx.model.n_obs and tt:

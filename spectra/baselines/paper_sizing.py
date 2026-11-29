@@ -989,6 +989,7 @@ ABLATION_RUNNERS = {
     "spectra_noknow": _spectra_v2({"use_knowledge": False}, "spectra_noknow"),
     "spectra_pvt_fullgrid": _spectra_v2({"pvt": "fullgrid"}, "spectra_pvt_fullgrid"),
     "spectra_pvt_fixed3": _spectra_v2({"pvt": "fixed3"}, "spectra_pvt_fixed3"),
+    "spectra_pvt_prior5": _spectra_v2({"pvt": "prior5"}, "spectra_pvt_prior5"),     # Addendum E
     "spectra_nopolish": _spectra_v2({"raw_polish": False}, "spectra_nopolish"),
     "spectra_lhs": _spectra_v2({"global_search": "lhs"}, "spectra_lhs"),
     "spectra_noguard": _spectra_v2({"guard": False}, "spectra_noguard"),

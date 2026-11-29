@@ -49,9 +49,7 @@ SPECTRA, 35 robust tasks, seeds 0-2: corner exchange 51.4% PVT closure; fixed sc
 ff/-40 C) 25.7% (p_H 0.0018); full grid for every candidate 12.4% (p_H 9.5e-5); random oracle order 43.8% (n.s.);
 no forecast 53.3% (n.s.); no guard band 50.5% (n.s.). The exchange is what makes robust closure affordable; the
 forecast and the guard band add nothing measurable on top of early exit and the lazily grown active set.
-Corner-forecast evaluation (interim, 80 designs): early-exit verification finds the first failing condition after
-about 3 simulations in prior order (random 3.6, full sweep 44); the forecast beats the prior only after 8 observed
-conditions (2.5 vs 2.9). Final run pending (`results/corner_forecast_eval_h27.json`).
+Corner-forecast evaluation (final, 100 designs, 59 failing somewhere): early-exit verification finds the first failing condition after 3.5 simulations in prior order (random 3.8, full sweep 44); the forecast finds it earlier than the prior from four observed conditions on (2.7 vs 3.3 at four, 2.1 vs 2.8 at eight; Spearman 0.39/0.58/0.74 at 2/4/8), but the closure-level ablations show no effect, because failing designs fail many conditions and any order stops within the first batches. Addendum E adds a static prior-top-five comparator (running).
 
 Exploratory protocol study (Addendum C/D; seeds 0-1): with the shared exchange instead of the fixed screening set,
 GLOVA-style gains 32.9 points (20.0 -> 52.9, p_H 1.5e-4) and SPECTRA 22.9 (28.6 -> 51.4, p_H 0.041); TPE +12.9,

@@ -149,3 +149,15 @@ frozen method and the default harness paths, none changing a pre-registered endp
 * `H27_NATFULL`: the TPE and AnaFlow-style rows on the 35 robust tasks, seeds 0-1, with every candidate
   simulated on the full grid (`--baseline-pvt fullgrid`), completing the exploratory corner-protocol study
   of Addendum C with the arm that SPECTRA's `spectra_pvt_fullgrid` ablation has.
+
+## Addendum E (2026-11-29 20:50, after the final aggregation): a stronger static comparator
+
+Round 2 of the internal review (an LLM reviewer with a fresh context) pointed out that the fixed screening set of
+the `fixed3` arms (TT, ss/125 C/1.8 V, ff/-40 C/1.8 V) contains no 1.62 V condition, although the designer prior
+ranks low supply riskiest, and that SPECTRA's `fixed3` arm keeps a verified-infeasible incumbent at score 0
+(verified violations at inactive conditions are not scored). Both make the comparison with corner exchange easier
+to win. Added: `spectra_pvt_prior5` (SPECTRA with a static set of TT and the four conditions the prior ranks
+riskiest, never promoted, verified violations always scored) on the 35 robust tasks with seeds 0-2 in
+`H27_FIXABL_P`, and the GLOVA-style, ADO-LLM-style and TPE rows with the same static set (`--baseline-pvt prior5`,
+`H27_NATPRIOR`, seeds 0-1). Reported next to the `fixed3` arms; the exchange claim is stated against the stronger
+of the two static sets.

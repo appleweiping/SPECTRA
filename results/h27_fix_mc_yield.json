@@ -16,7 +16,37 @@
    "H-vco-02/s0": 1.0,
    "H-filter-00/s0": 1.0,
    "H-filter-02/s0": 1.0,
+   "H-opamp_app-00/s0": 1.0,
+   "H-opamp_app-01/s0": 1.0,
+   "H-opamp_app-02/s0": 1.0
+  },
+  "glova": {
+   "H-opamp-02/s0": 1.0,
+   "H-tia-00/s0": 1.0,
+   "H-cmirror-00/s0": 0.2,
+   "H-cmirror-01/s0": 1.0,
+   "H-cmirror-02/s0": 1.0,
+   "H-ldo-01/s0": 0.84,
+   "H-ldo-02/s0": 0.87,
+   "H-comparator-00/s0": 0.32,
+   "H-comparator-01/s0": 0.48,
+   "H-latch-00/s0": 0.08,
+   "H-latch-01/s0": 0.09,
+   "H-latch-02/s0": 0.06,
+   "H-vco-01/s0": 1.0,
+   "H-filter-00/s0": 1.0,
+   "H-filter-01/s0": 1.0,
+   "H-schmitt-00/s0": 1.0,
+   "H-schmitt-01/s0": 1.0,
+   "H-schmitt-02/s0": 1.0,
    "H-opamp_app-00/s0": 1.0
+  },
+  "ado_llm": {
+   "H-opamp-02/s0": 1.0,
+   "H-cmirror-00/s0": 0.23,
+   "H-cmirror-01/s0": 1.0,
+   "H-cmirror-02/s0": 1.0,
+   "H-ldo-00/s0": 0.79
   }
  }
 }

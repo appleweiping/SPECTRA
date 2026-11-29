@@ -46,7 +46,7 @@ p-value instead of a superiority claim.
 | C3 | Not supported as superiority; PVT 51.4 vs 52.4 (GLOVA-style), 50.5 (ADO-LLM-style) | "PVT closure level with the strongest rows" |
 | C4-C8 | Directions mostly positive, none significant (-1 to -4 points) | "removing a component costs at most 4 points; no difference is significant" |
 | C9 | Supported: 51.4 vs 25.7 (fixed set, p_H 0.0018) and 12.4 (full grid, p_H 9.5e-5) | as planned |
-| C10 | Not supported: random order 43.8 (n.s.), no forecast 53.3; forecast helps ordering only after 8 observations (interim) | "early exit, not the forecast, makes rejections cheap" |
+| C10 | Not supported at closure level: random order 43.8 (n.s.), no forecast 53.3; out of budget the forecast finds the first failure earlier from 4 observed conditions (2.7 vs 3.3) | "early exit makes rejections cheap; the forecast shortens them a little without changing closure" |
 | C11 | Not supported: no guard band 50.5 vs 51.4 | drop the guard-band credit |
 | C12 | Supported for GLOVA-style (+32.9, p_H 1.5e-4) and SPECTRA (+22.9, p_H 0.041); mean +6.7 over nine rows | "the exchange transfers to other searchers" (exploratory) |
 | C13 | Fixed topology: SPECTRA ahead of AnaFlow-/AutoSizer-style with sonnet and opus, level with haiku; end to end the gap closes with opus (72.9 vs 72.9) | state per backbone |

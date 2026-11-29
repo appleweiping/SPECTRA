@@ -32,7 +32,7 @@ from ..agent.common import Budget, Ctx, task_texts
 from ..agent.knowledge import render_cards, retrieve_cards
 from ..agent.prompts import ROBUST_NOTE
 from ..bench.templates import T
-from ..opt.pvt import CornerExchange, cond_pass
+from ..opt.pvt import CornerExchange, cond_pass, prior_risk
 from ..opt.sizing import Var
 from ..sim.evaluate import NOMINAL, PVT, cond_name, region_report, spec_key
 
@@ -189,6 +189,11 @@ class Row:
             self.cx = CornerExchange(task, promote_failures=False)
             self.cx.active = [NOMINAL, {"corner": "ss", "temp": 125, "vdd": 1.8},
                               {"corner": "ff", "temp": -40, "vdd": 1.8}]
+        elif self.robust and mode == "prior5":
+            # Same study, static prior set (Addendum E): TT and the four conditions the designer prior ranks riskiest.
+            self.cx = CornerExchange(task, promote_failures=False)
+            self.cx.active = [NOMINAL] + sorted((c for c in PVT if cond_name(c) != cond_name(NOMINAL)),
+                                                key=lambda c: -prior_risk(c))[:4]
         elif self.robust and mode == "fullgrid":
             # Same study, full-grid arm (as SPECTRA's fullgrid ablation): every candidate on all conditions.
             self.cx = CornerExchange(task, promote_failures=False)
