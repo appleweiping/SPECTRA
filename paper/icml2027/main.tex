@@ -25,28 +25,29 @@
 \newtheorem{proposition}{Proposition}
 
 \input{../shared/c27_numbers}
-% Fallbacks for macros of analyses that were still running when the text was written (corner-forecast
-% evaluation, mismatch Monte Carlo, sandbox re-runs). scripts/c27_numbers.py defines them on regeneration;
-% \providecommand is then a no-op.
-\newcommand{\pendingmacro}{\textbf{??}}
-\providecommand{\CxDesigns}{\pendingmacro}\providecommand{\CxFailDesigns}{\pendingmacro}
-\providecommand{\CxPriorFirstFail}{\pendingmacro}\providecommand{\CxRandomFirstFail}{\pendingmacro}
-\providecommand{\CxForecastFirstFailTwo}{\pendingmacro}\providecommand{\CxForecastFirstFailFour}{\pendingmacro}
-\providecommand{\CxForecastFirstFailEight}{\pendingmacro}\providecommand{\CxPriorFirstFailHeldTwo}{\pendingmacro}
-\providecommand{\CxPriorFirstFailHeldFour}{\pendingmacro}\providecommand{\CxPriorFirstFailHeldEight}{\pendingmacro}
-\providecommand{\CxRhoTwo}{\pendingmacro}\providecommand{\CxRhoFour}{\pendingmacro}\providecommand{\CxRhoEight}{\pendingmacro}
-\providecommand{\CxTopThreeTwo}{\pendingmacro}\providecommand{\CxTopThreeFour}{\pendingmacro}\providecommand{\CxTopThreeEight}{\pendingmacro}
-\providecommand{\CxFirstBatchDiffersTwo}{\pendingmacro}\providecommand{\CxFirstBatchDiffersFour}{\pendingmacro}
-\providecommand{\CxFirstBatchDiffersEight}{\pendingmacro}\providecommand{\CxAllZeroTwo}{\pendingmacro}
-\providecommand{\CxAllZeroFour}{\pendingmacro}\providecommand{\CxAllZeroEight}{\pendingmacro}
-\providecommand{\McSamples}{\pendingmacro}
-\providecommand{\McSpectraDesigns}{\pendingmacro}\providecommand{\McSpectraYield}{\pendingmacro}\providecommand{\McSpectraGeNinety}{\pendingmacro}
-\providecommand{\McGlovaDesigns}{\pendingmacro}\providecommand{\McGlovaYield}{\pendingmacro}\providecommand{\McGlovaGeNinety}{\pendingmacro}
-\providecommand{\McAdoLlmDesigns}{\pendingmacro}\providecommand{\McAdoLlmYield}{\pendingmacro}\providecommand{\McAdoLlmGeNinety}{\pendingmacro}
-\providecommand{\McAnaFlowDesigns}{\pendingmacro}\providecommand{\McAnaFlowYield}{\pendingmacro}\providecommand{\McAnaFlowGeNinety}{\pendingmacro}
-\providecommand{\McAutoSizerDesigns}{\pendingmacro}\providecommand{\McAutoSizerYield}{\pendingmacro}\providecommand{\McAutoSizerGeNinety}{\pendingmacro}
-\providecommand{\SbxCells}{\pendingmacro}\providecommand{\SbxDiverged}{\pendingmacro}\providecommand{\SbxGained}{\pendingmacro}
-\providecommand{\SbxLost}{\pendingmacro}\providecommand{\SbxMissing}{\pendingmacro}
+% Number formatting for macros of ../shared/c27_numbers.tex (the macro file itself is generated and not edited):
+% \nm{\Macro} typesets e-notation as a power of ten and leading signs as math signs; \np{\Macro} drops a "\%".
+\ExplSyntaxOn
+\tl_new:N \l__spectra_num_tl
+\NewDocumentCommand{\nm}{m}{
+  \tl_set:No \l__spectra_num_tl {#1}
+  \regex_replace_all:nnN { ([0-9.]+) e \- 0* ([0-9]+) }
+    { \cM\$ \1 \c{times} 10 \cU\^ \cB\{ - \2 \cE\} \cM\$ } \l__spectra_num_tl
+  \regex_replace_all:nnN { (\A|[\[\(\s,]) ([\-\+]) ([0-9]) } { \1 \cM\$ \2 \cM\$ \3 } \l__spectra_num_tl
+  \tl_use:N \l__spectra_num_tl
+}
+\NewDocumentCommand{\np}{m}{
+  \tl_set:No \l__spectra_num_tl {#1}
+  \tl_remove_all:Nn \l__spectra_num_tl { \% }
+  \tl_use:N \l__spectra_num_tl
+}
+% \inputrelabel{file}{old}{new}: input a generated table with one row label replaced.
+\NewDocumentCommand{\inputrelabel}{mmm}{
+  \file_get:nnN {#1} {} \l__spectra_num_tl
+  \tl_replace_once:Nnn \l__spectra_num_tl {#2} {#3}
+  \tl_use:N \l__spectra_num_tl
+}
+\ExplSyntaxOff
 \newcommand{\sys}{\textsc{SPECTRA}\xspace}
 \newcommand{\bench}{\textsc{SPECTRA-Bench}\xspace}
 \newcommand{\benchH}{\textsc{SPECTRA-Bench-H}\xspace}
@@ -58,7 +59,7 @@
 \begin{document}
 
 \twocolumn[
-\icmltitle{SPECTRA: Lazy Corner Exchange and Design-Intent Programs\texorpdfstring{\\}{ }for Budgeted PVT Closure of Analog Circuits}
+\icmltitle{SPECTRA: Lazy Corner Exchange for Budgeted PVT Closure of Analog Circuits}
 
 \begin{icmlauthorlist}
 \icmlauthor{Anonymous Authors}{anon}

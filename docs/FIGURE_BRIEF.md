@@ -35,7 +35,7 @@ is AI-generated, and none may be replaced by a generated picture.
    labelled only "1 2 3 4" (no words).
 6. **Hierarchical Repair**. Icon: wrench. Two outgoing arrows labelled "Edit" (dashed, back to 2)
    and "Refine" (solid, into a small trust-region circle drawn next to 4).
-7. **Risk-Ordered Corner Exchange** (placed below 4-6, spanning them). Icon: checkerboard.
+7. **Lazy Corner Exchange** (placed below 4-6, spanning them). Icon: checkerboard.
    Embed `paper/figs/assets/corner_grid.png` (real 5 x 9 grid of pass/fail per process x
    temperature/supply condition recorded during one run) with a small arrow "verify".
 8. **Verified Netlist** (output). Icon: shield with check mark. Embed
@@ -44,7 +44,7 @@ is AI-generated, and none may be replaced by a generated picture.
 ## Checks before delivery
 
 - Module names exactly: Specification; Design-Intent Program; gm/Id LUT Sizing + ERC; SPICE
-  Evaluation; Four-Channel Diagnosis; Hierarchical Repair; Risk-Ordered Corner Exchange; Verified
+  Evaluation; Four-Channel Diagnosis; Hierarchical Repair; Lazy Corner Exchange; Verified
   Netlist.
 - The loop goes Diagnosis -> Repair -> (Edit) Program or (Refine) search around SPICE Evaluation;
   Corner Exchange sits between SPICE Evaluation and Verified Netlist.

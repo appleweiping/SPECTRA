@@ -49,14 +49,15 @@ SPECTRA, 35 robust tasks, seeds 0-2: corner exchange 51.4% PVT closure; fixed sc
 ff/-40 C) 25.7% (p_H 0.0018); full grid for every candidate 12.4% (p_H 9.5e-5); random oracle order 43.8% (n.s.);
 no forecast 53.3% (n.s.); no guard band 50.5% (n.s.). The exchange is what makes robust closure affordable; the
 forecast and the guard band add nothing measurable on top of early exit and the lazily grown active set.
-Corner-forecast evaluation (final, 100 designs, 59 failing somewhere): early-exit verification finds the first failing condition after 3.5 simulations in prior order (random 3.8, full sweep 44); the forecast finds it earlier than the prior from four observed conditions on (2.7 vs 3.3 at four, 2.1 vs 2.8 at eight; Spearman 0.39/0.58/0.74 at 2/4/8), but the closure-level ablations show no effect, because failing designs fail many conditions and any order stops within the first batches. Addendum E adds a static prior-top-five comparator (running).
+Corner-forecast evaluation (final, 100 designs, 59 failing somewhere): early-exit verification finds the first failing condition after 3.5 simulations in prior order (random 3.8, full sweep 44); the forecast finds it earlier than the prior from four observed conditions on (2.7 vs 3.3 at four, 2.1 vs 2.8 at eight; Spearman 0.39/0.58/0.74 at 2/4/8), but the closure-level ablations show no effect, because failing designs fail many conditions and any order stops within the first batches. Addendum E replaced the prior-top-five comparator (dropped before any push once the failure profile showed the prior is miscalibrated: the most frequent failing condition is ff/125 C/1.98 V, in 77% of failing designs, while the prior ranks low supply riskiest; failing designs fail a median of 20 of 44 conditions) with the industrial five-corner set and TT-gated full verification (section 2.8). The module is now called lazy corner exchange in all manuscripts.
 
 Exploratory protocol study (Addendum C/D; seeds 0-1): with the shared exchange instead of the fixed screening set,
 GLOVA-style gains 32.9 points (20.0 -> 52.9, p_H 1.5e-4) and SPECTRA 22.9 (28.6 -> 51.4, p_H 0.041); TPE +12.9,
 AutoSizer-style +10.0, CMA-ES +8.6, ATLAS-style +7.1 (n.s.); ADO-LLM-style, Artisan-style and AnaFlow-style are
 flat; AnalogCoder-style loses 11.4 (n.s.). Mean over the nine external rows: 28.1 -> 34.8. Full grid: SPECTRA
-12.9, AnaFlow-style 5.7, TPE 1.4. Reading: the corner protocol, not the proposal mechanism, decides robust
-closure under a fixed budget, and SPECTRA's exchange transfers to other searchers.
+12.9, AnaFlow-style 5.7, TPE 1.4. Reading: for searchers that propose many candidates the corner protocol matters as much as the proposal
+mechanism; with Addendum E the exchange matches the best static set for the external rows and beats gated or
+exhaustive checking for every row tested (section 2.8).
 
 ### 2.3 Component ablations (fixed topology, seeds 0-2)
 Removing a component lowers closure by 1-4 points without significance: intent programs -3.4, raw polish -4.0,

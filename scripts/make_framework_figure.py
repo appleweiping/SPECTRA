@@ -190,7 +190,7 @@ ax.scatter(inc[0] + rng.normal(0, 0.045, 8), inc[1] + rng.normal(0, 0.045, 8), s
 box(OUTX[0], BOT, OUTX[1], BOT_H, "out", "Verified Netlist", ic_shield)
 inset(A / "netlist_snippet.png", OUTX[0], BOT, OUTX[1], BOT_H - TITLE_H)
 
-box(CXX[0], BOT, CXX[1], BOT_H, "cx", "Risk-Ordered Corner Exchange", ic_checker)
+box(CXX[0], BOT, CXX[1], BOT_H, "cx", "Lazy Corner Exchange", ic_checker)
 # left: verification batches of four conditions in forecast-risk order with early exit at the first failing batch
 bx, by = CXX[0] + 0.14, BOT + 0.30
 for b in range(3):
