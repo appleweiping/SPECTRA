@@ -36,7 +36,10 @@
    "pvt_fullgrid": 0.12857142857142856,
    "delta_vs_fullgrid": 0.38571428571428573,
    "p_vs_fullgrid": 6.103515625e-05,
-   "p_holm": 0.0406494140625
+   "p_holm": 0.0406494140625,
+   "p_holm_vs_classic5": 0.59375,
+   "p_holm_vs_ttgate": 0.007080078125,
+   "p_holm_vs_fullgrid": 0.0001220703125
   },
   "analogcoder": {
    "cells_exchange": 70,
@@ -90,7 +93,9 @@
    "pvt_ttgate": 0.32857142857142857,
    "delta_vs_ttgate": 0.14285714285714285,
    "p_vs_ttgate": 0.02734375,
-   "p_holm": 1.0
+   "p_holm": 1.0,
+   "p_holm_vs_classic5": 0.6796875,
+   "p_holm_vs_ttgate": 0.02734375
   },
   "anaflow": {
    "cells_exchange": 70,
@@ -117,7 +122,8 @@
    "pvt_fullgrid": 0.05714285714285714,
    "delta_vs_fullgrid": 0.2571428571428571,
    "p_vs_fullgrid": 0.0001220703125,
-   "p_holm": 1.0
+   "p_holm": 1.0,
+   "p_holm_vs_fullgrid": 0.0001220703125
   },
   "artisan": {
    "cells_exchange": 70,
@@ -215,7 +221,9 @@
    "pvt_ttgate": 0.14285714285714285,
    "delta_vs_ttgate": 0.38571428571428573,
    "p_vs_ttgate": 7.62939453125e-06,
-   "p_holm": 0.000152587890625
+   "p_holm": 0.000152587890625,
+   "p_holm_vs_classic5": 0.59375,
+   "p_holm_vs_ttgate": 3.0517578125e-05
   },
   "classical_tpe": {
    "cells_exchange": 70,
@@ -252,7 +260,10 @@
    "pvt_fullgrid": 0.014285714285714285,
    "delta_vs_fullgrid": 0.35714285714285715,
    "p_vs_fullgrid": 7.62939453125e-06,
-   "p_holm": 0.359375
+   "p_holm": 0.359375,
+   "p_holm_vs_classic5": 0.6796875,
+   "p_holm_vs_ttgate": 0.0003662109375,
+   "p_holm_vs_fullgrid": 2.288818359375e-05
   },
   "classical_cmaes": {
    "cells_exchange": 70,

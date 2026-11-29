@@ -108,6 +108,12 @@ def main():
     tested = [m for m in PAIRS if rows[m]["p"] is not None and (a.allow_incomplete or rows[m]["complete"])]
     for m, q in zip(tested, holm([rows[m]["p"] for m in tested])):
         rows[m]["p_holm"] = q
+    # Addendum E arms and the full grid: Holm over the rows that ran each arm (exchange vs that arm).
+    for tag in ("classic5", "ttgate", "fullgrid"):
+        arm = [m for m in rows if rows[m].get(f"p_vs_{tag}") is not None
+               and (a.allow_incomplete or (rows[m]["complete"] and rows[m].get(f"complete_{tag}")))]
+        for m, q in zip(arm, holm([rows[m][f"p_vs_{tag}"] for m in arm])):
+            rows[m][f"p_holm_vs_{tag}"] = q
     out = {"note": "exploratory (Addendum C); robust held-out tasks, seeds 0-1; exchange = shared corner protocol "
                    "(H27_FIX), fixed3 = fixed screening set (H27_NATPVT; SPECTRA: spectra_pvt_fixed3)",
            "rows": rows}

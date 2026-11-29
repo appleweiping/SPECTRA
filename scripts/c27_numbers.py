@@ -20,6 +20,16 @@ RES = ROOT / "results"
 MISSING = r"\textbf{??}"
 
 
+def holm_adjust(ps):
+    """Holm step-down adjusted p-values, in the input order."""
+    order = sorted(range(len(ps)), key=lambda i: ps[i])
+    out, run = [0.0] * len(ps), 0.0
+    for k, i in enumerate(order):
+        run = max(run, min(1.0, (len(ps) - k) * ps[i]))
+        out[i] = run
+    return out
+
+
 def tasks(name):
     p = ROOT / "data" / "bench" / name
     return [json.loads(l) for l in p.read_text().splitlines() if l.strip()] if p.exists() else []
@@ -304,6 +314,10 @@ def main():
             q = r.get("p_holm")
             lines.append(f"\\newcommand{{\\Proto{a_}PHolm}}{{{pval(q) if q is not None and ok else MISSING}}}")
             lines.append(f"\\newcommand{{\\Proto{a_}WTL}}{{{r['wins']}/{r['ties']}/{r['losses']}}}")
+            for tag, key in (("classic5", "Classic"), ("ttgate", "TTGate"), ("fullgrid", "Full")):
+                if f"p_vs_{tag}" in r:   # exchange vs this arm, Holm over the rows that ran it
+                    q_ = r.get(f"p_holm_vs_{tag}")
+                    lines.append(f"\\newcommand{{\\Proto{a_}P{key}}}{{{pval(q_) if q_ is not None else MISSING}}}")
             if m != "spectra" and ok:
                 ext.append(r)
         if ext:
@@ -327,6 +341,29 @@ def main():
                 for m, c in sens["closure"].items():
                     if c is not None:
                         lines.append(f"\\newcommand{{\\Sens{pre}{ALIASES.get(m, macro_name(m))}}}{{{pct(c)}}}")
+                # paired task-level Wilcoxon on the kept tasks; PHolm is Holm over the external rows
+                # (SPECTRA-min, an ablation, is reported unadjusted as in the primary analysis)
+                sp = {m: q for m, q in (sens.get("wilcoxon_p") or {}).items() if q is not None}
+                ext_ = [m for m in sp if m != "spectra_min"]
+                hq = dict(zip(ext_, holm_adjust([sp[m] for m in ext_])))
+                for m, q in sp.items():
+                    a_ = ALIASES.get(m, macro_name(m))
+                    lines.append(f"\\newcommand{{\\Sens{pre}{a_}P}}{{{pval(q)}}}")
+                    if m in hq:
+                        lines.append(f"\\newcommand{{\\Sens{pre}{a_}PHolm}}{{{pval(hq[m])}}}")
+    # units spent in the verification oracle per robust cell (scripts/h27_analyses.py, failures_and_verification);
+    # the full-grid arms evaluate every condition inside the search and have no separate verification step
+    fv = (an or {}).get("failures_and_verification") or {}
+    for key, pre in (("H27_FIX", "Fix"), ("H27_FIXABL_P", "PvtArm"), ("H27_NATPVT", "ProtoFixed"),
+                     ("H27_NATCLASSIC", "ProtoClassic"), ("H27_NATTTGATE", "ProtoTTGate")):
+        for k, v in fv.items():
+            exp_, row = k.split("/")
+            m = row.split("@")[0]
+            if exp_ != key or not row.endswith("@claude-sonnet-5-5") or "fullgrid" in m:
+                continue
+            u = v.get("verify_units_per_robust_cell")
+            if u is not None:
+                lines.append(f"\\newcommand{{\\VerUnits{pre}{ALIASES.get(m, macro_name(m))}}}{{{u:.0f}}}")
         cr = an.get("closure_route_gym_ast") or {}
         if cr.get("closed"):
             lines.append(f"\\newcommand{{\\GymSpectraClosedIntentPct}}"
@@ -393,7 +430,7 @@ def main():
     for tex in list((ROOT / "paper").glob("*/sections/*.tex")) + list((ROOT / "paper" / "shared").glob("*.tex")):
         if tex.name == OUT.name or "archive" in tex.parts:
             continue
-        used |= set(re.findall(r"\\((?:Fix|Ete|PvtAbl|FixAbl|EteAbl|Bb|Gym|NHeld|NRun|NLLM|NTok|NSim|NWall|Spectra|Proto|Tmpl|Rank|Sens|Cx|Mc|Sbx)[A-Za-z]*)", tex.read_text()))
+        used |= set(re.findall(r"\\((?:Fix|Ete|PvtAbl|FixAbl|EteAbl|Bb|Gym|NHeld|NRun|NLLM|NTok|NSim|NWall|Spectra|Proto|Tmpl|Rank|Sens|Cx|Mc|Sbx|VerUnits)[A-Za-z]*)", tex.read_text()))
     for m in sorted(used - defined):
         lines.append(f"\\providecommand{{\\{m}}}{{{MISSING}}}")
     OUT.parent.mkdir(parents=True, exist_ok=True)
