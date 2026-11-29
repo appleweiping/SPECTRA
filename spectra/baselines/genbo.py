@@ -1,8 +1,16 @@
 """AnalogCoder-Pro-style baseline: LLM proposes a (parameterised) topology, TPE (Optuna) sizes it with SPICE.
 
-Up to `rounds` regenerations with feedback of the best TPE result. Same LLM and simulation budget as SPECTRA.
-For PVT-robust tasks the TPE objective is the worst case over a fixed practitioner corner set
-(tt/27C, ss/125C, ff/-40C) followed by full PVT verification.
+Up to `rounds` sizing rounds with regeneration feedback of the best TPE result, under the same LLM and simulation
+budget as SPECTRA.  A reply that yields no simulatable netlist (no ```spice block, or only parse/ERC errors, which
+are refunded) charges no simulation units and does not use up one of the `rounds`: the row keeps regenerating
+while LLM calls and simulation units remain, and the budget split applies to the rounds that size a netlist.
+
+For PVT-robust tasks the row uses the shared corner protocol v2 (``spectra.opt.pvt.CornerExchange``): the TPE
+objective is the worst case over the active set (TT plus the corners promoted so far), a candidate that passes it
+goes to the risk-ordered early-exit verification oracle on the rest of the 45-condition grid, and failing corners
+are promoted.  A design that fails verification is ranked by max(search score, worst verified violation) and the
+regeneration feedback reports its failing condition.  ``adaptive_pvt=False`` keeps the legacy fixed practitioner
+corners (tt/27C, ss/125C, ff/-40C) followed by full-grid verification; no registered row uses it.
 """
 from __future__ import annotations
 
@@ -12,10 +20,11 @@ from ..agent import diagnose, llm
 from ..agent.common import Ctx, task_texts
 from ..agent.prompts import GENBO_PLAN, GENBO_RETRY, SYSTEM_DIRECT
 from ..opt.sizing import Var
-from ..opt.pvt import CornerExchange
+from ..opt.pvt import CornerExchange, cond_pass
 from ..sim.evaluate import NOMINAL, PVT, cond_name
 
 FIXED_CORNERS = [NOMINAL, {"corner": "ss", "temp": 125, "vdd": 1.8}, {"corner": "ff", "temp": -40, "vdd": 1.8}]
+NO_DESIGN = ((2, float("inf")), None, None, None)     # (rank, netlist, search ev, verification failure)
 
 
 def _parse(text):
@@ -58,6 +67,34 @@ def _oracle_accept(ctx, cx, net, ev):
     return passed, fail_ev
 
 
+def _verify_failure(ev):
+    """Worst failing condition of a verification result: (cond name, violation, ev), or None if nothing failed."""
+    if ev is None:
+        return None
+    bad = {n: float(sum(v[2] for v in chk.values())) for n, chk in ev.checks.items()
+           if not chk or not all(v[1] for v in chk.values())}
+    if not bad:
+        return None
+    cn = max(bad, key=bad.get)
+    return cn, max(bad[cn], 1e-3), ev
+
+
+def _rank(task, ev, eff):
+    """Order of sizing_rows.Row.best_net: TT pass first, then the effective (search or known grid) violation."""
+    tt_ok = ev is not None and ev.status == "ok" and cond_pass(task, ev, NOMINAL)
+    return (0 if tt_ok else 1, float(eff))
+
+
+def _failure_feedback(task, fail):
+    cn, _, fev = fail
+    fb = f"Passes the active PVT conditions but fails verification at {cn}:\n" + diagnose.spec_table(task, fev, None, cond=cn)
+    others = [f"- {n}: " + "; ".join(f"{k}: {diagnose.fmt(v[0])}" for k, v in chk.items() if not v[1])
+              for n, chk in fev.checks.items() if n != cn and not all(v[1] for v in chk.values())]
+    if others:
+        fb += "\nOther failing conditions in the same verification batch:\n" + "\n".join(others)
+    return fb
+
+
 def run_genbo(task, model="claude-sonnet-5-5", seed=0, budget=None, rounds=3, method="genbo", optimizer="tpe", adaptive_pvt=True):
     import optuna
     optuna.logging.set_verbosity(optuna.logging.WARNING)
@@ -70,21 +107,23 @@ def run_genbo(task, model="claude-sonnet-5-5", seed=0, budget=None, rounds=3, me
     conds = (cx.active if cx is not None else FIXED_CORNERS) if robust else [NOMINAL]
     text = ctx.ask(GENBO_PLAN.format(**t), SYSTEM_DIRECT, "plan")
     status, final = "budget_exhausted", None
-    best_overall = (float("inf"), None, None)
-    for rd in range(rounds):
+    best_overall = NO_DESIGN
+    sized, it = 0, 0      # rounds that charged simulation units; regenerations asked
+    while True:
         net, vars_, init = _parse(text)
-        best = (float("inf"), None, None)
+        best = NO_DESIGN
+        sims0 = ctx.sims
         if net:
-            per_round = max(len(conds), (ctx.sims_left()) // (rounds - rd))
+            per_round = max(len(conds), (ctx.sims_left()) // (rounds - sized))
             if optimizer == "tpe":
-                sampler = optuna.samplers.TPESampler(seed=seed + rd, n_startup_trials=10, multivariate=True)
+                sampler = optuna.samplers.TPESampler(seed=seed + sized, n_startup_trials=10, multivariate=True)
                 study = optuna.create_study(direction="minimize", sampler=sampler)
                 if init:
                     study.enqueue_trial(init)
             else:
                 import cma
                 u0 = [v.to_unit(init.get(v.name, (v.lo * v.hi) ** 0.5)) for v in vars_] or [0.5]
-                es = cma.CMAEvolutionStrategy(u0, 0.25, {"bounds": [0, 1], "seed": seed + rd + 1, "verbose": -9})
+                es = cma.CMAEvolutionStrategy(u0, 0.25, {"bounds": [0, 1], "seed": seed + sized + 1, "verbose": -9})
                 pending = []
             used = 0
             while used + len(conds) <= per_round and ctx.sims_left() >= len(conds):
@@ -104,24 +143,29 @@ def run_genbo(task, model="claude-sonnet-5-5", seed=0, budget=None, rounds=3, me
                 if cx is not None and ev.status == "ok":
                     cx.learn(ev)
                 sc = ev.score if ev.status == "ok" else 20.0 + (10.0 if ev.status != "sim_error" else 0.0)
+                accepted, fail = False, None
+                if ev.passed and cx is not None:
+                    accepted, fail_ev = _oracle_accept(ctx, cx, filled, ev)
+                    fail = None if accepted else _verify_failure(fail_ev)
+                eff = max(sc, fail[1]) if fail else sc      # a verified failure keeps its known grid violation
                 if optimizer == "tpe":
-                    study.tell(tr, sc)
+                    study.tell(tr, eff)
                 else:
-                    scores_cma.append(sc)
+                    scores_cma.append(eff)
                     if not pending:
                         es.tell(batch, scores_cma)
-                if sc < best[0]:
-                    best = (sc, filled, ev)
+                rank = _rank(task, ev, eff)
+                if rank < best[0]:
+                    best = (rank, filled, ev, fail)
+                if accepted:
+                    status, final = "success", filled
+                    break
                 if ev.status in ("parse_error", "erc_error") and used >= 3 * len(conds):
                     break     # structural error: no point tuning
-                if ev.passed and cx is not None:
-                    ok, fail_ev = _oracle_accept(ctx, cx, filled, ev)
-                    if ok:
-                        status, final = "success", filled
-                        break
-                    continue
-                if ev.passed:
+                if ev.passed and cx is None:
                     break
+                if not vars_:
+                    break     # nothing to tune: the same netlist would only be simulated again
             if status == "success":
                 break
             if best[2] is not None and best[2].passed and not robust:
@@ -132,14 +176,20 @@ def run_genbo(task, model="claude-sonnet-5-5", seed=0, budget=None, rounds=3, me
                 if evP.passed:
                     status, final = "success", best[1]
                     break
+                fail = _verify_failure(evP)
+                if fail:
+                    best = (_rank(task, best[2], max(best[0][1], fail[1])), best[1], best[2], fail)
                 fb = "Passes the search corners but fails full PVT:\n" + "\n".join(
                     f"- {cn}: " + "; ".join(f"{k}={diagnose.fmt(v[0])}" for k, v in chk.items() if not v[1])
                     for cn, chk in evP.checks.items() if not all(v[1] for v in chk.values()))
             elif best[2] is not None and best[2].status == "ok" and robust and cx is not None:
-                worst = max(best[2].checks, key=lambda c: sum(v[2] for v in best[2].checks[c].values()))
-                fb = ("Best design after sizing (worst active PVT condition " + worst + "):\n"
-                      + diagnose.spec_table(task, best[2], None, cond=worst)
-                      + "\nActive PVT conditions: " + ", ".join(cond_name(c) for c in cx.active))
+                if best[3] is not None:
+                    fb = _failure_feedback(task, best[3])
+                else:
+                    worst = max(best[2].checks, key=lambda c: sum(v[2] for v in best[2].checks[c].values()))
+                    fb = ("Best design after sizing (worst active PVT condition " + worst + "):\n"
+                          + diagnose.spec_table(task, best[2], None, cond=worst))
+                fb += "\nActive PVT conditions: " + ", ".join(cond_name(c) for c in cx.active)
             elif best[2] is not None:
                 fb = diagnose.report(task, best[2]) if best[2].status != "ok" else diagnose.spec_table(task, best[2], None)
             else:
@@ -148,10 +198,14 @@ def run_genbo(task, model="claude-sonnet-5-5", seed=0, budget=None, rounds=3, me
             fb = "No ```spice block found."
         if best[0] < best_overall[0]:
             best_overall = best
-        if rd == rounds - 1 or ctx.calls_left() <= 0 or ctx.sims_left() <= 0:
+        if ctx.sims > sims0:
+            sized += 1        # only a round that simulated something uses up one of the `rounds`
+        cost = len(cx.active) if cx is not None else len(conds)
+        if sized >= rounds or ctx.calls_left() <= 0 or ctx.sims_left() < cost:
             break
-        text = ctx.ask(GENBO_RETRY.format(task_id=task["id"], it=rd + 1, nl_spec=task["nl_spec"], netlist=net or "(none)",
-                                          feedback=fb), SYSTEM_DIRECT, f"regen{rd + 1}")
+        it += 1
+        text = ctx.ask(GENBO_RETRY.format(task_id=task["id"], it=it, nl_spec=task["nl_spec"], netlist=net or "(none)",
+                                          feedback=fb), SYSTEM_DIRECT, f"regen{it}")
     if final is None:
         final = best_overall[1] or ctx.best.get("netlist")
     return {"status": status, "final_netlist": final, **ctx.summary(), "events": ctx.events}

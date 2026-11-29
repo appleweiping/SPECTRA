@@ -2,6 +2,9 @@
 
 Faithful to AnalogCoder's loop (design plan + code/netlist, simulate, feed back errors / operating-point problems
 and spec results, retry), adapted to SKY130 and quantitative specs. Same LLM, same budgets as SPECTRA.
+
+Robust tasks do not use the shared active-set corner protocol: every TT-passing netlist is checked on the full
+45-condition PVT grid (TT included, so 1 + 45 charged units), and the failing conditions are fed back.
 """
 from __future__ import annotations
 

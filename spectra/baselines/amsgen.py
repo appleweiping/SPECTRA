@@ -11,14 +11,24 @@ three stages on the shared SPECTRA interface:
    selects a topology from the knowledge graph.  The graph is the family's
    library of annotated parametric topologies (``spectra.bench.templates``):
    each entry carries its description, matched-device groups (shared
-   variables) and ratio variables, i.e. AMSnet-KG's local annotations.
+   variables) and ratio variables, i.e. AMSnet-KG's local annotations.  The
+   prompt carries the same task context as the other end-to-end rows
+   (``task_texts``: interface, testbench constants, robustness note, PDK sheet
+   and topology knowledge cards).
 2. *Constraint-augmented BO.*  Optuna TPE sizes the retrieved topology over the
-   annotated (already symmetry-reduced) variables.  Robust tasks use the same
-   three practitioner corners as the Gen+TPE baseline during search, then the
-   full PVT grid for acceptance.
+   annotated (already symmetry-reduced) variables.  Robust tasks use the
+   shared corner protocol v2 (``spectra.opt.pvt.CornerExchange``): TPE scores
+   the active set (TT plus promoted corners), a candidate that passes it goes
+   to the risk-ordered early-exit verification oracle, failing corners are
+   promoted, and a design that fails verification is ranked by
+   max(search score, worst verified violation).  A topology that is retrieved
+   again continues its earlier TPE study instead of restarting it.
 3. *Topology regeneration.*  If the spec is missed, the LLM receives the
-   achieved metrics as a solved example and is asked for a topology that can
-   reach the true targets, up to the shared call and simulation caps.
+   achieved metrics as a solved example (for a design that failed
+   verification, the metrics at its failing PVT condition) and is asked for a
+   topology that can reach the true targets, up to the shared call and
+   simulation caps.  A family with a single library entry skips this call and
+   keeps sizing that entry.
 
 The knowledge graph includes the templates used to certify the benchmark
 specifications, so this baseline has privileged topology access; the paper
@@ -32,10 +42,8 @@ from ..agent import diagnose, llm
 from ..agent.common import Ctx, task_texts
 from ..bench.templates import T
 from ..opt.pvt import CornerExchange
-from ..sim.evaluate import NOMINAL, PVT, cond_name
-from .genbo import _oracle_accept
-
-FIXED_CORNERS = [NOMINAL, {"corner": "ss", "temp": 125, "vdd": 1.8}, {"corner": "ff", "temp": -40, "vdd": 1.8}]
+from ..sim.evaluate import NOMINAL
+from .genbo import NO_DESIGN, _oracle_accept, _rank, _verify_failure
 
 SYSTEM_AMSGEN = """You are an analog IC design assistant that plans circuits at the block level and retrieves
 human-designed topologies from a circuit knowledge graph. You never write transistor sizes; a Bayesian
@@ -44,8 +52,15 @@ optimizer sizes the retrieved topology."""
 STRATEGY = """# Specification
 {nl_spec}
 
+## Interface and testbench
+{iface}
+Testbench constants: {tb}
+{robust_note}
 ## Process
 {pdk}
+
+## Topology knowledge
+{knowledge}
 
 ## Knowledge graph entries for family `{family}` (topology id: description; annotated sizing variables)
 {entries}
@@ -57,10 +72,18 @@ Reply with a ```json block {{"strategy": "...", "triplets": [["<block>", "<relat
 REGEN = """# Specification
 {nl_spec}
 
+## Interface and testbench
+{iface}
+Testbench constants: {tb}
+{robust_note}
+## Topology knowledge
+{knowledge}
+
 ## Knowledge graph entries for family `{family}`
 {entries}
 
-Example (solved): I wanted a circuit with the metrics below and obtained topology `{prev}`:
+Example (solved): I wanted a circuit with the metrics below and obtained topology `{prev}`
+({where}):
 {achieved}
 
 The real targets are stricter in these metrics: {missing}.
@@ -102,25 +125,30 @@ def run_amsgen(task, model="claude-sonnet-5-5", seed=0, budget=None, method="ams
     texts = task_texts(task)
     entries = _entries(family)
     try:
-        text = ctx.ask(STRATEGY.format(nl_spec=task["nl_spec"], pdk=texts["pdk"], family=family, entries=entries),
-                       SYSTEM_AMSGEN, "strategy")
+        text = ctx.ask(STRATEGY.format(**texts, family=family, entries=entries), SYSTEM_AMSGEN, "strategy")
     except llm.LLMError:
         text = ""
     topo = _choose(text, family, lib[0])
     ctx.log("kg_retrieval", topology=topo, candidates=len(lib))
     robust = bool(task.get("robust"))
     cx = CornerExchange(task) if robust else None
-    status, final, best_overall = "budget_exhausted", None, (float("inf"), None, None)
+    status, final, best_overall = "budget_exhausted", None, NO_DESIGN
     conds = [NOMINAL]
     tried = []
+    studies = {}          # topology -> (study, incumbent); a re-retrieved topology continues its study
     for rd in range(rounds):
         tried.append(topo)
         tpl = T[topo]
         vars_ = tpl["vars"]
         per_round = max(1, ctx.sims_left() // (rounds - rd))
-        sampler = optuna.samplers.TPESampler(seed=seed + 101 * rd, n_startup_trials=10, multivariate=True)
-        study = optuna.create_study(direction="minimize", sampler=sampler)
-        best, used = (float("inf"), None, None), 0
+        if topo in studies:
+            study, best = studies[topo]
+            ctx.log("kg_continue_study", topology=topo, trials=len(study.trials))
+        else:
+            sampler = optuna.samplers.TPESampler(seed=seed + 101 * rd, n_startup_trials=10, multivariate=True)
+            study = optuna.create_study(direction="minimize", sampler=sampler)
+            best = NO_DESIGN
+        used = 0
         conds = list(cx.active) if cx is not None else [NOMINAL]
         while used + len(conds) <= per_round and ctx.sims_left() >= len(conds):
             conds = list(cx.active) if cx is not None else [NOMINAL]
@@ -138,17 +166,21 @@ def run_amsgen(task, model="claude-sonnet-5-5", seed=0, budget=None, method="ams
             if cx is not None and ev.status == "ok":
                 cx.learn(ev)
             sc = ev.score if ev.status == "ok" else 30.0
-            study.tell(tr, sc)
-            if sc < best[0]:
-                best = (sc, net, ev)
+            accepted, fail = False, None
             if ev.passed and cx is not None:
-                ok, _ = _oracle_accept(ctx, cx, net, ev)
-                if ok:
-                    status, final = "success", net
-                    break
-                continue
-            if ev.passed:
+                accepted, fail_ev = _oracle_accept(ctx, cx, net, ev)
+                fail = None if accepted else _verify_failure(fail_ev)
+            eff = max(sc, fail[1]) if fail else sc      # a verified failure keeps its known grid violation
+            study.tell(tr, eff)
+            rank = _rank(task, ev, eff)
+            if rank < best[0]:
+                best = (rank, net, ev, fail)
+            if accepted:
+                status, final = "success", net
                 break
+            if ev.passed and cx is None:
+                break
+        studies[topo] = (study, best)
         if best[0] < best_overall[0]:
             best_overall = best
         if status == "success":
@@ -156,22 +188,33 @@ def run_amsgen(task, model="claude-sonnet-5-5", seed=0, budget=None, method="ams
         if best[2] is not None and best[2].passed and not robust:
             status, final = "success", best[1]
             break
-        achieved = best[2]
-        if rd == rounds - 1 or ctx.calls_left() <= 0 or ctx.sims_left() < len(conds):
+        achieved, fail = best[2], best[3]
+        single = len(lib) == 1
+        cost = len(cx.active) if cx is not None else 1
+        if rd == rounds - 1 or (not single and ctx.calls_left() <= 0) or ctx.sims_left() < cost:
             break
+        if single:
+            ctx.log("kg_regeneration_skipped", topology=topo, reason="single library entry")
+            continue
         if achieved is not None and achieved.status == "ok":
-            # Report the worst simulated condition, not TT, so corner failures reach the prompt.
-            cond = max(achieved.checks, key=lambda c: sum(v[2] for v in achieved.checks[c].values()))
-            ach = {s["metric"]: achieved.checks[cond].get(f"{s['metric']}{s['op']}{s['value']}", (None,))[0]
+            if fail is not None:
+                # The design passed its active set but failed verification: report the failing condition.
+                cond, src = fail[0], fail[2]
+                where = f"metrics at {cond}, where it fails PVT verification"
+            else:
+                # Report the worst simulated condition, not TT, so corner failures reach the prompt.
+                cond, src = max(achieved.checks, key=lambda c: sum(v[2] for v in achieved.checks[c].values())), achieved
+                where = f"metrics at its worst simulated condition {cond}"
+            ach = {s["metric"]: src.checks[cond].get(f"{s['metric']}{s['op']}{s['value']}", (None,))[0]
                    for s in task["specs"]}
             missing = [s["metric"] for s in task["specs"]
-                       if not achieved.checks[cond].get(f"{s['metric']}{s['op']}{s['value']}", (0, False))[1]]
+                       if not src.checks[cond].get(f"{s['metric']}{s['op']}{s['value']}", (0, False))[1]]
         else:
-            ach, missing = {}, [s["metric"] for s in task["specs"]]
+            ach, missing, where = {}, [s["metric"] for s in task["specs"]], "no valid simulation"
         try:
-            text = ctx.ask(REGEN.format(nl_spec=task["nl_spec"], family=family, entries=entries, prev=topo,
+            text = ctx.ask(REGEN.format(**texts, family=family, entries=entries, prev=topo, where=where,
                                         achieved=json.dumps({k: diagnose.fmt(v) for k, v in ach.items()}),
-                                        missing=", ".join(missing) or "all"),
+                                        missing=", ".join(missing) or "robustness on the PVT conditions not yet verified"),
                            SYSTEM_AMSGEN, f"regen{rd + 1}")
         except llm.LLMError:
             text = ""

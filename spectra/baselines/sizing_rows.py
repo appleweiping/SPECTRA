@@ -12,6 +12,10 @@ at the first failing batch; failing conditions join the active set (capacity six
 adds on top -- the forecast guard band in its search objective, intent programs, diagnosis and
 repair -- is not given to these rows.
 
+A design that passes its active set but fails the verification keeps one effective score, the larger of its
+active-set score and its verified grid violation; every optimizer, restart, incumbent and feedback message uses
+that score.
+
 Every simulation is charged to ``Ctx.evaluate``; budgets below are in condition units.
 """
 from __future__ import annotations
@@ -29,7 +33,7 @@ from ..agent.prompts import ROBUST_NOTE
 from ..bench.templates import T
 from ..opt.pvt import CornerExchange, cond_pass
 from ..opt.sizing import Var
-from ..sim.evaluate import NOMINAL, PVT, cond_name
+from ..sim.evaluate import NOMINAL, PVT, cond_name, region_report, spec_key
 
 SYSTEM = """You are an expert analog IC designer reproducing a published sizing framework on a frozen topology
 in the SkyWater SKY130 1.8 V process. Choose numeric values for the listed template variables only; never
@@ -53,7 +57,7 @@ def clip(x, vars_):
     for v in vars_:
         try:
             val = float(x.get(v.name, mid(v)))
-        except (TypeError, ValueError):
+        except (TypeError, ValueError, OverflowError):
             val = mid(v)
         if not math.isfinite(val):
             val = mid(v)
@@ -86,7 +90,10 @@ def circuit_context(task, analysis=None):
 
 
 def ask_points(ctx, task, vars_, role, extra="", n=1):
-    """Ask for ``n`` parameter points; returns a list of clipped dicts (possibly shorter on bad output)."""
+    """Ask for ``n`` parameter points; returns a list of clipped dicts (shorter or empty on bad output).
+
+    Every JSON shape is checked by type; anything unusable degrades to an empty answer, logged as
+    ``parse_fallback``."""
     fmt = ('{"params": {"W1": 4.0, ...}}' if n == 1 else
            '{"points": [{"W1": 4.0, ...}, ...]}  (exactly %d points)' % n)
     prompt = (f"Role: {role}.\n\n{circuit_context(task)}\n\n" + (f"{extra}\n\n" if extra else "")
@@ -96,16 +103,37 @@ def ask_points(ctx, task, vars_, role, extra="", n=1):
     except llm.LLMError as exc:
         ctx.log("llm_failure_fallback", role=role, error=str(exc)[:200])
         return []
-    data = llm.extract_json(text) or {}
+    data = llm.extract_json(text)
     pts = []
-    if isinstance(data, dict):
-        if isinstance(data.get("points"), list):
-            pts = [p for p in data["points"] if isinstance(p, dict)]
-        elif isinstance(data.get("params"), dict):
-            pts = [data["params"]]
-        elif all(isinstance(v, (int, float)) for v in data.values()) and data:
+    if isinstance(data, list):                      # a bare list of points
+        pts = [p for p in data if isinstance(p, dict)]
+    elif isinstance(data, dict):
+        for key in ("points", "params"):
+            body = data.get(key)
+            if isinstance(body, list):
+                pts = [p for p in body if isinstance(p, dict)]
+            elif isinstance(body, dict):
+                pts = [body]
+            if pts:
+                break
+        if not pts and {v.name for v in vars_} & set(data):   # flat {"W1": 4.0, ...}, maybe with comments
             pts = [data]
+    if not pts:
+        ctx.log("parse_fallback", role=role, got=type(data).__name__)
     return [clip(p, vars_) for p in pts[:max(1, n)]]
+
+
+def _pair(b):
+    """(lo, hi) from ``[lo, hi]`` or ``{"lo": .., "hi": ..}``; None when malformed or not finite."""
+    if isinstance(b, dict):
+        b = [b.get("lo"), b.get("hi")]
+    if not isinstance(b, (list, tuple)) or len(b) < 2:
+        return None
+    try:
+        lo, hi = float(b[0]), float(b[1])
+    except (TypeError, ValueError, OverflowError):
+        return None
+    return (lo, hi) if math.isfinite(lo) and math.isfinite(hi) else None
 
 
 def ask_bounds(ctx, task, vars_, role, extra):
@@ -118,19 +146,25 @@ def ask_bounds(ctx, task, vars_, role, extra):
     except llm.LLMError as exc:
         ctx.log("llm_failure_fallback", role=role, error=str(exc)[:200])
         return {}, None
-    data = llm.extract_json(text) or {}
+    data = llm.extract_json(text)
+    data = data if isinstance(data, dict) else {}
+    bd = data.get("bounds")
+    if isinstance(bd, list):                        # [{"name": "W1", "lo": .., "hi": ..}, ...]
+        bd = {b["name"]: b for b in bd if isinstance(b, dict) and isinstance(b.get("name"), str)}
+    bd = bd if isinstance(bd, dict) else {}
     out = {}
     for v in vars_:
-        b = (data.get("bounds") or {}).get(v.name) if isinstance(data, dict) else None
-        try:
-            lo, hi = float(b[0]), float(b[1])
-        except Exception:
+        b = _pair(bd.get(v.name))
+        if b is None:
             continue
-        lo, hi = max(v.lo, min(lo, hi)), min(v.hi, max(lo, hi))
+        lo, hi = max(v.lo, min(b)), min(v.hi, max(b))
         if hi > lo:
             out[v.name] = (lo, hi)
-    p = data.get("params") if isinstance(data, dict) else None
-    return out, (clip(p, vars_) if isinstance(p, dict) else None)
+    p = data.get("params")
+    p = clip(p, vars_) if isinstance(p, dict) else None
+    if not out or p is None:
+        ctx.log("parse_fallback", role=role, bounds=len(out), params=p is not None)
+    return out, p
 
 
 # ---------------------------------------------------------------------------------------------- protocol
@@ -147,8 +181,9 @@ class Row:
         self.cx = CornerExchange(task) if self.robust else None
         self.rng = np.random.default_rng(seed + 4242)
         self.success_net = None
-        self.history = []         # (x, score, ev, net)
+        self.history = []         # (x, effective score, ev, net)
         self.known_vio = {}       # net -> worst violation seen in a failed verification
+        self.verify_fail = {}     # net -> (failing cond names, {cond name: EvalResult}) of that verification
 
     # -- evaluation
     def conds(self):
@@ -160,8 +195,19 @@ class Row:
     def left(self):
         return self.ctx.sims_left()
 
+    def eff(self, h):
+        """Effective score of a history entry: its active-set score, raised to its known grid violation."""
+        return max(float(h[1]), self.known_vio.get(h[3], 0.0))
+
+    def incumbent(self, default=None):
+        """Parameters of the history point with the lowest effective score (``default`` before any simulation)."""
+        return min(self.history, key=self.eff)[0] if self.history else default
+
     def evaluate(self, x):
-        """Simulate one point on the active set; returns (score, ev, net).  Charges the budget."""
+        """Simulate one point on the active set; returns (effective score, ev, net).  Charges the budget.
+
+        A design that passes its active set but fails the full verification scores its known grid violation,
+        both in the history and for the caller."""
         x = clip(x, self.vars)
         try:
             net = self.build(x)
@@ -175,19 +221,21 @@ class Row:
         score = float(ev.score) if ev.status == "ok" and math.isfinite(ev.score) else 50.0
         if self.robust and ev.status == "ok":
             self.cx.learn(ev)
+        accepted = ev.status == "ok" and ev.passed and self._accept(x, net, ev)
+        if not accepted:
+            score = max(score, self.known_vio.get(net, 0.0))
         self.history.append((x, score, ev, net))
-        if ev.status == "ok" and ev.passed:
-            self._accept(x, net, ev)
         return score, ev, net
 
     def best_net(self):
-        """Verified pass first, then TT pass, then the larger of search and known grid violation."""
+        """Verified pass first, then TT pass, then the effective score (search or known grid violation)."""
         best, rank_best = None, None
-        for x, score, ev, net in self.history:
+        for h in self.history:
+            ev, net = h[2], h[3]
             if ev is None or ev.status != "ok" or net is None:
                 continue
             tt_ok = cond_pass(self.task, ev, NOMINAL) if self.robust else bool(ev.passed)
-            rank = (1, 0 if tt_ok else 1, max(float(score), self.known_vio.get(net, 0.0)))
+            rank = (1, 0 if tt_ok else 1, self.eff(h))
             if rank_best is None or rank < rank_best:
                 best, rank_best = net, rank
         return best
@@ -221,6 +269,7 @@ class Row:
             self.cx.promote(failing, tt)
         # The failed design keeps its place only with its now-known grid violation.
         self.known_vio[net] = max(worst, 1e-3)
+        self.verify_fail[net] = ([cond_name(c) for c in failing], results)
         return False
 
     @property
@@ -240,19 +289,57 @@ class Row:
                 **ctx.summary(), "events": ctx.events}
 
     # -- feedback text for LLM rows
-    def feedback(self, k=5):
+    def _verify_note(self, net):
+        """One-line outcome of a failed full verification (empty for a design never verified)."""
+        if net not in self.verify_fail:
+            return ""
+        names, results = self.verify_fail[net]
+        if not names:
+            return " [passed its active conditions; full PVT verification was cut short by the budget]"
+        evc = results.get(names[0])
+        chk = evc.checks.get(names[0], {}) if evc is not None else {}
+        bad = [f"{s['metric']}={diagnose.fmt(chk[spec_key(s)][0])} (target {s['op']} {diagnose.fmt(s['value'])})"
+               for s in self.task["specs"] if spec_key(s) in chk and not chk[spec_key(s)][1]]
+        return (" [passed its active conditions but FAILED full PVT verification at " + ", ".join(names)
+                + (f"; at {names[0]}: " + ", ".join(bad) if bad else "") + "]")
+
+    def _table(self, h):
+        """Spec table at the first failing verification condition, else at the worst simulated condition."""
+        ev, net = h[2], h[3]
+        names, results = self.verify_fail.get(net, ([], {}))
+        evc = results.get(names[0]) if names else None
+        if evc is not None and names[0] in evc.checks:
+            return (f"Failed full PVT verification at {', '.join(names)}.\n"
+                    + diagnose.spec_table(self.task, evc, None, cond=names[0]))
+        if ev.status != "ok" or not ev.checks:
+            return f"Evaluation status: {ev.status}; errors: " + "; ".join(ev.errors[:3])
+        worst = max(ev.checks, key=lambda c: sum(v[2] for v in ev.checks[c].values()))
+        return diagnose.spec_table(self.task, ev, None, cond=worst)
+
+    def feedback(self, k=5, last=False):
+        """Best ``k`` points by effective score and the best point's spec table.  ``last`` adds the most recent
+        simulation with its spec table and AnalogCoder's zero-current operating-point message."""
         if not self.history:
             return "(no simulations yet)"
-        top = sorted(self.history, key=lambda h: h[1])[:k]
+        top = sorted(self.history, key=self.eff)[:k]
         lines = [f"Best {len(top)} simulated points so far (lower violation is better; 0 means all active "
-                 f"conditions pass):"]
-        for x, sc, ev, _ in top:
-            short = {n: float(f"{v:.4g}") for n, v in x.items()}
-            lines.append(f"- violation {sc:.4f}: {json.dumps(short)}")
-        x, sc, ev, _ = top[0]
-        if ev is not None and ev.status == "ok":
-            worst = max(ev.checks, key=lambda c: sum(v[2] for v in ev.checks[c].values()))
-            lines.append("Spec table of the best point:\n" + diagnose.spec_table(self.task, ev, None, cond=worst))
+                 f"conditions pass; a point that failed full PVT verification shows its verified violation):"]
+        for h in top:
+            short = {n: float(f"{v:.4g}") for n, v in h[0].items()}
+            lines.append(f"- violation {self.eff(h):.4f}: {json.dumps(short)}{self._verify_note(h[3])}")
+        lines.append("Spec table of the best point:\n" + self._table(top[0]))
+        if last:
+            h = self.history[-1]
+            if h is top[0]:
+                lines.append("Last simulated point: the best point above.")
+            else:
+                short = {n: float(f"{v:.4g}") for n, v in h[0].items()}
+                lines.append(f"Last simulated point (violation {self.eff(h):.4f}): {json.dumps(short)}"
+                             f"{self._verify_note(h[3])}\n" + self._table(h))
+            off = [d for d, r in region_report(h[2].ops).items() if r["region"] == "off"]
+            if off:
+                lines.append("The circuit does not function correctly: the drain current I_D of "
+                             + ", ".join(off) + " is 0.")
         if self.robust:
             lines.append("Active PVT conditions: " + ", ".join(cond_name(c) for c in self.cx.active))
         return "\n".join(lines)
@@ -268,17 +355,36 @@ def from_units(row, u, vars_=None):
     return {v.name: v.from_unit(float(ui)) for v, ui in zip(vars_, u)}
 
 
-def tpe(row, budget, seed, starts=(), vars_=None, tag="tpe"):
-    """Optuna TPE over ``vars_`` (default: all raw variables); budget in condition units."""
+def tpe(row, budget, seed, starts=(), vars_=None, tag="tpe", warm=False):
+    """Optuna TPE over ``vars_`` (default: all raw variables); budget in condition units.
+
+    ``warm`` adds every simulated history point inside ``vars_`` to the study as a completed trial with its
+    effective score, and skips starts that were already simulated on the current active set."""
     import optuna
     optuna.logging.set_verbosity(optuna.logging.WARNING)
     vars_ = vars_ or row.vars
-    names = {v.name for v in vars_}
     base = dict(starts[0]) if starts else {v.name: mid(v) for v in row.vars}
     study = optuna.create_study(direction="minimize", sampler=optuna.samplers.TPESampler(
         seed=seed, n_startup_trials=8, multivariate=True))
+    known = []
+    if warm:
+        dists = {v.name: (optuna.distributions.IntDistribution(int(v.lo), int(v.hi)) if v.integer
+                          else optuna.distributions.FloatDistribution(v.lo, v.hi, log=v.log)) for v in vars_}
+        active = {cond_name(c) for c in row.conds()}
+        for h in row.history:
+            if active <= set(h[2].checks):
+                known.append(h[0])
+            params = {v.name: h[0][v.name] for v in vars_}
+            if all((int(v.lo) <= params[v.name] <= int(v.hi)) if v.integer else (v.lo <= params[v.name] <= v.hi)
+                   for v in vars_):
+                study.add_trial(optuna.trial.create_trial(params=params, distributions=dists, value=row.eff(h)))
+    queued = []
     for s in starts:
-        study.enqueue_trial({v.name: min(v.hi, max(v.lo, float(s.get(v.name, mid(v))))) for v in vars_})
+        p = {v.name: min(v.hi, max(v.lo, float(s.get(v.name, mid(v))))) for v in vars_}
+        if warm and (p in queued or clip({**base, **p}, row.vars) in known):
+            continue
+        queued.append(p)
+        study.enqueue_trial(p)
     start = row.ctx.sims
     while not row.done and row.ctx.sims - start + row.cost() <= budget and row.left() >= row.cost():
         tr = study.ask()
@@ -291,17 +397,24 @@ def tpe(row, budget, seed, starts=(), vars_=None, tag="tpe"):
     return row.done
 
 
-def cmaes(row, budget, seed, x0, sigma=0.25, vars_=None, tag="cmaes"):
+def cmaes(row, budget, seed, x0, sigma=0.25, vars_=None, tag="cmaes", state=None):
+    """CMA-ES over unit coordinates; budget in condition units.
+
+    ``state`` (a dict) carries the strategy and a partly simulated generation across calls: a stored strategy
+    that has not stopped is resumed instead of restarting at ``x0``."""
     import cma
     vars_ = vars_ or row.vars
     base = dict(x0)
-    u0 = [v.to_unit(float(base.get(v.name, mid(v)))) for v in vars_]
-    es = cma.CMAEvolutionStrategy(u0, sigma, {"bounds": [0, 1], "seed": seed, "verbose": -9})
+    state = {} if state is None else state
+    es = state.get("es")
+    if es is None or es.stop():
+        u0 = [v.to_unit(float(base.get(v.name, mid(v)))) for v in vars_]
+        es = state["es"] = cma.CMAEvolutionStrategy(u0, sigma, {"bounds": [0, 1], "seed": seed, "verbose": -9})
+        state.pop("pending", None)
     start = row.ctx.sims
     while not row.done and not es.stop() and row.ctx.sims - start + row.cost() <= budget and row.left() >= row.cost():
-        sols = es.ask()
-        scores = []
-        for s in sols:
+        sols, scores = state.pop("pending", None) or (es.ask(), [])
+        for s in sols[len(scores):]:
             if row.done or row.ctx.sims - start + row.cost() > budget or row.left() < row.cost():
                 break
             x = dict(base)
@@ -312,6 +425,7 @@ def cmaes(row, budget, seed, x0, sigma=0.25, vars_=None, tag="cmaes"):
         if len(scores) == len(sols):
             es.tell(sols, scores)
         else:
+            state["pending"] = (sols, scores)
             break
     return row.done
 
@@ -368,19 +482,27 @@ def lhs(row, n, seed):
 
 # ---------------------------------------------------------------------------------------------- rows
 def run_analogcoder_style(task, model="claude-sonnet-5-5", seed=0, budget=None):
-    """LLM-only feedback loop (AnalogCoder): propose, simulate, read feedback, revise; all 12 calls."""
+    """LLM-only feedback loop (AnalogCoder): propose, simulate, read feedback, revise; all 12 calls.
+
+    The feedback adds the last simulated point and its zero-current devices.  An unusable reply simulates
+    nothing: the incumbent is kept and the next call is told that the reply could not be used."""
     row = Row(task, model, seed, budget, "analogcoder")
     pts = ask_points(row.ctx, task, row.vars, "feedback-driven sizing designer")
     x = pts[0] if pts else {v.name: mid(v) for v in row.vars}
+    note = ""
     while not row.done and row.left() >= row.cost():
-        row.evaluate(x)
+        if x is not None:
+            row.evaluate(x)
         if row.done or row.ctx.calls_left() <= 0:
             break
+        calls = row.ctx.calls
         pts = ask_points(row.ctx, task, row.vars, "sizing revision from simulation feedback",
-                         "Simulation feedback:\n" + row.feedback())
-        if not pts:
-            break
-        x = pts[0]
+                         note + "Simulation feedback:\n" + row.feedback(last=True))
+        if not pts and row.ctx.calls == calls:
+            break                      # the LLM call itself failed (logged as llm_failure_fallback)
+        x = pts[0] if pts else None
+        note = "" if pts else ("Your previous reply contained no usable parameter values; return JSON exactly "
+                               "in the requested form.\n\n")
     return row.finish()
 
 
@@ -397,7 +519,9 @@ def run_ado_llm_style(task, model="claude-sonnet-5-5", seed=0, budget=None):
 
 
 def run_anaflow_style(task, model="claude-sonnet-5-5", seed=0, budget=None):
-    """Analyst plan, then TPE with an LLM critic that adapts the sampling region and injects points (AnaFlow)."""
+    """Analyst plan, then TPE with an LLM critic that adapts the sampling region and injects points (AnaFlow).
+
+    Each round's TPE study is warm-started with the simulated history inside the current region."""
     row = Row(task, model, seed, budget, "anaflow")
     plan = ask_points(row.ctx, task, row.vars, "multi-agent circuit and specification analyst")
     starts = plan or [{v.name: mid(v) for v in row.vars}]
@@ -406,36 +530,44 @@ def run_anaflow_style(task, model="claude-sonnet-5-5", seed=0, budget=None):
     while not row.done and row.left() >= row.cost():
         rounds += 1
         tpe(row, min(row.left(), 36 * row.cost()), seed + 31 * rounds, starts=starts, vars_=vars_,
-            tag="anaflow_adaptive_tpe")
+            tag="anaflow_adaptive_tpe", warm=True)
         if row.done or row.ctx.calls_left() <= 0:
             continue
         bounds, center = ask_bounds(row.ctx, task, row.vars, "critic and adaptive-sampling advisor",
                                     "Optimization history:\n" + row.feedback())
         if bounds:
             vars_ = [Var(v.name, *bounds.get(v.name, (v.lo, v.hi)), v.log, v.integer) for v in row.vars]
-        best_x = sorted(row.history, key=lambda h: h[1])[0][0] if row.history else starts[0]
+        best_x = row.incumbent(starts[0])
         starts = [center or best_x, best_x]
     return row.finish()
 
 
 def run_artisan_style(task, model="claude-sonnet-5-5", seed=0, budget=None):
-    """Domain-plan initialization, CMA-ES parameter tuning, LLM re-planning when tuning stalls (Artisan)."""
+    """Domain-plan initialization, CMA-ES parameter tuning, LLM re-planning when tuning stalls (Artisan).
+
+    CMA-ES keeps its state while each 60-candidate round improves the effective incumbent.  After a round
+    without improvement the model re-plans; its point is simulated as an extra start, and CMA-ES restarts
+    there only if it beats the incumbent."""
     row = Row(task, model, seed, budget, "artisan")
     plan = ask_points(row.ctx, task, row.vars, "domain-specific sizing plan and parameter tuning")
     x0 = plan[0] if plan else {v.name: mid(v) for v in row.vars}
-    k = 0
+    state, best, k = {}, math.inf, 0
     while not row.done and row.left() >= row.cost():
         k += 1
-        cmaes(row, min(row.left(), 60 * row.cost()), seed + 41 * k, x0, sigma=0.2, tag="artisan_cmaes")
+        cmaes(row, min(row.left(), 60 * row.cost()), seed + 41 * k, x0, sigma=0.2, tag="artisan_cmaes",
+              state=state)
         if row.done:
             break
-        best_x = sorted(row.history, key=lambda h: h[1])[0][0] if row.history else x0
-        if row.ctx.calls_left() > 0:
-            pts = ask_points(row.ctx, task, row.vars, "re-plan after parameter tuning stalled",
-                             "Tuning history:\n" + row.feedback())
-            x0 = pts[0] if pts else best_x
-        else:
-            x0 = best_x
+        prev, best = best, min(map(row.eff, row.history), default=math.inf)
+        x0 = row.incumbent(x0)
+        if best < prev - 1e-4 or row.ctx.calls_left() <= 0:
+            continue
+        pts = ask_points(row.ctx, task, row.vars, "re-plan after parameter tuning stalled",
+                         "Tuning history:\n" + row.feedback())
+        if pts and row.left() >= row.cost():
+            sc, _, _ = row.evaluate(pts[0])
+            if sc < best:
+                x0, state, best = pts[0], {}, sc
     return row.finish()
 
 
@@ -449,13 +581,13 @@ def run_autosizer_style(task, model="claude-sonnet-5-5", seed=0, budget=None):
         outer += 1
         vars_ = [Var(v.name, *bounds.get(v.name, (v.lo, v.hi)), v.log, v.integer) for v in row.vars]
         share = row.left() if row.ctx.calls_left() <= 0 else max(row.cost() * 12, row.left() // 2)
-        starts = [s for s in [x0] if s] + ([sorted(row.history, key=lambda h: h[1])[0][0]] if row.history else [])
+        starts = [s for s in [x0] if s] + ([row.incumbent()] if row.history else [])
         tpe(row, share, seed + 11 * outer, starts=starts, vars_=vars_, tag="autosizer_inner")
         if row.done or row.ctx.calls_left() <= 0:
             continue
         hits = []
         if row.history:
-            bx = sorted(row.history, key=lambda h: h[1])[0][0]
+            bx = row.incumbent()
             for v in vars_:
                 span = (math.log(v.hi) - math.log(v.lo)) if v.log else (v.hi - v.lo)
                 pos = ((math.log(bx[v.name]) - math.log(v.lo)) if v.log else (bx[v.name] - v.lo)) / max(span, 1e-12)
@@ -477,7 +609,7 @@ def run_atlas_style(task, model="claude-sonnet-5-5", seed=0, budget=None):
     rng = np.random.default_rng(seed + 24)
     while not row.done and row.left() >= row.cost() and row.history:
         P = np.array([units(row, h[0]) for h in row.history])
-        S = np.array([h[1] for h in row.history])
+        S = np.array([row.eff(h) for h in row.history])
         k = max(2, min(5, len(P) // 4))
         D = np.linalg.norm(P[:, None, :] - P[None, :, :], axis=-1)
         np.fill_diagonal(D, np.inf)
@@ -497,15 +629,16 @@ def run_glova_style(task, model="claude-sonnet-5-5", seed=0, budget=None):
     row = Row(task, model, seed, budget, "glova")
     pts = ask_points(row.ctx, task, row.vars, "risk-sensitive, variation-aware initialization")
     inc = pts[0] if pts else {v.name: mid(v) for v in row.vars}
-    inc_score, _, _ = row.evaluate(inc)
+    inc_score, _, inc_net = row.evaluate(inc)
     rng = np.random.default_rng(seed + 51)
     sigma, stall = 0.25, 0
     while not row.done and row.left() >= row.cost():
         u = units(row, inc) + rng.normal(0, sigma, len(row.vars))
         x = from_units(row, np.clip(u, 0, 1))
-        sc, _, _ = row.evaluate(x)
+        sc, _, net = row.evaluate(x)
+        inc_score = max(inc_score, row.known_vio.get(inc_net, 0.0))   # effective score of the incumbent
         if sc < inc_score:
-            inc, inc_score, stall = x, sc, 0
+            inc, inc_score, inc_net, stall = x, sc, net, 0
             sigma = min(0.3, sigma * 1.1)
         else:
             stall += 1
@@ -524,7 +657,7 @@ def classical(optimizer):
             k = 0
             while not row.done and row.left() >= row.cost():
                 k += 1
-                best = sorted(row.history, key=lambda h: h[1])[0][0] if row.history else x0
+                best = row.incumbent(x0)
                 cmaes(row, row.left(), seed + 7 * k, best, sigma=0.3 if k == 1 else 0.15, tag="classical_cmaes")
         else:
             rng = np.random.default_rng(seed)
