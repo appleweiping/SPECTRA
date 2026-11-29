@@ -450,3 +450,4 @@ spectra_nopolish@claude-sonnet-5-5 H-opamp_app-03                     s1 success
   _warnings.warn('Could not import matplotlib.pyplot, therefore'
 spectra_nointent@claude-sonnet-5-5 H-opamp_app-04                     s1 success            tt=True pvt=None calls=3 sims=123 $0.05 52s
 run_bench pass 1 exited with code 0
+0 runs to do
