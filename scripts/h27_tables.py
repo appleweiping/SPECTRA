@@ -30,7 +30,9 @@ NAME = {"spectra": r"\sys (ours)", "analogcoder": "AnalogCoder-style", "ado_llm"
         "spectra_nopolish": "w/o raw polish", "spectra_noguard": "w/o guard band ($\\lambda=0$)",
         "spectra_randorder": "random oracle order", "spectra_noforecast": "prior order, no forecast",
         "spectra_pvt_fixed3": "fixed 3 screening corners", "spectra_pvt_fullgrid": "full 45-condition grid",
-        "spectra_pvt_adaptive": "v1 adaptive corners"}
+        "spectra_pvt_adaptive": "v1 adaptive corners",
+        "spectra_pvt_classic5": "industrial five-corner set", "spectra_pvt_ttgate": "TT-gated full verification",
+        "spectra_pvt_prior5": "prior-ranked five conditions"}
 REF = "spectra"
 MISSING = r"\textbf{??}"
 
