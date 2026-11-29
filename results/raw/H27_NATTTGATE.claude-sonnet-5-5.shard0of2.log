@@ -65,3 +65,9 @@ classical_tpe@claude-sonnet-5-5 H-latch-01                         s0 budget_exh
 classical_tpe@claude-sonnet-5-5 H-latch-02                         s0 budget_exhausted   tt=True pvt=False calls=0 sims=300 $0.00 85s
 ado_llm@claude-sonnet-5-5 H-latch-01                         s1 budget_exhausted   tt=True pvt=False calls=2 sims=300 $0.04 111s
 glova@claude-sonnet-5-5 H-latch-02                         s0 budget_exhausted   tt=True pvt=False calls=1 sims=300 $0.02 108s
+ado_llm@claude-sonnet-5-5 H-latch-02                         s1 budget_exhausted   tt=True pvt=True calls=2 sims=300 $0.04 247s
+glova@claude-sonnet-5-5 H-vco-00                           s0 budget_exhausted   tt=True pvt=False calls=1 sims=300 $0.02 1124s
+classical_tpe@claude-sonnet-5-5 H-vco-00                           s0 budget_exhausted   tt=True pvt=False calls=0 sims=300 $0.00 1124s
+ado_llm@claude-sonnet-5-5 H-vco-00                           s1 budget_exhausted   tt=True pvt=False calls=5 sims=300 $0.07 1379s
+glova@claude-sonnet-5-5 H-vco-01                           s0 budget_exhausted   tt=True pvt=False calls=1 sims=300 $0.02 1508s
+classical_tpe@claude-sonnet-5-5 H-vco-01                           s0 budget_exhausted   tt=True pvt=False calls=0 sims=300 $0.00 1389s
