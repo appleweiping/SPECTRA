@@ -319,8 +319,13 @@ def main():
                     help="how the design-program sandbox finds forbidden constructs (spectra/agent/sandbox_worker.py): "
                          "'regex' (default; the pre-registered matrices) or 'ast' (syntax tree; no false positives on "
                          "strings and comments)")
+    ap.add_argument("--baseline-pvt", choices=("exchange", "fixed3"), default="exchange",
+                    help="corner protocol of the external fixed-topology rows on robust tasks: 'exchange' (default; the "
+                         "shared protocol of every matrix) or 'fixed3' (exploratory study: fixed screening set, "
+                         "failures never promoted)")
     a = ap.parse_args()
     os.environ["SPECTRA_SANDBOX_CHECK"] = a.sandbox_check     # inherited by every cell and sandbox subprocess
+    os.environ["SPECTRA_BASELINE_PVT"] = a.baseline_pvt
     if _ngspice_version() is None:        # every cell would crash at its first simulation and be recorded as a crash
         raise SystemExit("ERROR: ngspice not found (install it or set SPECTRA_NGSPICE); no cells were run")
     tasks = [json.loads(l) for l in open(a.tasks)]
@@ -372,6 +377,8 @@ def main():
                 "cell_timeout_s": CELL_TIMEOUT_S, "cell_max_rss_mb": CELL_MAX_RSS_MB}
     if a.sandbox_check != "regex":        # recorded only when it differs from the pre-registered default
         run_info["sandbox_check"] = a.sandbox_check
+    if a.baseline_pvt != "exchange":
+        run_info["baseline_pvt"] = a.baseline_pvt
 
     def do(job):
         m, tag, t, s, out = job

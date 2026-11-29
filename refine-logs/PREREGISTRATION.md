@@ -122,3 +122,15 @@ Written after the held-out suite was generated and before any method was run on 
   the tree check (`AG_FIX_AST`); the comparison table uses it, and the regex-check SPECTRA row from
   `AG_FIX` is reported next to it in the appendix. The baseline rows run no design programs and are not
   affected.
+
+## Addendum C (2026-11-29 09:40, during the held-out runs): exploratory corner-protocol study
+
+* **Question.** Every external fixed-topology row runs the shared corner protocol (the generic part of
+  SPECTRA's corner exchange). How much of their robust-task closure does that protocol provide?
+* **Design.** `H27_NATPVT`: the nine external fixed-topology rows on the 35 robust held-out tasks, seeds 0
+  and 1, with `--baseline-pvt fixed3`: the fixed screening set of SPECTRA's `spectra_pvt_fixed3` ablation
+  (TT, ss/125 C/1.8 V, ff/-40 C/1.8 V), acceptance by the same early-exit oracle, failing conditions
+  never added to the active set. Paired with the same rows, tasks and seeds of `H27_FIX`, and with
+  `spectra_pvt_fixed3` versus SPECTRA in `H27_FIXABL_P`, this gives a 2x2 comparison (row x protocol).
+* **Status.** Exploratory: not part of the pre-registered win rule; reported with its own paired tests.
+  The default (`exchange`) code path is unchanged for every other matrix.

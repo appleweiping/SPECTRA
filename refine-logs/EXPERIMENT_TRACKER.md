@@ -13,3 +13,4 @@
 | H27_MC | Analysis | mismatch yield | PVT-closed designs, 100 Pelgrom samples | held-out robust | yield | MUST | after H27_FIX | scripts/mc_yield_h27.py |
 | AG_FIX | Transfer | third-party benchmark | all 10 fixed-topology rows, 3 seeds | AnalogGym amplifiers (31 certified tasks over 16 topologies, 15 robust) | closure, PVT | MUST | running (6 worker shards) | post-freeze addition, native paths verified unchanged |
 | AG_FIX_AST | Transfer | third-party benchmark | SPECTRA with the syntax-tree sandbox check, 3 seeds | AnalogGym amplifiers (same 31 tasks) | closure, PVT | MUST | running | replaces the AG_FIX SPECTRA row in the table (Addendum B); frozen row in the appendix |
+| H27_NATPVT | Analysis | corner protocol | 9 external fixed-topology rows with the fixed screening set, seeds 0-1 | 35 robust held-out tasks | PVT closure, units | SHOULD | starting | exploratory (Addendum C); paired with H27_FIX and spectra_pvt_fixed3 |
