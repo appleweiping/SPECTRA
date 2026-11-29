@@ -53,3 +53,16 @@ direct@claude-opus-5-5 H-tia-03                           s0 success            
 spectra@claude-opus-5-5 H-cmirror-03                       s0 success            tt=True pvt=None calls=4 sims=16 $0.28 81s
 direct@claude-opus-5-5 H-cmirror-03                       s0 success            tt=True pvt=None calls=3 sims=3 $0.19 77s
 direct@claude-opus-5-5 H-cmirror-04                       s0 success            tt=True pvt=None calls=1 sims=1 $0.19 86s
+84 runs to do
+direct@claude-opus-5-5 H-cmirror-00                       s0 success            tt=True pvt=True calls=1 sims=46 $0.11 54s
+/usr/local/lib/python3.13/site-packages/cma/s.py:17: UserWarning: Could not import matplotlib.pyplot, therefore ``cma.plot()`` etc. is not available
+  _warnings.warn('Could not import matplotlib.pyplot, therefore'
+spectra@claude-opus-5-5 H-cmirror-04                       s0 success            tt=True pvt=None calls=9 sims=23 $1.17 77s
+/usr/local/lib/python3.13/site-packages/cma/s.py:17: UserWarning: Could not import matplotlib.pyplot, therefore ``cma.plot()`` etc. is not available
+  _warnings.warn('Could not import matplotlib.pyplot, therefore'
+spectra@claude-opus-5-5 H-ldo-00                           s0 crash              tt=False pvt=False calls=None sims=None $0.00 800s
+direct@claude-opus-5-5 H-amp-00                           s0 budget_exhausted   tt=True pvt=False calls=12 sims=147 $3.24 1218s
+/usr/local/lib/python3.13/site-packages/cma/s.py:17: UserWarning: Could not import matplotlib.pyplot, therefore ``cma.plot()`` etc. is not available
+  _warnings.warn('Could not import matplotlib.pyplot, therefore'
+direct@claude-opus-5-5 H-ldo-01                           s0 budget_exhausted   tt=True pvt=False calls=12 sims=147 $2.93 1394s
+spectra@claude-opus-5-5 H-ldo-02                           s0 success            tt=True pvt=True calls=6 sims=459 $1.81 881s
