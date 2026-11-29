@@ -24,6 +24,10 @@ Format follows "Datasheets for Datasets" (Gebru et al.). Machine-readable metada
   tasks and two near-frontier (tier-3) nominal tasks per family, generated with seed 2027 after the
   method freeze from archive points not used by v1 (`data/bench/heldout_manifest.json` lists the
   frozen commit, digests and any slot that failed certification).
+- **Held-out construction rules.** Every held-out reference lies at least 0.10 (RMS distance in
+  normalised variable space) from every v1 reference of the same template; every task constrains
+  its family's defining metric; uncertifiable slots are listed in `slots_failed`, never replaced.
+  Application-circuit archives concentrate at small closed-loop gains, which the targets inherit.
 - **Labels / certificates.** Each certified task has an executable reference design (hidden from
   agents) that passes every constraint on TT or on all 45 conditions when re-simulated with
   ngspice-42 and the SKY130 BSIM4 models shipped in `pdk/sky130`.

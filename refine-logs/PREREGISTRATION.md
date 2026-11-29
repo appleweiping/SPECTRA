@@ -58,3 +58,29 @@ recorded and are re-run (`FAILED_TAGS` deferral).
 * SPECTRA not ahead of the strongest baseline on the primary endpoint with Holm p < 0.05 is reported as
   such in the main text, with the per-family breakdown in the appendix.
 * Any ablation arm that matches or beats the full method is reported unchanged.
+
+## Addendum A (2026-11-29, before any held-out run): suite generation and pre-launch audit
+
+Written after the held-out suite was generated and before any method was run on it.
+
+* **Generator defects fixed during generation.** Robust band-pass filters used the low-pass corner
+  `fc` as a core target; robust `q` ranges were centred on one worst-case value instead of spanning
+  the corner spread; robust signed windows (`vout_offset`) were clamped into an impossible
+  0.2-1.6 V range; integrators and summing/difference amplifiers were not constrained on their
+  defining transfer (`f_unity`, `a1`/`a2`); a robust comparator silently lost its delay target.
+  The generator now constrains every family's defining metrics and rejects an attempt otherwise.
+  Successful slots are deterministic per family and were re-derived with the final generator.
+* **Distance to SPECTRA-Bench v1.** The v1 exclusion compared refined designs with archive rows and
+  never fired; several held-out references lay within 0.05 (normalised RMS distance) of v1
+  references, some of them development tasks. Every held-out reference must now lie at least 0.10
+  from every v1 reference of the same template (archive nearest-neighbour spacing is about 0.14);
+  each task records its distance and the manifest reports the minimum.
+* **Failed slots.** Slots that cannot be certified after 12 attempts are listed in the manifest's
+  `slots_failed` and not replaced (one robust cascode-amplifier slot: its reference leaves the
+  0.2-1.6 V output window at some condition).
+* **Corner-mechanism ablations** run on `data/bench/heldout_sizing_robust.jsonl` (the robust rows of
+  the fixed-topology view), written by the same merge step and hashed in the manifest.
+* **Statistics clarifications.** Holm families are the external baselines of a track; SPECTRA-min
+  and the ablation arms are tested in their own families. The co-primary PVT endpoint uses the same
+  per-task Wilcoxon procedure on robust tasks with its own Holm family. TT and PVT intervals resample
+  templates. Ablations are paired with the same seeds of the main-matrix SPECTRA cells.
