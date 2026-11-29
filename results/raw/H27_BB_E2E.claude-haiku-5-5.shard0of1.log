@@ -112,3 +112,16 @@ direct@claude-haiku-5-5 H-latch-04                         s0 budget_exhausted  
   _warnings.warn('Could not import matplotlib.pyplot, therefore'
 /usr/local/lib/python3.13/site-packages/cma/s.py:17: UserWarning: Could not import matplotlib.pyplot, therefore ``cma.plot()`` etc. is not available
   _warnings.warn('Could not import matplotlib.pyplot, therefore'
+direct@claude-haiku-5-5 H-vco-01                           s0 budget_exhausted   tt=True pvt=False calls=12 sims=57 $0.06 1107s
+direct@claude-haiku-5-5 H-vco-02                           s0 success            tt=True pvt=True calls=2 sims=92 $0.01 935s
+/usr/local/lib/python3.13/site-packages/cma/s.py:17: UserWarning: Could not import matplotlib.pyplot, therefore ``cma.plot()`` etc. is not available
+  _warnings.warn('Could not import matplotlib.pyplot, therefore'
+spectra@claude-haiku-5-5 H-vco-00                           s0 budget_exhausted   tt=True pvt=False calls=12 sims=594 $0.07 2259s
+spectra@claude-haiku-5-5 H-vco-01                           s0 success            tt=True pvt=True calls=4 sims=429 $0.04 2111s
+direct@claude-haiku-5-5 H-vco-00                           s0 success            tt=True pvt=True calls=11 sims=236 $0.07 2278s
+spectra@claude-haiku-5-5 H-vco-04                           s0 declared_infeasible tt=False pvt=None calls=2 sims=10 $0.01 218s
+spectra@claude-haiku-5-5 H-filter-00                        s0 success            tt=True pvt=True calls=3 sims=45 $0.03 261s
+spectra@claude-haiku-5-5 H-vco-02                           s0 budget_exhausted   tt=True pvt=False calls=12 sims=598 $0.05 2359s
+direct@claude-haiku-5-5 H-vco-04                           s0 budget_exhausted   tt=False pvt=None calls=12 sims=9 $0.05 483s
+direct@claude-haiku-5-5 H-filter-00                        s0 success            tt=True pvt=True calls=1 sims=46 $0.04 363s
+spectra@claude-haiku-5-5 H-vco-03                           s0 budget_exhausted   tt=False pvt=None calls=12 sims=173 $0.07 1556s
