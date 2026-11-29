@@ -204,3 +204,4 @@ spectra_pvt_fullgrid@claude-sonnet-5-5 H-opamp_app-01                     s2 bud
 spectra_pvt_fixed3@claude-sonnet-5-5 H-opamp_app-00                     s2 budget_exhausted   tt=True pvt=False calls=7 sims=298 $0.14 162s
 spectra_pvt_fixed3@claude-sonnet-5-5 H-opamp_app-02                     s2 success            tt=True pvt=True calls=2 sims=160 $0.05 56s
 spectra_randorder@claude-sonnet-5-5 H-opamp_app-02                     s2 success            tt=True pvt=True calls=3 sims=124 $0.09 76s
+run_bench pass 1 exited with code 0
