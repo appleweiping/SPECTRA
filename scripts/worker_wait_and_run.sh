@@ -24,7 +24,9 @@ for try in $(seq 1 15); do
   echo "manifest found but tasks file '$4' is not on $BRANCH yet ($(date -u +%H:%M)); waiting"; sleep 120
   git fetch -q origin "$BRANCH" || true
 done
-git checkout -q -B "$BRANCH" FETCH_HEAD
+# -f: cells this worker pushed earlier stay untracked in this clone (worker_shard.sh pushes from a temporary
+# index), and on a restart they are identical to the branch copies the checkout brings in.
+git checkout -q -f -B "$BRANCH" FETCH_HEAD || { echo "ERROR: could not check out $BRANCH at FETCH_HEAD" >&2; exit 1; }
 if [ ! -s "$4" ]; then
   echo "ERROR: tasks file '$4' is missing or empty after checking out $(git rev-parse --short HEAD)" >&2
   exit 1

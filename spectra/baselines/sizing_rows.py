@@ -370,9 +370,8 @@ def from_units(row, u, vars_=None):
 def tpe(row, budget, seed, starts=(), vars_=None, tag="tpe", warm=False):
     """Optuna TPE over ``vars_`` (default: all raw variables); budget in condition units.
 
-    ``warm`` adds the history points inside ``vars_`` to the study as completed trials with their effective score,
-    except points scored only on an earlier active set, and skips starts that were already simulated
-    (search step or verification) on the current active set."""
+    ``warm`` adds the history points inside ``vars_`` to the study as completed trials with their effective score
+    and skips starts that were already simulated (search step or verification) on the current active set."""
     import optuna
     optuna.logging.set_verbosity(optuna.logging.WARNING)
     vars_ = vars_ or row.vars
@@ -387,8 +386,9 @@ def tpe(row, budget, seed, starts=(), vars_=None, tag="tpe", warm=False):
         for h in row.history:
             if active <= row.simulated_on(h):
                 known.append(h[0])
-            elif h[2].checks:          # scored only on an earlier active set: not comparable with new trials
-                continue
+            # Points scored on an earlier, smaller active set stay in the study with their effective score,
+            # as they would in one persistent study; dropping them would erase the search memory at every
+            # promotion of a failing condition.
             params = {v.name: h[0][v.name] for v in vars_}
             if all((int(v.lo) <= params[v.name] <= int(v.hi)) if v.integer else (v.lo <= params[v.name] <= v.hi)
                    for v in vars_):
