@@ -28,8 +28,8 @@ We present \bench (Figure~\ref{fig:overview}). Our core idea is that every certi
 \node[bbox, right=0.42cm of exp] (ref) {\textbf{Refinement}\\toward the Pareto front};
 \node[bbox, right=0.42cm of ref] (tgt) {\textbf{Targets}\\tier margin, worst case if robust};
 \node[bbox, right=0.42cm of tgt] (cert) {\textbf{Certificate}\\reference passes on re-simulation};
-\node[ebox, below=0.95cm of tpl] (task) {\textbf{Task view}\\end to end or fixed topology};
-\node[ebox, right=0.42cm of task] (meth) {\textbf{Method}\\at most 12 model calls};
+\node[ebox, below=1.05cm of tpl] (task) {\textbf{Task view}\\end to end or fixed topology};
+\node[ebox, right=0.42cm of task] (meth) {\textbf{Method}\\at most \BudgetCalls{} model calls};
 \node[ebox, right=0.42cm of meth] (eval) {\textbf{Locked evaluator}\\charges condition units};
 \node[ebox, right=0.42cm of eval] (ver) {\textbf{Verifier}\\TT or all \NPVT{} conditions};
 \node[ebox, right=0.42cm of ver] (stat) {\textbf{Statistics}\\pre-registered, per task};
@@ -50,8 +50,8 @@ We present \bench (Figure~\ref{fig:overview}). Our core idea is that every certi
 
 Our contributions are:
 \begin{itemize}[leftmargin=*,topsep=1pt,itemsep=1pt]
-\item \textbf{Certified tasks with a held-out split} (Section~\ref{sec:bench}). \bench~v1 has \NTasksTotal{} tasks, \NCertified{} of them certified. \benchH has \NHeld{} certified tasks, \NHeldRobust{} of them robust and certified on all \NPVT{} conditions, generated after the method freeze with every reference at least 0.10 (normalized RMS distance) from every v1 reference on its template, and a manifest of commits and digests.
-\item \textbf{A strict evaluation harness} (Section~\ref{sec:harness}). It charges simulation in condition units through the locked evaluator, caps each run at 12 model calls, re-simulates every answer with an independent verifier and tests differences per task with pre-registered statistics. Every model-based method sees the same task context, and every baseline but the end-to-end AnalogCoder-style generator shares one corner protocol.
+\item \textbf{Certified tasks with a held-out split} (Section~\ref{sec:bench}). \bench~v1 has \NTasksTotal{} tasks, \NCertified{} of them certified. \benchH has \NHeld{} certified tasks, \NHeldRobust{} of them robust and certified on all \NPVT{} conditions, generated after the method freeze with every reference at least \VOneMinDist{} (normalized RMS distance) from every v1 reference on its template, and a manifest of commits and digests.
+\item \textbf{A strict evaluation harness} (Section~\ref{sec:harness}). It charges simulation in condition units through the locked evaluator, caps each run at \BudgetCalls{} model calls, re-simulates every answer with an independent verifier and tests differences per task with pre-registered statistics. Every model-based method sees the same task context, and every baseline but the end-to-end AnalogCoder-style generator shares one corner protocol.
 \item \textbf{A twelve-method study} (Sections~\ref{sec:harness} and~\ref{sec:results}). Nine clean-room re-implementations of published frameworks, two classical optimizers and the \sys reference agent, with three seeds on both views of \benchH and, for the fixed-topology rows, on an AnalogGym transfer suite added after the freeze.
 \end{itemize}
 % Findings sentence: written from the pre-registered tests after the held-out matrices finish (Section~\ref{sec:results}).

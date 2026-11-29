@@ -19,7 +19,7 @@
 
 \begin{proposition}[Oracle cost]
 \label{prop:cost}
-Let a candidate violate a nonempty set $F$ of the $n$ unsimulated conditions and let $r_\pi$ be the rank of the first violated condition under order $\pi$. The oracle simulates $\min\{n,\,b\lceil r_\pi/b\rceil\}\le r_\pi+b-1$ conditions before rejecting the candidate and exactly $n$ before accepting a feasible one. For a uniformly random order, $\mathbb{E}[r_\pi]=(n+1)/(|F|+1)$.
+Let a candidate violate a nonempty set $F$ of the $n$ unsimulated conditions and let $r_\pi$ be the rank of the first violated condition under order $\pi$. The oracle simulates at most $b\lceil r_\pi/b\rceil\le r_\pi+b-1$ conditions before rejecting the candidate and exactly $n$ before accepting a feasible one. For a uniformly random order, $\mathbb{E}[r_\pi]=(n+1)/(|F|+1)$.
 \end{proposition}
 
 \begin{proposition}[Finite termination]
@@ -33,7 +33,6 @@ Proposition~\ref{prop:cost} explains why the corner protocol shared by the basel
 \label{app:analoggym}
 
 \textbf{Sources.} The circuits are the three-stage amplifiers of AnalogGym~\cite{li2024analoggym} (BSD-3-Clause). Their netlists, design-variable files and the two reference testbenches are vendored unchanged with the upstream license; one upstream netlist file is empty and is skipped. Per-circuit load capacitance, bias-current range, special device ranges and starting targets are taken as numbers from the AnalogGym-Opt configurations~\cite{li2026analoggymopt} (MIT); no files are copied from that repository. The tasks use the SKY130 model subset of our repository, which defines the same device subcircuits and the same five process corners as the native tasks.
-% TODO-MACRO: NGymTasks, NGymTopologies, NGymRobust (see main.tex); counts also in data/bench/analoggym_sizing_tasks.jsonl.
 
 \textbf{Testbench changes.} Each condition gets its own deck with the condition's supply and the deck's input common mode of $0.25\,V_{DD}$. Gain, unity-gain bandwidth and phase margin are computed from the complex loop response at 50 points per decade, with the phase unwrapped and the DC gain read at 0.01\,Hz. Because a Bode margin can look healthy for an internally unstable loop, the follower transient also runs whenever phase margin is needed, and phase margin is undefined if the follower keeps oscillating. CMRR and PSRR are positive rejection ratios at 0.1\,Hz, power is the supply current times $V_{DD}$ including the bias branch, and settling is the time after each edge from which the follower output stays within 1\% of the step around its settled value.
 
