@@ -56,7 +56,10 @@ commit_on() {   # print a commit that adds this worker's new or changed files on
   GIT_INDEX_FILE="$idx" git read-tree "$1" || { rm -rf "$(dirname "$idx")"; return 1; }
   # Copy only the entries that differ from the checked-out commit, as already hashed into SEEN_IDX, leaving out
   # the temporary files of atomic writes (*.tmp<pid>_<thread>, renamed into place a moment later).
+  # Only this worker's own paths are ever pushed: if HEAD moved during the run, other files would differ from it
+  # and would otherwise revert newer versions on the branch tip.
   GIT_INDEX_FILE="$SEEN_IDX" git diff-index --cached --name-only -z HEAD | { grep -zv '\.tmp[0-9]' || true; } |
+    { grep -zE "^(results/raw/${EXP}/|${LOG}\$|data/llm_cache/)" || true; } |
     GIT_INDEX_FILE="$SEEN_IDX" xargs -0 -r git --literal-pathspecs ls-files -s -z -- |
     GIT_INDEX_FILE="$idx" git update-index -z --index-info
   rc=$?

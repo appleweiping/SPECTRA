@@ -171,6 +171,26 @@ def main():
         lines += [f"\\newcommand{{\\VOneMinDist}}{{{num(md.get('rule'), 2)}}}",
                   f"\\newcommand{{\\VOneMinDistAchieved}}{{{num(md.get('min'), 3)}}}",
                   f"\\newcommand{{\\VOneMedianDist}}{{{num(md.get('median'), 2)}}}"]
+    try:   # spacing of the exploration archives behind the held-out slots (normalised RMS distance)
+        import numpy as np
+        from scripts.build_heldout import SLOTS_H, _unit
+        from scripts.build_bench import EXP as ARCH
+        sp = []
+        for slots in SLOTS_H.values():
+            for tag, _, _ in slots:
+                X = np.array([_unit(tag.split("@")[0], json.loads(l)["x"]) for l in open(ARCH / f"{tag}.jsonl")
+                              if l.strip()])
+                if len(X) < 3:
+                    continue
+                X = X[np.random.default_rng(0).choice(len(X), min(len(X), 600), replace=False)]
+                D = np.sqrt(((X[:, None] - X[None]) ** 2).mean(-1))
+                np.fill_diagonal(D, np.inf)
+                sp.append(float(np.median(D.min(1))))
+        lines += [f"\\newcommand{{\\ArchiveNNSpacing}}{{{num(float(np.median(sp)), 3)}}}",
+                  f"\\newcommand{{\\ArchiveNNSpacingMin}}{{{num(min(sp), 2)}}}",
+                  f"\\newcommand{{\\ArchiveNNSpacingMax}}{{{num(max(sp), 2)}}}"]
+    except (OSError, ImportError, ValueError):
+        pass
     gym = tasks("analoggym_sizing_tasks.jsonl")
     lines += [
         f"\\newcommand{{\\NGymTasks}}{{{len(gym) or MISSING}}}",
