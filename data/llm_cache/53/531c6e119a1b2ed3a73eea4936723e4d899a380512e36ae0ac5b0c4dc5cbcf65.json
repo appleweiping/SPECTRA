@@ -1,0 +1,1 @@
+{"text": "{\"bounds\": {\"Wn\": [0.6, 1.5], \"Wnf\": [1.5, 4.0], \"Wp\": [0.42, 1.2], \"Wpf\": [0.8, 3.0], \"Wi\": [1.5, 8.0]}, \"params\": {\"Wn\": 0.85, \"Wnf\": 2.3, \"Wp\": 0.6, \"Wpf\": 1.6, \"Wi\": 4.0}}", "model": "claude-haiku-5-5", "seconds": 8.78, "input_tokens": 4315, "output_tokens": 979, "cost_usd": 0.0013523, "reported_models": ["claude-haiku-5-5"]}

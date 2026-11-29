@@ -1,0 +1,1 @@
+{"text": "{\"bounds\": {\"Wp\": [1.8, 3.5], \"Wn\": [0.8, 1.5], \"Wc\": [5.5, 10], \"Wcp\": [2.0, 3.2], \"L\": [0.15, 0.17]}, \"params\": {\"Wp\": 2.6, \"Wn\": 1.057, \"Wc\": 7.6, \"Wcp\": 2.25, \"L\": 0.1545}}", "model": "claude-sonnet-5-5", "seconds": 5.83, "input_tokens": 4048, "output_tokens": 138, "cost_usd": 0.017568, "reported_models": ["claude-sonnet-5-5"]}

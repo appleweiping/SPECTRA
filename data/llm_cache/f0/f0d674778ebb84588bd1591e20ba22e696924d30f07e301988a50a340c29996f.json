@@ -1,0 +1,1 @@
+{"text": "{\"bounds\": {\"Wn\": [0.42, 4], \"Wnf\": [0.8, 12], \"Wp\": [0.42, 8], \"Wpf\": [1, 24], \"Wi\": [0.42, 2]}, \"params\": {\"Wn\": 1.0, \"Wnf\": 3.0, \"Wp\": 2.0, \"Wpf\": 6.0, \"Wi\": 0.5}}", "model": "claude-opus-5-5", "seconds": 9.85, "input_tokens": 3419, "output_tokens": 346, "cost_usd": 0.034264, "reported_models": ["claude-opus-5-5"]}
