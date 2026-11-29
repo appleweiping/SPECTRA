@@ -117,3 +117,8 @@ classical_random@claude-sonnet-5-5 H-latch-04                         s0 budget_
 classical_random@claude-sonnet-5-5 H-latch-03                         s1 budget_exhausted   tt=False pvt=None calls=0 sims=300 $0.00 112s
 classical_random@claude-sonnet-5-5 H-latch-04                         s1 budget_exhausted   tt=False pvt=None calls=0 sims=300 $0.00 103s
 classical_random@claude-sonnet-5-5 H-vco-00                           s0 budget_exhausted   tt=True pvt=False calls=0 sims=299 $0.00 1403s
+classical_random@claude-sonnet-5-5 H-vco-01                           s0 budget_exhausted   tt=True pvt=False calls=0 sims=296 $0.00 1626s
+classical_random@claude-sonnet-5-5 H-vco-00                           s2 budget_exhausted   tt=True pvt=False calls=0 sims=297 $0.00 1629s
+classical_random@claude-sonnet-5-5 H-vco-01                           s1 budget_exhausted   tt=True pvt=False calls=0 sims=296 $0.00 1819s
+classical_random@claude-sonnet-5-5 H-vco-01                           s2 budget_exhausted   tt=True pvt=False calls=0 sims=300 $0.00 1987s
+classical_random@claude-sonnet-5-5 H-vco-00                           s1 budget_exhausted   tt=True pvt=False calls=0 sims=298 $0.00 2023s
