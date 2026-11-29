@@ -38,3 +38,4 @@ atlas@claude-sonnet-5-5 H-opamp_app-04                     s0 success           
 classical_tpe@claude-sonnet-5-5 H-opamp_app-02                     s1 budget_exhausted   tt=True pvt=False calls=0 sims=300 $0.00 158s
 atlas@claude-sonnet-5-5 H-opamp_app-02                     s0 budget_exhausted   tt=True pvt=False calls=0 sims=299 $0.00 166s
 classical_tpe@claude-sonnet-5-5 H-opamp_app-04                     s1 budget_exhausted   tt=False pvt=None calls=0 sims=300 $0.00 135s
+run_bench pass 1 exited with code 0
