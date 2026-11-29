@@ -55,3 +55,4 @@ genbo@claude-sonnet-5-5 H-opamp_app-02                     s1 success           
 direct@claude-sonnet-5-5 H-opamp_app-02                     s0 budget_exhausted   tt=True pvt=False calls=12 sims=147 $0.84 657s
 genbo@claude-sonnet-5-5 H-opamp_app-04                     s1 budget_exhausted   tt=False pvt=None calls=12 sims=109 $0.55 454s
 direct@claude-sonnet-5-5 H-opamp_app-04                     s0 budget_exhausted   tt=False pvt=None calls=12 sims=12 $0.70 551s
+run_bench pass 1 exited with code 0
