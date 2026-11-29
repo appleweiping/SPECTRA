@@ -53,3 +53,16 @@ direct@claude-haiku-5-5 H-ldo-00                           s0 budget_exhausted  
 spectra@claude-haiku-5-5 H-ldo-00                           s0 budget_exhausted   tt=False pvt=False calls=12 sims=78 $0.10 772s
 spectra@claude-haiku-5-5 H-ldo-01                           s0 budget_exhausted   tt=False pvt=False calls=12 sims=72 $0.09 643s
 direct@claude-haiku-5-5 H-cmirror-04                       s0 budget_exhausted   tt=False pvt=None calls=12 sims=10 $0.11 985s
+direct@claude-haiku-5-5 H-tia-04                           s0 budget_exhausted   tt=False pvt=None calls=12 sims=12 $0.22 1825s
+direct@claude-haiku-5-5 H-ldo-02                           s0 budget_exhausted   tt=True pvt=False calls=12 sims=147 $0.06 546s
+direct@claude-haiku-5-5 H-ldo-01                           s0 budget_exhausted   tt=False pvt=False calls=12 sims=12 $0.11 1067s
+spectra@claude-haiku-5-5 H-ldo-02                           s0 budget_exhausted   tt=False pvt=False calls=12 sims=81 $0.09 741s
+spectra@claude-haiku-5-5 H-ldo-03                           s0 budget_exhausted   tt=False pvt=None calls=12 sims=55 $0.10 800s
+spectra@claude-haiku-5-5 H-ldo-04                           s0 budget_exhausted   tt=False pvt=None calls=12 sims=68 $0.09 708s
+direct@claude-haiku-5-5 H-ldo-03                           s0 budget_exhausted   tt=False pvt=None calls=12 sims=11 $0.11 1006s
+/usr/local/lib/python3.13/site-packages/cma/s.py:17: UserWarning: Could not import matplotlib.pyplot, therefore ``cma.plot()`` etc. is not available
+  _warnings.warn('Could not import matplotlib.pyplot, therefore'
+direct@claude-haiku-5-5 H-ldo-04                           s0 budget_exhausted   tt=False pvt=None calls=12 sims=11 $0.10 951s
+spectra@claude-haiku-5-5 H-ref-00                           s0 budget_exhausted   tt=False pvt=False calls=12 sims=27 $0.14 1141s
+spectra@claude-haiku-5-5 H-ref-01                           s0 budget_exhausted   tt=True pvt=False calls=12 sims=511 $0.11 1071s
+spectra@claude-haiku-5-5 H-ref-02                           s0 budget_exhausted   tt=False pvt=False calls=12 sims=72 $0.09 743s
