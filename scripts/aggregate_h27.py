@@ -43,6 +43,10 @@ MATRICES = {
     "fixabl_p3": dict(exp="H27_FIXABL_P", tasks=ROB, seeds="0,1,2", model=SONNET,
                       methods="spectra:H27_FIX,spectra_noguard,spectra_randorder,spectra_noforecast,"
                               "spectra_pvt_fixed3,spectra_pvt_fullgrid"),
+    # Addendum E: corner exchange against every static or gated protocol (own Holm family of four comparators).
+    "fixabl_pE": dict(exp="H27_FIXABL_P", tasks=ROB, seeds="0,1,2", model=SONNET,
+                      methods="spectra:H27_FIX,spectra_pvt_fixed3,spectra_pvt_classic5,spectra_pvt_ttgate,"
+                              "spectra_pvt_fullgrid"),
     # Addendum D: uniform random search as a difficulty floor, outside the pre-registered Holm family.
     "fix_floor": dict(exp="H27_FIX", tasks=SIZ, seeds="0,1,2", model=SONNET, methods="spectra,classical_random"),
     "e2eabl": dict(exp="H27_E2EABL", tasks=E2E, seeds="0", model=SONNET,

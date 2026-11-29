@@ -237,6 +237,7 @@ def main():
                          ("BbEteOpus", "h27_bb_e2e_opus_summary"), ("BbFtSonnet", "h27_bb_ft_sonnet_summary"),
                          ("BbEteSonnet", "h27_bb_e2e_sonnet_summary"), ("Gym", "h27_ag_fix_summary"), ("FixAblThree", "h27_fixabl_a3_summary"),
                          ("PvtAblThree", "h27_fixabl_p3_summary"), ("FixFloor", "h27_fix_floor_summary"),
+                         ("PvtAblE", "h27_fixabl_pE_summary"),
                          ("GymRegex", "h27_ag_fix_regex_summary")):
         summ = load(name)
         emit_summary(lines, prefix, summ, a.allow_incomplete)
@@ -277,7 +278,13 @@ def main():
             a_ = ALIASES.get(m, macro_name(m))
             ok = r.get("complete")
             for key, val in (("Exchange", r.get("pvt_exchange")), ("Fixed", r.get("pvt_fixed3")),
-                             ("Full", r.get("pvt_fullgrid"))):
+                             ("Full", r.get("pvt_fullgrid")), ("Classic", r.get("pvt_classic5")),
+                             ("TTGate", r.get("pvt_ttgate"))):
+                if key in ("Classic", "TTGate"):
+                    if f"cells_{key.lower().replace('classic', 'classic5')}" in r or val is not None:
+                        done_ = r.get("complete_classic5" if key == "Classic" else "complete_ttgate")
+                        lines.append(f"\\newcommand{{\\Proto{a_}{key}}}{{{pct(val) if val is not None and done_ else MISSING}}}")
+                    continue
                 if val is not None or key != "Full":
                     lines.append(f"\\newcommand{{\\Proto{a_}{key}}}{{{(pct(val) if val is not None and ok else MISSING)}}}")
             d_ = r.get("delta")       # percentage points, without a percent sign
