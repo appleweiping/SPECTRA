@@ -77,3 +77,11 @@
   it predicts no violation anywhere and the oracle falls back to the prior order. Reading: corner
   exchange's benefit comes mostly from early exit and the lazily grown active set, not from the forecast;
   the paper must not credit the forecast for the cheap rejections. Final numbers from the full run.
+- 2026-11-29 20:10: final corner-forecast evaluation (100 TT-passing robust designs from H27_FIX, stratified by
+  task; 59 fail some condition). Early exit in prior order reaches the first failing condition after 3.5
+  simulations (random 3.8, full sweep 44). With 2/4/8 observed conditions the forecast order needs 3.2/2.7/2.1
+  simulations against 3.4/3.3/2.8 for the prior on the same held-out set; Spearman 0.39/0.58/0.74; top-3 recall
+  of the worst condition 25/31/52%; the forecast predicts no violation anywhere in 72/60/53% of cases. This
+  corrects the interim note above: the forecast orders better than the prior from 4 observed conditions on, but
+  the closure-level ablations (no forecast, random order) show no significant effect, so it makes rejections
+  somewhat cheaper without changing which tasks close.
