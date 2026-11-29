@@ -1,0 +1,16 @@
+177 runs to do
+/usr/local/lib/python3.13/site-packages/cma/s.py:17: UserWarning: Could not import matplotlib.pyplot, therefore ``cma.plot()`` etc. is not available
+  _warnings.warn('Could not import matplotlib.pyplot, therefore'
+/usr/local/lib/python3.13/site-packages/cma/s.py:17: UserWarning: Could not import matplotlib.pyplot, therefore ``cma.plot()`` etc. is not available
+  _warnings.warn('Could not import matplotlib.pyplot, therefore'
+spectra@claude-haiku-5-5 H-opamp-00                         s0 budget_exhausted   tt=True pvt=False calls=6 sims=298 $0.05 1059s
+anaflow@claude-haiku-5-5 H-opamp-00                         s0 budget_exhausted   tt=True pvt=False calls=4 sims=300 $0.01 1113s
+anaflow@claude-haiku-5-5 H-opamp-01                         s0 budget_exhausted   tt=True pvt=False calls=3 sims=298 $0.01 1302s
+/usr/local/lib/python3.13/site-packages/cma/s.py:17: UserWarning: Could not import matplotlib.pyplot, therefore ``cma.plot()`` etc. is not available
+  _warnings.warn('Could not import matplotlib.pyplot, therefore'
+autosizer@claude-haiku-5-5 H-opamp-00                         s0 budget_exhausted   tt=True pvt=False calls=4 sims=299 $0.01 1459s
+spectra@claude-haiku-5-5 H-opamp-01                         s0 budget_exhausted   tt=True pvt=False calls=8 sims=298 $0.05 1477s
+spectra@claude-haiku-5-5 H-opamp-02                         s0 success            tt=True pvt=True calls=3 sims=96 $0.02 421s
+anaflow@claude-haiku-5-5 H-opamp-02                         s0 budget_exhausted   tt=True pvt=False calls=3 sims=300 $0.01 538s
+autosizer@claude-haiku-5-5 H-opamp-02                         s0 budget_exhausted   tt=True pvt=False calls=4 sims=297 $0.01 426s
+autosizer@claude-haiku-5-5 H-opamp-01                         s0 budget_exhausted   tt=True pvt=False calls=4 sims=298 $0.02 1756s
