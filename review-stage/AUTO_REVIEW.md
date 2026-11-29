@@ -148,3 +148,26 @@ seeds than the main comparison; benchmark-paper framing still centred on the ref
 - External deposit of the protocol: needs the authors; the papers describe it as committed in the repository.
 ### Status
 Round 1 actions in progress; Round 2 after aggregation, on the full drafts with results.
+
+## Round 2 — full drafts with results (2026-11-29 ~19:45 UTC)
+### Assessment (Summary)
+Three independent LLM reviewers (fresh contexts, read-only) reviewed ICML, ICCAD and NeurIPS E&D drafts with
+results: 5/10 each (confidence 4/5), 6-7 reachable without new matrices. Every number checked matched the result
+files; all pre-registered endpoints were in the main text. Reports: `review-stage/round2_{icml,iccad,neurips}_reviewer.md`.
+Shared criticisms: (1) the comparators of corner exchange were weak (fixed screening set without supply extremes;
+SPECTRA's fixed-set arm ignores verified violations at inactive conditions; full grid not gated on TT); (2) the
+transfer of the exchange to other searchers is significant for one external row only; (3) "level with" needs paired
+differences and intervals, and the template-level advantage shrinks to two rows without the flagged tasks; (4) the
+end-to-end ablation removes `lut.size`, not the program, and is single-seed; (5) rankings partly transfer between
+suites (Spearman 0.62); (6) secondary unfavourable results (AnalogGym with the frozen filter, per-family deficits,
+median units to close, Monte Carlo) belong in a sentence of the main text; (7) release items (licence, URL, Croissant).
+### Actions Taken
+- Addendum E: industrial five-corner set and TT-gated full verification, both scoring verified violations, for
+  SPECTRA (3 seeds) and GLOVA-, ADO-LLM-style and TPE (seeds 0-1); running.
+- New analyses: failing-condition frequencies (hot high-supply conditions fail most; median 20 of 44 fail),
+  suite rank correlation, all-pairs tests, tasks closed by no row or every row, template-level test without flagged
+  tasks, USD totals; final forecast evaluation (100 designs); Monte Carlo (five rows); sandbox secondary analysis
+  (253 cells, 17 gained / 16 lost).
+- Corrected stale interim notes in NARRATIVE_REPORT.md and CLAIMS_FROM_RESULTS.md.
+### Status
+Round 3 revision of all three papers after Addendum E completes.
