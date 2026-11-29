@@ -189,6 +189,40 @@ def backbone_table(allow_incomplete=False):
     (OUT / "backbone.tex").write_text("\n".join(lines) + "\n")
 
 
+FAMILY = {"opamp": "Op-amp", "amp": "Amp", "tia": "TIA", "cmirror": "Mirror", "ldo": "LDO", "ref": "Ref",
+          "comparator": "Comp.", "filter": "Filter", "vco": "VCO", "latch": "Latch", "schmitt": "Schmitt",
+          "opamp_app": "Op-amp app.", "analoggym_amp": "AnalogGym"}
+
+
+def family_table(s, fname, allow_incomplete=False):
+    """Closure (%) per family for every row; the best complete row of each family is bold."""
+    rows = s["rows"]
+    order = [REF] + [m for m in rows if m != REF]
+    fams = sorted({f for r in rows.values() for f in (r.get("by_family") or {})},
+                  key=lambda f: (list(FAMILY).index(f) if f in FAMILY else 99, f))
+    best = {f: bold_best([rows[m]["by_family"].get(f) for m in order if done(rows[m])]) for f in fams}
+    lines = incomplete_note(s) + ["\\begin{tabular}{l" + "r" * len(fams) + "}", "\\toprule",
+                                  " & ".join(["Method"] + [FAMILY.get(f, f) for f in fams]) + " \\\\",
+                                  "\\midrule"]
+    for m in order:
+        r = rows[m]
+        show = allow_incomplete or done(r)
+        cells = []
+        for f in fams:
+            v = (r.get("by_family") or {}).get(f)
+            if not show:
+                cells.append(MISSING)
+            elif v is None:
+                cells.append("--")
+            elif done(r) and best[f] is not None and abs(v - best[f]) < 1e-12:
+                cells.append(f"\\textbf{{{100 * v:.0f}}}")
+            else:
+                cells.append(f"{100 * v:.0f}")
+        lines.append(" & ".join([mark(NAME.get(m, m.replace("_", "\\_")), r)] + cells) + " \\\\")
+    lines += ["\\bottomrule", "\\end{tabular}"]
+    (OUT / fname).write_text("\n".join(lines) + "\n")
+
+
 def cost_table(allow_incomplete=False):
     # Cells record no simulator-seconds, so the last column is per-cell wall-clock time.
     lines = ["% Wall (min): per-cell wall-clock (SPECTRA and SPECTRA-min batch 4 simulations in parallel; the baseline "
@@ -228,6 +262,12 @@ def main():
         main_table(fix, cols, "main_fix.tex", allow_incomplete=inc)
     if e2e:
         main_table(e2e, cols, "main_e2e.tex", allow_incomplete=inc)
+    ag = load("ag_fix")
+    if ag:
+        main_table(ag, cols, "main_gym.tex", allow_incomplete=inc)
+    agr = load("ag_fix_regex")
+    if agr:
+        main_table(agr, cols, "main_gym_regex.tex", allow_incomplete=inc)
     a = load("fixabl_a")
     if a:
         delta_table(a, "ablation.tex", [("closure", "Closure (\\%)"), ("pvt_success", "PVT (\\%)"),
@@ -240,6 +280,10 @@ def main():
     if e:
         delta_table(e, "ablation_e2e.tex", [("closure", "Closure (\\%)"), ("pvt_success", "PVT (\\%)"),
                                             ("nominal_closure", "Nominal (\\%)")], inc)
+    for name, fname in (("fix", "families_fix.tex"), ("e2e", "families_e2e.tex"), ("ag_fix", "families_gym.tex")):
+        fs = load(name)
+        if fs:
+            family_table(fs, fname, inc)
     backbone_table(inc)
     cost_table(inc)
     print("tables:", sorted(x.name for x in OUT.glob("*.tex")))

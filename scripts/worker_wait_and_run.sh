@@ -6,9 +6,20 @@
 set -uo pipefail
 BRANCH="$1"; shift
 cd "$(dirname "$0")/.."
+# Install ngspice if missing.  A fresh container may still hold the dpkg lock or have a flaky mirror, so retry and
+# stop with an ERROR instead of starting a shard whose every cell would crash at its first simulation.
+SUDO=""; [ "$(id -u)" -ne 0 ] && SUDO="sudo"
+for try in 1 2 3 4 5; do
+  command -v ngspice >/dev/null 2>&1 && break
+  $SUDO env DEBIAN_FRONTEND=noninteractive apt-get -o DPkg::Lock::Timeout=300 update -y >>/tmp/spectra_apt.log 2>&1
+  $SUDO env DEBIAN_FRONTEND=noninteractive apt-get -o DPkg::Lock::Timeout=300 install -y --no-install-recommends \
+    ngspice >>/tmp/spectra_apt.log 2>&1
+  command -v ngspice >/dev/null 2>&1 || { echo "ngspice install attempt $try failed; retrying in 60 s"; sleep 60; }
+done
 if ! command -v ngspice >/dev/null 2>&1; then
-  sudo DEBIAN_FRONTEND=noninteractive apt-get update -y >/dev/null
-  sudo DEBIAN_FRONTEND=noninteractive apt-get install -y --no-install-recommends ngspice >/dev/null
+  echo "ERROR: ngspice is not installed and could not be installed; last apt output:" >&2
+  tail -5 /tmp/spectra_apt.log >&2
+  exit 1
 fi
 python3 -c "import numpy, scipy, cma, optuna" 2>/dev/null || python3 -m pip install --quiet numpy scipy cma optuna
 until git fetch -q origin "$BRANCH" && git cat-file -e FETCH_HEAD:data/bench/heldout_manifest.json 2>/dev/null; do

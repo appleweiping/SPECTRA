@@ -2,7 +2,7 @@
     python -m spectra.agent.sandbox_worker <program.py> <jobs.json> <out.json>
 jobs.json: {"spec": {...}, "params": [ {name: value}, ... ] }  (empty dict -> PARAMS initial values)
 """
-import json, math, re, sys, traceback
+import ast, json, math, os, re, sys, traceback
 
 import numpy as np
 
@@ -20,6 +20,39 @@ SAFE_BUILTINS = {k: __builtins__[k] if isinstance(__builtins__, dict) else getat
                  if (k in __builtins__ if isinstance(__builtins__, dict) else hasattr(__builtins__, k))}
 FORBIDDEN = re.compile(r"\b(import|open|exec|eval|compile|globals|locals|getattr|setattr|delattr|vars|breakpoint|input)\b"
                        r"|__(import|builtins|class|subclasses|globals|code|dict|bases|mro|loader|spec|getattribute)__")
+# The regex above also matches these words inside strings and comments (a node named "input", a comment about the
+# "open-loop" gain), so it rejects valid programs.  SPECTRA_SANDBOX_CHECK=ast checks the syntax tree instead: it rejects
+# import statements, the banned names used as identifiers and the banned dunder attributes, and nothing else.  Every
+# program the regex accepts is accepted by the tree check (each construct it rejects contains a regex match), so the
+# two modes differ only on programs the regex rejected.  The pre-registered matrices run the default (regex) mode.
+BANNED_NAMES = {"open", "exec", "eval", "compile", "globals", "locals", "getattr", "setattr", "delattr", "vars",
+                "breakpoint", "input", "__import__", "__builtins__"}
+BANNED_DUNDERS = {f"__{w}__" for w in ("import", "builtins", "class", "subclasses", "globals", "code", "dict", "bases",
+                                       "mro", "loader", "spec", "getattribute")}
+
+
+def forbidden_construct(src: str, mode: str | None = None):
+    """Return the first forbidden construct in ``src`` (a short description) or None."""
+    mode = mode or os.environ.get("SPECTRA_SANDBOX_CHECK", "regex")
+    if mode != "ast":
+        bad = FORBIDDEN.search(src)
+        return bad.group(0) if bad else None
+    try:
+        tree = ast.parse(src)
+    except SyntaxError:
+        return None                      # compile() below reports the syntax error with its usual traceback
+    for node in ast.walk(tree):
+        if isinstance(node, (ast.Import, ast.ImportFrom)):
+            return f"import (line {node.lineno})"
+        if isinstance(node, ast.Name) and node.id in BANNED_NAMES:
+            return f"{node.id} (line {node.lineno})"
+        if isinstance(node, ast.Attribute) and node.attr in BANNED_DUNDERS:
+            return f"{node.attr} (line {node.lineno})"
+        if isinstance(node, (ast.FunctionDef, ast.AsyncFunctionDef, ast.ClassDef)) and node.name in BANNED_NAMES:
+            return f"{node.name} (line {node.lineno})"
+        if isinstance(node, ast.arg) and node.arg in BANNED_NAMES:
+            return f"{node.arg} (line {node.lineno})"
+    return None
 
 
 API_HINT = ("\n[API reminder] design(p, lut, spec) must return (Netlist, predictions). Size devices with "
@@ -31,9 +64,9 @@ API_HINT = ("\n[API reminder] design(p, lut, spec) must return (Netlist, predict
 def main(prog_path, jobs_path, out_path):
     src = open(prog_path).read()
     jobs = json.load(open(jobs_path))
-    bad = FORBIDDEN.search(src)
+    bad = forbidden_construct(src)
     if bad:
-        json.dump({"ok": False, "error": f"forbidden construct '{bad.group(0)}': programs may not import modules or use "
+        json.dump({"ok": False, "error": f"forbidden construct '{bad}': programs may not import modules or use "
                    f"I/O/introspection. Pre-imported names: math, np, Netlist, par, db, PI, UT; the gm/Id sizer is the "
                    f"`lut` argument of design(p, lut, spec): lut.size(dev, gm_id, L, Id, vds, vsb)."}, open(out_path, "w"))
         return

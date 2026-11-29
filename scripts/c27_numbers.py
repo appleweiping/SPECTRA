@@ -203,10 +203,11 @@ def main():
                          ("EteAbl", "h27_e2eabl_summary"), ("BbFtHaiku", "h27_bb_ft_haiku_summary"),
                          ("BbFtOpus", "h27_bb_ft_opus_summary"), ("BbEteHaiku", "h27_bb_e2e_haiku_summary"),
                          ("BbEteOpus", "h27_bb_e2e_opus_summary"), ("BbFtSonnet", "h27_bb_ft_sonnet_summary"),
-                         ("BbEteSonnet", "h27_bb_e2e_sonnet_summary")):
+                         ("BbEteSonnet", "h27_bb_e2e_sonnet_summary"), ("Gym", "h27_ag_fix_summary"),
+                         ("GymRegex", "h27_ag_fix_regex_summary")):
         summ = load(name)
         emit_summary(lines, prefix, summ, a.allow_incomplete)
-        if summ and prefix in ("Fix", "Ete"):
+        if summ and prefix in ("Fix", "Ete", "Gym", "GymRegex"):
             # strongest non-SPECTRA row by closure (SPECTRA-min is our own variant and is excluded); undefined
             # while any baseline row is incomplete
             base = {m: r for m, r in summ["rows"].items() if m not in ("spectra", "spectra_min")}
@@ -230,6 +231,11 @@ def main():
                   f"\\newcommand{{\\NSimUnitsSearch}}{{{intf(tot.get('sims_search'))}}}",
                   f"\\newcommand{{\\NSimUnitsVerify}}{{{intf(tot.get('sims_verify'))}}}",
                   f"\\newcommand{{\\NWallHoursTotal}}{{{intf(tot['wall_hours'])}}}"]
+    gtot = load("ag_compute_totals")
+    if gtot:
+        lines += [f"\\newcommand{{\\GymRunCells}}{{{intf(gtot['cells'])}}}",
+                  f"\\newcommand{{\\GymLLMCallsTotal}}{{{intf(gtot['calls'])}}}",
+                  f"\\newcommand{{\\GymSimUnitsTotal}}{{{intf(gtot['sims'])}}}"]
     extra = load("c27_extra_numbers")
     if extra:
         for k, v in extra.items():
@@ -242,7 +248,7 @@ def main():
     for tex in list((ROOT / "paper").glob("*/sections/*.tex")) + list((ROOT / "paper" / "shared").glob("*.tex")):
         if tex.name == OUT.name or "archive" in tex.parts:
             continue
-        used |= set(re.findall(r"\\((?:Fix|Ete|PvtAbl|FixAbl|EteAbl|Bb|NHeld|NRun|NLLM|NTok|NSim|NWall)[A-Za-z]*)", tex.read_text()))
+        used |= set(re.findall(r"\\((?:Fix|Ete|PvtAbl|FixAbl|EteAbl|Bb|Gym|NHeld|NRun|NLLM|NTok|NSim|NWall)[A-Za-z]*)", tex.read_text()))
     for m in sorted(used - defined):
         lines.append(f"\\providecommand{{\\{m}}}{{{MISSING}}}")
     OUT.parent.mkdir(parents=True, exist_ok=True)
