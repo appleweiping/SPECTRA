@@ -103,3 +103,4 @@ spectra@claude-haiku-5-5 H-opamp_app-01                     s0 success          
 spectra@claude-haiku-5-5 H-schmitt-04                       s0 success            tt=True pvt=None calls=5 sims=270 $0.01 144s
 spectra@claude-haiku-5-5 H-opamp_app-00                     s0 success            tt=True pvt=True calls=6 sims=220 $0.03 181s
 spectra@claude-haiku-5-5 H-opamp_app-02                     s0 budget_exhausted   tt=True pvt=False calls=6 sims=298 $0.02 191s
+run_bench pass 1 exited with code 0
