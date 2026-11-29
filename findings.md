@@ -62,3 +62,9 @@
   SPECTRA-family cells. Fix: syntax-tree check behind `--sandbox-check ast` (default unchanged, so the
   pre-registered matrices are unaffected); AnalogGym SPECTRA row re-run as AG_FIX_AST, frozen row kept for
   the appendix, affected held-out cells re-run as a secondary analysis (PREREGISTRATION.md Addendum B).
+- 2026-11-29 09:20: the first AG_FIX_AST launch ran in two fresh worker containers whose ngspice install had
+  failed silently, so all 92 cells crashed at their first simulation and were recorded as crashes (simulator
+  `None`, zero simulations). These records are harness failures, not method outcomes, and were removed; the
+  shard logs keep the lines. The worker script now retries the install and stops with an ERROR, and
+  run_bench refuses to start without a simulator. No other matrix has an ngspice-missing cell (checked on
+  every H27 and AnalogGym cell).

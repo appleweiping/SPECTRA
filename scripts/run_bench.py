@@ -321,6 +321,8 @@ def main():
                          "strings and comments)")
     a = ap.parse_args()
     os.environ["SPECTRA_SANDBOX_CHECK"] = a.sandbox_check     # inherited by every cell and sandbox subprocess
+    if _ngspice_version() is None:        # every cell would crash at its first simulation and be recorded as a crash
+        raise SystemExit("ERROR: ngspice not found (install it or set SPECTRA_NGSPICE); no cells were run")
     tasks = [json.loads(l) for l in open(a.tasks)]
     if a.filter:
         tasks = [t for t in tasks if re.search(a.filter, t["id"])]
