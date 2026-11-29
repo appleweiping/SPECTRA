@@ -225,3 +225,35 @@ direct@claude-sonnet-5-5 H-ref-01                           s1 success          
   _warnings.warn('Could not import matplotlib.pyplot, therefore'
 spectra_min@claude-sonnet-5-5 H-ref-01                           s1 budget_exhausted   tt=True pvt=False calls=1 sims=113 $0.17 264s
 genbo@claude-sonnet-5-5 H-ref-00                           s2 budget_exhausted   tt=True pvt=False calls=12 sims=253 $0.43 868s
+/usr/local/lib/python3.13/site-packages/cma/s.py:17: UserWarning: Could not import matplotlib.pyplot, therefore ``cma.plot()`` etc. is not available
+  _warnings.warn('Could not import matplotlib.pyplot, therefore'
+amsgen@claude-sonnet-5-5 H-ref-01                           s0 success            tt=True pvt=True calls=1 sims=508 $0.02 869s
+spectra_min@claude-sonnet-5-5 H-ref-02                           s1 budget_exhausted   tt=True pvt=False calls=1 sims=83 $0.18 364s
+direct@claude-sonnet-5-5 H-ref-02                           s1 budget_exhausted   tt=False pvt=False calls=12 sims=12 $0.54 539s
+spectra@claude-sonnet-5-5 H-ref-02                           s0 budget_exhausted   tt=True pvt=False calls=10 sims=600 $0.45 959s
+genbo@claude-sonnet-5-5 H-ref-02                           s2 success            tt=True pvt=True calls=1 sims=109 $0.06 394s
+/usr/local/lib/python3.13/site-packages/cma/s.py:17: UserWarning: Could not import matplotlib.pyplot, therefore ``cma.plot()`` etc. is not available
+  _warnings.warn('Could not import matplotlib.pyplot, therefore'
+genbo@claude-sonnet-5-5 H-ref-01                           s2 success            tt=True pvt=True calls=4 sims=266 $0.21 1149s
+/usr/local/lib/python3.13/site-packages/cma/s.py:17: UserWarning: Could not import matplotlib.pyplot, therefore ``cma.plot()`` etc. is not available
+  _warnings.warn('Could not import matplotlib.pyplot, therefore'
+spectra_min@claude-sonnet-5-5 H-ref-03                           s1 budget_exhausted   tt=False pvt=None calls=1 sims=300 $0.19 374s
+spectra@claude-sonnet-5-5 H-ref-03                           s0 budget_exhausted   tt=False pvt=None calls=12 sims=163 $0.84 653s
+amsgen@claude-sonnet-5-5 H-ref-02                           s0 budget_exhausted   tt=True pvt=False calls=1 sims=598 $0.02 1325s
+amsgen@claude-sonnet-5-5 H-ref-04                           s0 success            tt=True pvt=None calls=1 sims=72 $0.02 68s
+amsgen@claude-sonnet-5-5 H-ref-03                           s0 budget_exhausted   tt=False pvt=None calls=1 sims=300 $0.02 700s
+/usr/local/lib/python3.13/site-packages/cma/s.py:17: UserWarning: Could not import matplotlib.pyplot, therefore ``cma.plot()`` etc. is not available
+  _warnings.warn('Could not import matplotlib.pyplot, therefore'
+direct@claude-sonnet-5-5 H-ref-03                           s1 budget_exhausted   tt=False pvt=None calls=12 sims=10 $0.85 676s
+/usr/local/lib/python3.13/site-packages/cma/s.py:17: UserWarning: Could not import matplotlib.pyplot, therefore ``cma.plot()`` etc. is not available
+  _warnings.warn('Could not import matplotlib.pyplot, therefore'
+/usr/local/lib/python3.13/site-packages/cma/s.py:17: UserWarning: Could not import matplotlib.pyplot, therefore ``cma.plot()`` etc. is not available
+  _warnings.warn('Could not import matplotlib.pyplot, therefore'
+spectra_min@claude-sonnet-5-5 H-ref-04                           s1 budget_exhausted   tt=False pvt=None calls=2 sims=300 $0.13 261s
+genbo@claude-sonnet-5-5 H-ref-03                           s2 budget_exhausted   tt=False pvt=None calls=12 sims=109 $0.57 674s
+spectra@claude-sonnet-5-5 H-ref-04                           s0 budget_exhausted   tt=False pvt=None calls=12 sims=160 $0.73 580s
+/usr/local/lib/python3.13/site-packages/cma/s.py:17: UserWarning: Could not import matplotlib.pyplot, therefore ``cma.plot()`` etc. is not available
+  _warnings.warn('Could not import matplotlib.pyplot, therefore'
+genbo@claude-sonnet-5-5 H-ref-04                           s2 budget_exhausted   tt=False pvt=None calls=12 sims=110 $0.66 624s
+spectra@claude-sonnet-5-5 H-comparator-00                    s0 budget_exhausted   tt=True pvt=False calls=8 sims=600 $0.33 546s
+direct@claude-sonnet-5-5 H-ref-04                           s1 budget_exhausted   tt=False pvt=None calls=12 sims=11 $0.71 810s
