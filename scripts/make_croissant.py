@@ -13,6 +13,12 @@ FILES = [
     ("sizing92", "all_sizing_tasks.jsonl", "Fixed-topology view, 92 tasks"),
     ("heldout", "heldout_tasks.jsonl", "SPECTRA-Bench-H held-out tasks (end-to-end view)"),
     ("heldout_sizing", "heldout_sizing_tasks.jsonl", "SPECTRA-Bench-H held-out tasks (fixed-topology view)"),
+    ("heldout_robust", "heldout_sizing_robust.jsonl", "SPECTRA-Bench-H robust subset (fixed-topology view, 45 conditions)"),
+    ("analoggym_sizing", "analoggym_sizing_tasks.jsonl",
+     "AnalogGym-derived fixed-topology tasks (third-party testbenches and topologies, BSD-3-Clause; built after the "
+     "method freeze)"),
+    ("dev24_sizing", "dev24_sizing_tasks.jsonl", "Development split used for variant selection (fixed-topology view)"),
+    ("dev12_e2e", "dev12_e2e_tasks.jsonl", "Development split used for variant selection (end-to-end view)"),
 ]
 
 

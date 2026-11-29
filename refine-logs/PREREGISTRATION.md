@@ -167,3 +167,8 @@ ADO-LLM-style and TPE rows (`H27_NATCLASSIC`, `H27_NATTTGATE`, `--baseline-pvt c
 The exchange claim is stated against the strongest static protocol. A `prior5` arm (TT plus the four conditions
 the prior ranks riskiest, all at 1.62 V) was coded first and dropped before any cell was kept, because the data
 contradict that prior.
+
+## Correction note (2026-11-30, wording only)
+Addendum D calls the Round 1 review "external review". The reviewers were fresh-context LLM instances run by the
+authors (review-stage/round1_*_reviewer.md); no third party was involved. The manuscripts call it "internal review
+by LLM reviewers". The original wording above is left unchanged so the addendum stays as committed.

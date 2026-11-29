@@ -1,7 +1,7 @@
 % Shared appendix: where returned designs fail, and mismatch yield per family (tables from scripts/appendix_profiles.py).
 \section{Failure and Mismatch Profiles}
 \label{app:profiles}
-This section shows which conditions bind on the held-out suite and how mismatch yield depends on the circuit family. Table~\ref{tab:app-failing} counts, over every fixed-topology design returned by the ten rows that passes $c_{\mathrm{TT}}$ but fails the grid, how often each condition fails. Failures concentrate at 1.98\,V and at 125\,$^\circ$C: \TopFailCond{} fails in \TopFailCondPct{} of these designs, and the nominal supply fails least at every temperature. A failing design violates a median of \MedianFailingConds{} of the 44 non-typical conditions, which is why early exit rejects it within the first batches under any verification order.
+This section shows which conditions bind on the held-out suite and how mismatch yield depends on the circuit family. Table~\ref{tab:app-failing} counts, over every fixed-topology design returned by the ten rows that passes the typical condition (TT) but fails the grid, how often each condition fails. Failures concentrate at 1.98\,V and at 125\,$^\circ$C: \TopFailCond{} fails in \TopFailCondPct{} of these designs, and the nominal supply fails least at every temperature. A failing design violates a median of \MedianFailingConds{} of the 44 non-typical conditions, which is why early exit rejects it within the first batches under any verification order.
 
 \begin{table}[ht]
 \centering
@@ -14,7 +14,7 @@ Table~\ref{tab:app-mc-fam} splits the mismatch yield of PVT-closed designs by fa
 
 \begin{table}[ht]
 \centering
-\caption{Mean mismatch yield (\%) of PVT-closed fixed-topology designs per family, \McSamples{} Pelgrom samples at $c_{\mathrm{TT}}$, seed 0; number of designs in parentheses; --: no PVT-closed design.}
+\caption{Mean mismatch yield (\%) of PVT-closed fixed-topology designs per family, \McSamples{} Pelgrom samples at TT, seed 0; number of designs in parentheses; --: no PVT-closed design.}
 \label{tab:app-mc-fam}
 {\footnotesize\setlength{\tabcolsep}{2pt}\resizebox{\columnwidth}{!}{\input{../shared/tables/mc_families}}}
 \end{table}
