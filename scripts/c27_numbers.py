@@ -237,6 +237,8 @@ def main():
         lines += [f"\\newcommand{{\\GymRunCells}}{{{intf(gtot['cells'])}}}",
                   f"\\newcommand{{\\GymLLMCallsTotal}}{{{intf(gtot['calls'])}}}",
                   f"\\newcommand{{\\GymSimUnitsTotal}}{{{intf(gtot['sims'])}}}"]
+    for k, v in (load("h27_extra_numbers") or {}).items():       # scripts/h27_analyses.py
+        lines.append(f"\\newcommand{{\\{k}}}{{{v}}}")
     extra = load("c27_extra_numbers")
     if extra:
         for k, v in extra.items():
@@ -249,7 +251,7 @@ def main():
     for tex in list((ROOT / "paper").glob("*/sections/*.tex")) + list((ROOT / "paper" / "shared").glob("*.tex")):
         if tex.name == OUT.name or "archive" in tex.parts:
             continue
-        used |= set(re.findall(r"\\((?:Fix|Ete|PvtAbl|FixAbl|EteAbl|Bb|Gym|NHeld|NRun|NLLM|NTok|NSim|NWall)[A-Za-z]*)", tex.read_text()))
+        used |= set(re.findall(r"\\((?:Fix|Ete|PvtAbl|FixAbl|EteAbl|Bb|Gym|NHeld|NRun|NLLM|NTok|NSim|NWall|Spectra)[A-Za-z]*)", tex.read_text()))
     for m in sorted(used - defined):
         lines.append(f"\\providecommand{{\\{m}}}{{{MISSING}}}")
     OUT.parent.mkdir(parents=True, exist_ok=True)
