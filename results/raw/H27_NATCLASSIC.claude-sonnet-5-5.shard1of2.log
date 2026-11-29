@@ -1,0 +1,10 @@
+105 runs to do
+glova@claude-sonnet-5-5 H-opamp-00                         s1 budget_exhausted   tt=False pvt=False calls=1 sims=300 $0.03 1230s
+ado_llm@claude-sonnet-5-5 H-opamp-00                         s0 budget_exhausted   tt=True pvt=False calls=7 sims=300 $0.22 1372s
+classical_tpe@claude-sonnet-5-5 H-opamp-00                         s1 budget_exhausted   tt=False pvt=False calls=0 sims=300 $0.00 1412s
+glova@claude-sonnet-5-5 H-opamp-01                         s1 budget_exhausted   tt=True pvt=False calls=1 sims=300 $0.04 1515s
+classical_tpe@claude-sonnet-5-5 H-opamp-01                         s1 budget_exhausted   tt=False pvt=False calls=0 sims=300 $0.00 1517s
+ado_llm@claude-sonnet-5-5 H-opamp-01                         s0 budget_exhausted   tt=True pvt=False calls=7 sims=300 $0.23 1667s
+glova@claude-sonnet-5-5 H-opamp-02                         s1 success            tt=True pvt=True calls=1 sims=115 $0.03 307s
+ado_llm@claude-sonnet-5-5 H-opamp-02                         s0 success            tt=True pvt=True calls=4 sims=221 $0.12 511s
+glova@claude-sonnet-5-5 H-amp-00                           s1 budget_exhausted   tt=True pvt=False calls=1 sims=299 $0.03 245s
