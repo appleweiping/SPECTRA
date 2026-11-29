@@ -178,3 +178,29 @@ spectra_noguard@claude-sonnet-5-5 H-schmitt-00                       s2 budget_e
   _warnings.warn('Could not import matplotlib.pyplot, therefore'
 spectra_noforecast@claude-sonnet-5-5 H-schmitt-00                       s2 budget_exhausted   tt=True pvt=False calls=4 sims=297 $0.07 257s
 spectra_pvt_fixed3@claude-sonnet-5-5 H-filter-02                        s2 budget_exhausted   tt=False pvt=False calls=5 sims=300 $0.11 284s
+/usr/local/lib/python3.13/site-packages/cma/s.py:17: UserWarning: Could not import matplotlib.pyplot, therefore ``cma.plot()`` etc. is not available
+  _warnings.warn('Could not import matplotlib.pyplot, therefore'
+/usr/local/lib/python3.13/site-packages/cma/s.py:17: UserWarning: Could not import matplotlib.pyplot, therefore ``cma.plot()`` etc. is not available
+  _warnings.warn('Could not import matplotlib.pyplot, therefore'
+/usr/local/lib/python3.13/site-packages/cma/s.py:17: UserWarning: Could not import matplotlib.pyplot, therefore ``cma.plot()`` etc. is not available
+  _warnings.warn('Could not import matplotlib.pyplot, therefore'
+/usr/local/lib/python3.13/site-packages/cma/s.py:17: UserWarning: Could not import matplotlib.pyplot, therefore ``cma.plot()`` etc. is not available
+  _warnings.warn('Could not import matplotlib.pyplot, therefore'
+spectra_pvt_fullgrid@claude-sonnet-5-5 H-schmitt-02                       s2 budget_exhausted   tt=False pvt=False calls=1 sims=270 $0.02 63s
+spectra_randorder@claude-sonnet-5-5 H-opamp_app-00                     s2 success            tt=True pvt=True calls=2 sims=174 $0.05 104s
+spectra_randorder@claude-sonnet-5-5 H-schmitt-01                       s2 budget_exhausted   tt=True pvt=False calls=6 sims=298 $0.12 184s
+/usr/local/lib/python3.13/site-packages/cma/s.py:17: UserWarning: Could not import matplotlib.pyplot, therefore ``cma.plot()`` etc. is not available
+  _warnings.warn('Could not import matplotlib.pyplot, therefore'
+spectra_noguard@claude-sonnet-5-5 H-schmitt-02                       s2 budget_exhausted   tt=True pvt=False calls=5 sims=296 $0.10 176s
+spectra_noguard@claude-sonnet-5-5 H-opamp_app-01                     s2 success            tt=True pvt=True calls=1 sims=110 $0.03 53s
+spectra_noforecast@claude-sonnet-5-5 H-schmitt-02                       s2 budget_exhausted   tt=True pvt=False calls=5 sims=300 $0.11 186s
+spectra_pvt_fixed3@claude-sonnet-5-5 H-schmitt-01                       s2 budget_exhausted   tt=True pvt=False calls=9 sims=300 $0.16 223s
+spectra_noforecast@claude-sonnet-5-5 H-opamp_app-01                     s2 success            tt=True pvt=True calls=2 sims=58 $0.05 68s
+spectra_pvt_fullgrid@claude-sonnet-5-5 H-opamp_app-01                     s2 budget_exhausted   tt=True pvt=False calls=1 sims=270 $0.02 45s
+/usr/local/lib/python3.13/site-packages/cma/s.py:17: UserWarning: Could not import matplotlib.pyplot, therefore ``cma.plot()`` etc. is not available
+  _warnings.warn('Could not import matplotlib.pyplot, therefore'
+/usr/local/lib/python3.13/site-packages/cma/s.py:17: UserWarning: Could not import matplotlib.pyplot, therefore ``cma.plot()`` etc. is not available
+  _warnings.warn('Could not import matplotlib.pyplot, therefore'
+spectra_pvt_fixed3@claude-sonnet-5-5 H-opamp_app-00                     s2 budget_exhausted   tt=True pvt=False calls=7 sims=298 $0.14 162s
+spectra_pvt_fixed3@claude-sonnet-5-5 H-opamp_app-02                     s2 success            tt=True pvt=True calls=2 sims=160 $0.05 56s
+spectra_randorder@claude-sonnet-5-5 H-opamp_app-02                     s2 success            tt=True pvt=True calls=3 sims=124 $0.09 76s
