@@ -218,3 +218,8 @@ classical_tpe@claude-sonnet-5-5 H-ldo-03                           s2 budget_exh
 spectra@claude-sonnet-5-5 H-ref-00                           s1 budget_exhausted   tt=True pvt=False calls=6 sims=300 $0.15 313s
 atlas@claude-sonnet-5-5 H-ldo-04                           s1 budget_exhausted   tt=False pvt=None calls=0 sims=300 $0.00 549s
 artisan@claude-sonnet-5-5 H-ref-00                           s0 budget_exhausted   tt=True pvt=False calls=1 sims=300 $0.03 446s
+classical_tpe@claude-sonnet-5-5 H-ldo-04                           s2 budget_exhausted   tt=False pvt=None calls=0 sims=300 $0.00 585s
+atlas@claude-sonnet-5-5 H-ref-00                           s1 budget_exhausted   tt=True pvt=False calls=0 sims=299 $0.00 489s
+atlas@claude-sonnet-5-5 H-ref-01                           s1 success            tt=True pvt=True calls=0 sims=145 $0.00 341s
+classical_tpe@claude-sonnet-5-5 H-ref-00                           s2 budget_exhausted   tt=True pvt=False calls=0 sims=298 $0.00 1586s
+classical_tpe@claude-sonnet-5-5 H-ref-01                           s2 budget_exhausted   tt=True pvt=False calls=0 sims=297 $0.00 1321s
