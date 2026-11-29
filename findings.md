@@ -30,3 +30,12 @@
 - 2026-11-28 23:12: before freezing the held-out run, a seven-dimension adversarial audit of the harness
   and the baseline adapters (budget, corner protocol, context/leakage, verifier, faithfulness, crash
   robustness, pre-registration consistency) gates the manifest push.
+- 2026-11-29 02:40: pre-launch audit of the harness and baselines (seven dimensions, 43 candidate
+  findings) led to fixes in four disjoint file groups, each reviewed by two independent reviewers and
+  repaired: external rows no longer keep a 0.0 score for designs that fail full verification (this
+  froze GLOVA's incumbent and misled every LLM row's feedback); Gen+TPE/AMSgen keep the verification
+  failure in ranking and regeneration prompts; Artisan/AnaFlow follow their published control flow;
+  AMSgen gets the same context as other E2E rows; per-cell watchdog, model-tagged worker logs,
+  deferred-cell re-runs; exact Wilcoxon ties, co-primary PVT test, completeness gates. The suite
+  itself was regenerated under a minimum distance of 0.10 to every v1 reference (several held-out
+  references had been within 0.05 of v1/dev references). Method code unchanged since the freeze.
