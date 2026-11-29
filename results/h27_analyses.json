@@ -319,10 +319,10 @@
    "verify_units_per_robust_cell": 29.523809523809526
   },
   "H27_FIXABL_P/spectra_pvt_classic5@claude-sonnet-5-5": {
-   "cells": 1,
+   "cells": 105,
    "crash": 0,
    "timeout": 0,
-   "verify_units_per_robust_cell": 8.0
+   "verify_units_per_robust_cell": 20.419047619047618
   },
   "H27_FIXABL_P/spectra_pvt_fixed3@claude-sonnet-5-5": {
    "cells": 105,
@@ -337,10 +337,10 @@
    "verify_units_per_robust_cell": 0.0
   },
   "H27_FIXABL_P/spectra_pvt_ttgate@claude-sonnet-5-5": {
-   "cells": 1,
+   "cells": 105,
    "crash": 0,
    "timeout": 0,
-   "verify_units_per_robust_cell": 176.0
+   "verify_units_per_robust_cell": 199.04761904761904
   },
   "H27_FIXABL_P/spectra_randorder@claude-sonnet-5-5": {
    "cells": 105,
@@ -348,11 +348,23 @@
    "timeout": 0,
    "verify_units_per_robust_cell": 30.752380952380953
   },
-  "H27_NATCLASSIC/classical_tpe@claude-sonnet-5-5": {
-   "cells": 1,
+  "H27_NATCLASSIC/ado_llm@claude-sonnet-5-5": {
+   "cells": 70,
    "crash": 0,
    "timeout": 0,
-   "verify_units_per_robust_cell": 0.0
+   "verify_units_per_robust_cell": 28.057142857142857
+  },
+  "H27_NATCLASSIC/classical_tpe@claude-sonnet-5-5": {
+   "cells": 70,
+   "crash": 0,
+   "timeout": 0,
+   "verify_units_per_robust_cell": 15.371428571428572
+  },
+  "H27_NATCLASSIC/glova@claude-sonnet-5-5": {
+   "cells": 70,
+   "crash": 0,
+   "timeout": 0,
+   "verify_units_per_robust_cell": 18.914285714285715
   },
   "H27_NATFULL/anaflow@claude-sonnet-5-5": {
    "cells": 70,
@@ -420,11 +432,23 @@
    "timeout": 0,
    "verify_units_per_robust_cell": 51.65714285714286
   },
-  "H27_NATTTGATE/classical_tpe@claude-sonnet-5-5": {
-   "cells": 1,
+  "H27_NATTTGATE/ado_llm@claude-sonnet-5-5": {
+   "cells": 70,
    "crash": 0,
    "timeout": 0,
-   "verify_units_per_robust_cell": 88.0
+   "verify_units_per_robust_cell": 199.25714285714287
+  },
+  "H27_NATTTGATE/classical_tpe@claude-sonnet-5-5": {
+   "cells": 70,
+   "crash": 0,
+   "timeout": 0,
+   "verify_units_per_robust_cell": 181.02857142857144
+  },
+  "H27_NATTTGATE/glova@claude-sonnet-5-5": {
+   "cells": 70,
+   "crash": 0,
+   "timeout": 0,
+   "verify_units_per_robust_cell": 201.14285714285714
   },
   "H27_SBX_E2E/spectra@claude-haiku-5-5": {
    "cells": 1,
@@ -832,7 +856,7 @@
   },
   "classical_tpe": {
    "templates": 21,
-   "mean_template_diff": 0.2232804232804233,
+   "mean_template_diff": 0.22328042328042325,
    "p": 0.00843,
    "p_holm": 0.05901
   },
@@ -1082,13 +1106,13 @@
  "template_test_e2e": {
   "direct": {
    "templates": 27,
-   "mean_template_diff": -0.05185185185185185,
+   "mean_template_diff": -0.05185185185185184,
    "p": 0.35872,
    "p_holm": 0.92073
   },
   "genbo": {
    "templates": 27,
-   "mean_template_diff": -0.027160493827160497,
+   "mean_template_diff": -0.027160493827160487,
    "p": 0.67313,
    "p_holm": 0.92073
   },
@@ -1166,7 +1190,7 @@
  "template_test_unflagged_e2e": {
   "direct": {
    "templates": 21,
-   "mean_template_diff": -0.03280423280423281,
+   "mean_template_diff": -0.0328042328042328,
    "p": 0.61936,
    "p_holm": 1.0
   },
@@ -1310,8 +1334,8 @@
    "usd": 105.16
   },
   "H27_FIXABL_P": {
-   "cells": 527,
-   "usd": 54.82
+   "cells": 735,
+   "usd": 79.33
   },
   "H27_E2EABL": {
    "cells": 295,

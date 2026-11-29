@@ -64,7 +64,8 @@ ALIASES = {"spectra": "Spectra", "analogcoder": "AnalogCoder", "ado_llm": "AdoLl
            "spectra_noknow": "NoKnow", "spectra_pvt_fullgrid": "PvtFull", "spectra_pvt_fixed3": "PvtFixed",
            "spectra_nopolish": "NoPolish", "spectra_lhs": "Lhs", "spectra_pvt_adaptive": "PvtAdaptive",
            "spectra_pvt_all": "PvtAll", "spectra_v1": "SpectraVone", "spectra_noguard": "NoGuard",
-           "spectra_randorder": "RandOrder", "spectra_noforecast": "NoForecast"}
+           "spectra_randorder": "RandOrder", "spectra_noforecast": "NoForecast",
+           "spectra_pvt_classic5": "PvtClassic", "spectra_pvt_ttgate": "PvtTTGate", "spectra_pvt_prior5": "PvtPrior"}
 
 
 BASELINE_NAMES = {"analogcoder": "AnalogCoder", "ado_llm": "ADO-LLM", "anaflow": "AnaFlow", "artisan": "Artisan",
@@ -241,6 +242,17 @@ def main():
                          ("GymRegex", "h27_ag_fix_regex_summary")):
         summ = load(name)
         emit_summary(lines, prefix, summ, a.allow_incomplete)
+        if summ:
+            # paired per-task difference of the reference row minus each row (percentage points) and its 95% CI
+            for m, t in (summ.get("tests") or {}).items():
+                r = summ["rows"].get(m) or {}
+                ok = a.allow_incomplete or (complete(r) and complete(summ["rows"].get("spectra") or {}))
+                d, ci_ = t.get("mean_task_diff"), t.get("diff_ci")
+                al = ALIASES.get(m, macro_name(m))
+                lines.append(f"\\newcommand{{\\{prefix}{al}Diff}}{{{f'{100 * float(d):+.1f}' if d is not None and ok else MISSING}}}")
+                if ci_ and ci_[0] is not None:
+                    lines.append(f"\\newcommand{{\\{prefix}{al}DiffCI}}"
+                                 f"{{{f'[{100 * ci_[0]:+.1f}, {100 * ci_[1]:+.1f}]' if ok else MISSING}}}")
         if summ and prefix in ("Fix", "Ete", "Gym", "GymRegex"):
             # strongest non-SPECTRA row by closure (SPECTRA-min is our own variant and is excluded); undefined
             # while any baseline row is incomplete

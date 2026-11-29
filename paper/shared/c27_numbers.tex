@@ -251,6 +251,24 @@
 \newcommand{\FixCmaesPvtWilcoxonP}{0.059}
 \newcommand{\FixCmaesPvtTaskWTL}{13/16/6}
 \newcommand{\FixCmaesPvtSignP}{0.167}
+\newcommand{\FixAnalogCoderDiff}{+31.6}
+\newcommand{\FixAnalogCoderDiffCI}{[+21.0, +41.8]}
+\newcommand{\FixAdoLlmDiff}{-2.3}
+\newcommand{\FixAdoLlmDiffCI}{[-11.9, +8.3]}
+\newcommand{\FixAnaFlowDiff}{+10.2}
+\newcommand{\FixAnaFlowDiffCI}{[-0.7, +21.7]}
+\newcommand{\FixArtisanDiff}{+10.2}
+\newcommand{\FixArtisanDiffCI}{[-3.2, +27.0]}
+\newcommand{\FixAutoSizerDiff}{+12.4}
+\newcommand{\FixAutoSizerDiffCI}{[+2.2, +23.3]}
+\newcommand{\FixAtlasDiff}{+32.8}
+\newcommand{\FixAtlasDiffCI}{[+21.3, +46.7]}
+\newcommand{\FixGlovaDiff}{+0.6}
+\newcommand{\FixGlovaDiffCI}{[-13.3, +17.5]}
+\newcommand{\FixTpeDiff}{+19.2}
+\newcommand{\FixTpeDiffCI}{[+3.9, +36.4]}
+\newcommand{\FixCmaesDiff}{+12.4}
+\newcommand{\FixCmaesDiffCI}{[-1.2, +28.8]}
 \newcommand{\FixBestBaselineClosure}{63.3\%}
 \newcommand{\FixBestBaselineName}{ADO-LLM}
 \newcommand{\EteSpectraClosure}{37.9\%}
@@ -354,6 +372,14 @@
 \newcommand{\EteSpectraMinPvtWilcoxonP}{1.8e-04}
 \newcommand{\EteSpectraMinPvtTaskWTL}{18/15/2}
 \newcommand{\EteSpectraMinPvtSignP}{4.0e-04}
+\newcommand{\EteDirectDiff}{-13.0}
+\newcommand{\EteDirectDiffCI}{[-23.3, -2.1]}
+\newcommand{\EteGenTpeDiff}{-10.2}
+\newcommand{\EteGenTpeDiffCI}{[-23.8, +4.7]}
+\newcommand{\EteAmsGenDiff}{-5.6}
+\newcommand{\EteAmsGenDiffCI}{[-23.7, +16.3]}
+\newcommand{\EteSpectraMinDiff}{+28.2}
+\newcommand{\EteSpectraMinDiffCI}{[+18.4, +39.1]}
 \newcommand{\EteBestBaselineClosure}{50.8\%}
 \newcommand{\EteBestBaselineName}{AnalogCoder}
 \newcommand{\FixAblSpectraClosure}{63.6\%}
@@ -479,6 +505,16 @@
 \newcommand{\FixAblNoPolishPvtWilcoxonP}{0.745}
 \newcommand{\FixAblNoPolishPvtTaskWTL}{6/24/5}
 \newcommand{\FixAblNoPolishPvtSignP}{1.000}
+\newcommand{\FixAblNoIntentDiff}{+6.8}
+\newcommand{\FixAblNoIntentDiffCI}{[-8.0, +21.7]}
+\newcommand{\FixAblNoDiagDiff}{+4.2}
+\newcommand{\FixAblNoDiagDiffCI}{[-3.5, +10.8]}
+\newcommand{\FixAblNoKnowDiff}{+0.0}
+\newcommand{\FixAblNoKnowDiffCI}{[-6.0, +5.0]}
+\newcommand{\FixAblNoRefineDiff}{+5.1}
+\newcommand{\FixAblNoRefineDiffCI}{[-4.5, +14.3]}
+\newcommand{\FixAblNoPolishDiff}{+6.8}
+\newcommand{\FixAblNoPolishDiffCI}{[-1.1, +15.3]}
 \newcommand{\PvtAblSpectraClosure}{51.4\%}
 \newcommand{\PvtAblSpectraTtsuccess}{100.0\%}
 \newcommand{\PvtAblSpectraPvtsuccess}{51.4\%}
@@ -602,6 +638,16 @@
 \newcommand{\PvtAblPvtFullPvtWilcoxonP}{$<10^{-4}$}
 \newcommand{\PvtAblPvtFullPvtTaskWTL}{17/17/1}
 \newcommand{\PvtAblPvtFullPvtSignP}{1.4e-04}
+\newcommand{\PvtAblNoGuardDiff}{-1.4}
+\newcommand{\PvtAblNoGuardDiffCI}{[-12.9, +7.7]}
+\newcommand{\PvtAblRandOrderDiff}{+7.1}
+\newcommand{\PvtAblRandOrderDiffCI}{[-1.7, +16.7]}
+\newcommand{\PvtAblNoForecastDiff}{-4.3}
+\newcommand{\PvtAblNoForecastDiffCI}{[-13.4, +3.9]}
+\newcommand{\PvtAblPvtFixedDiff}{+22.9}
+\newcommand{\PvtAblPvtFixedDiffCI}{[+8.1, +37.8]}
+\newcommand{\PvtAblPvtFullDiff}{+38.6}
+\newcommand{\PvtAblPvtFullDiffCI}{[+22.7, +56.1]}
 \newcommand{\EteAblSpectraClosure}{32.2\%}
 \newcommand{\EteAblSpectraTtsuccess}{61.0\%}
 \newcommand{\EteAblSpectraPvtsuccess}{31.4\%}
@@ -725,6 +771,16 @@
 \newcommand{\EteAblPvtAdaptivePvtWilcoxonP}{0.774}
 \newcommand{\EteAblPvtAdaptivePvtTaskWTL}{5/23/7}
 \newcommand{\EteAblPvtAdaptivePvtSignP}{0.774}
+\newcommand{\EteAblNoIntentDiff}{-18.6}
+\newcommand{\EteAblNoIntentDiffCI}{[-33.3, -2.2]}
+\newcommand{\EteAblNoDiagDiff}{-10.2}
+\newcommand{\EteAblNoDiagDiffCI}{[-22.7, +3.6]}
+\newcommand{\EteAblNoRefineDiff}{-10.2}
+\newcommand{\EteAblNoRefineDiffCI}{[-25.5, +6.0]}
+\newcommand{\EteAblNoKnowDiff}{-8.5}
+\newcommand{\EteAblNoKnowDiffCI}{[-24.2, +9.4]}
+\newcommand{\EteAblPvtAdaptiveDiff}{-5.1}
+\newcommand{\EteAblPvtAdaptiveDiffCI}{[-19.6, +11.9]}
 \newcommand{\BbFtHaikuSpectraClosure}{52.5\%}
 \newcommand{\BbFtHaikuSpectraTtsuccess}{86.4\%}
 \newcommand{\BbFtHaikuSpectraPvtsuccess}{42.9\%}
@@ -782,6 +838,10 @@
 \newcommand{\BbFtHaikuAutoSizerPvtWilcoxonP}{0.180}
 \newcommand{\BbFtHaikuAutoSizerPvtTaskWTL}{7/26/2}
 \newcommand{\BbFtHaikuAutoSizerPvtSignP}{0.180}
+\newcommand{\BbFtHaikuAnaFlowDiff}{-1.7}
+\newcommand{\BbFtHaikuAnaFlowDiffCI}{[-11.9, +11.9]}
+\newcommand{\BbFtHaikuAutoSizerDiff}{+11.9}
+\newcommand{\BbFtHaikuAutoSizerDiffCI}{[-0.0, +25.8]}
 \newcommand{\BbFtOpusSpectraClosure}{64.4\%}
 \newcommand{\BbFtOpusSpectraTtsuccess}{91.5\%}
 \newcommand{\BbFtOpusSpectraPvtsuccess}{54.3\%}
@@ -839,6 +899,10 @@
 \newcommand{\BbFtOpusAutoSizerPvtWilcoxonP}{0.791}
 \newcommand{\BbFtOpusAutoSizerPvtTaskWTL}{8/21/6}
 \newcommand{\BbFtOpusAutoSizerPvtSignP}{0.791}
+\newcommand{\BbFtOpusAnaFlowDiff}{+1.7}
+\newcommand{\BbFtOpusAnaFlowDiffCI}{[-11.5, +14.7]}
+\newcommand{\BbFtOpusAutoSizerDiff}{+5.1}
+\newcommand{\BbFtOpusAutoSizerDiffCI}{[-11.9, +21.4]}
 \newcommand{\BbEteHaikuSpectraClosure}{27.1\%}
 \newcommand{\BbEteHaikuSpectraTtsuccess}{47.5\%}
 \newcommand{\BbEteHaikuSpectraPvtsuccess}{28.6\%}
@@ -874,6 +938,8 @@
 \newcommand{\BbEteHaikuDirectPvtWilcoxonP}{0.453}
 \newcommand{\BbEteHaikuDirectPvtTaskWTL}{2/28/5}
 \newcommand{\BbEteHaikuDirectPvtSignP}{0.453}
+\newcommand{\BbEteHaikuDirectDiff}{-6.8}
+\newcommand{\BbEteHaikuDirectDiffCI}{[-19.4, +4.3]}
 \newcommand{\BbEteOpusSpectraClosure}{72.9\%}
 \newcommand{\BbEteOpusSpectraTtsuccess}{86.4\%}
 \newcommand{\BbEteOpusSpectraPvtsuccess}{71.4\%}
@@ -909,6 +975,8 @@
 \newcommand{\BbEteOpusDirectPvtWilcoxonP}{1.000}
 \newcommand{\BbEteOpusDirectPvtTaskWTL}{2/31/2}
 \newcommand{\BbEteOpusDirectPvtSignP}{1.000}
+\newcommand{\BbEteOpusDirectDiff}{+0.0}
+\newcommand{\BbEteOpusDirectDiffCI}{[-10.2, +10.9]}
 \newcommand{\BbFtSonnetSpectraClosure}{59.3\%}
 \newcommand{\BbFtSonnetSpectraTtsuccess}{89.8\%}
 \newcommand{\BbFtSonnetSpectraPvtsuccess}{48.6\%}
@@ -966,6 +1034,10 @@
 \newcommand{\BbFtSonnetAutoSizerPvtWilcoxonP}{0.065}
 \newcommand{\BbFtSonnetAutoSizerPvtTaskWTL}{9/24/2}
 \newcommand{\BbFtSonnetAutoSizerPvtSignP}{0.065}
+\newcommand{\BbFtSonnetAnaFlowDiff}{+8.5}
+\newcommand{\BbFtSonnetAnaFlowDiffCI}{[-4.6, +22.2]}
+\newcommand{\BbFtSonnetAutoSizerDiff}{+15.3}
+\newcommand{\BbFtSonnetAutoSizerDiffCI}{[+0.0, +31.6]}
 \newcommand{\BbEteSonnetSpectraClosure}{32.2\%}
 \newcommand{\BbEteSonnetSpectraTtsuccess}{61.0\%}
 \newcommand{\BbEteSonnetSpectraPvtsuccess}{31.4\%}
@@ -1001,6 +1073,8 @@
 \newcommand{\BbEteSonnetDirectPvtWilcoxonP}{0.146}
 \newcommand{\BbEteSonnetDirectPvtTaskWTL}{3/23/9}
 \newcommand{\BbEteSonnetDirectPvtSignP}{0.146}
+\newcommand{\BbEteSonnetDirectDiff}{-11.9}
+\newcommand{\BbEteSonnetDirectDiffCI}{[-26.9, +5.3]}
 \newcommand{\GymSpectraClosure}{48.4\%}
 \newcommand{\GymSpectraTtsuccess}{82.8\%}
 \newcommand{\GymSpectraPvtsuccess}{28.9\%}
@@ -1212,6 +1286,24 @@
 \newcommand{\GymCmaesPvtWilcoxonP}{0.062}
 \newcommand{\GymCmaesPvtTaskWTL}{6/8/1}
 \newcommand{\GymCmaesPvtSignP}{0.125}
+\newcommand{\GymAnalogCoderDiff}{+18.3}
+\newcommand{\GymAnalogCoderDiffCI}{[+5.4, +31.1]}
+\newcommand{\GymAdoLlmDiff}{-7.5}
+\newcommand{\GymAdoLlmDiffCI}{[-22.9, +7.5]}
+\newcommand{\GymAnaFlowDiff}{-1.1}
+\newcommand{\GymAnaFlowDiffCI}{[-19.4, +15.6]}
+\newcommand{\GymArtisanDiff}{+0.0}
+\newcommand{\GymArtisanDiffCI}{[-10.4, +10.3]}
+\newcommand{\GymAutoSizerDiff}{-16.1}
+\newcommand{\GymAutoSizerDiffCI}{[-29.2, -4.3]}
+\newcommand{\GymAtlasDiff}{+41.9}
+\newcommand{\GymAtlasDiffCI}{[+28.0, +55.9]}
+\newcommand{\GymGlovaDiff}{+4.3}
+\newcommand{\GymGlovaDiffCI}{[-10.4, +18.4]}
+\newcommand{\GymTpeDiff}{+24.7}
+\newcommand{\GymTpeDiffCI}{[+8.9, +40.6]}
+\newcommand{\GymCmaesDiff}{+31.2}
+\newcommand{\GymCmaesDiffCI}{[+16.1, +46.0]}
 \newcommand{\GymBestBaselineClosure}{64.5\%}
 \newcommand{\GymBestBaselineName}{AutoSizer}
 \newcommand{\FixAblThreeSpectraClosure}{61.0\%}
@@ -1337,6 +1429,16 @@
 \newcommand{\FixAblThreeNoPolishPvtWilcoxonP}{0.477}
 \newcommand{\FixAblThreeNoPolishPvtTaskWTL}{8/21/6}
 \newcommand{\FixAblThreeNoPolishPvtSignP}{0.791}
+\newcommand{\FixAblThreeNoIntentDiff}{+3.4}
+\newcommand{\FixAblThreeNoIntentDiffCI}{[-9.7, +17.3]}
+\newcommand{\FixAblThreeNoDiagDiff}{+1.1}
+\newcommand{\FixAblThreeNoDiagDiffCI}{[-3.5, +5.7]}
+\newcommand{\FixAblThreeNoKnowDiff}{-1.1}
+\newcommand{\FixAblThreeNoKnowDiffCI}{[-4.5, +2.3]}
+\newcommand{\FixAblThreeNoRefineDiff}{+2.3}
+\newcommand{\FixAblThreeNoRefineDiffCI}{[-7.3, +10.9]}
+\newcommand{\FixAblThreeNoPolishDiff}{+4.0}
+\newcommand{\FixAblThreeNoPolishDiffCI}{[-3.1, +11.9]}
 \newcommand{\PvtAblThreeSpectraClosure}{51.4\%}
 \newcommand{\PvtAblThreeSpectraTtsuccess}{100.0\%}
 \newcommand{\PvtAblThreeSpectraPvtsuccess}{51.4\%}
@@ -1460,6 +1562,16 @@
 \newcommand{\PvtAblThreePvtFullPvtWilcoxonP}{$<10^{-4}$}
 \newcommand{\PvtAblThreePvtFullPvtTaskWTL}{18/16/1}
 \newcommand{\PvtAblThreePvtFullPvtSignP}{$<10^{-4}$}
+\newcommand{\PvtAblThreeNoGuardDiff}{+1.0}
+\newcommand{\PvtAblThreeNoGuardDiffCI}{[-5.4, +7.6]}
+\newcommand{\PvtAblThreeRandOrderDiff}{+7.6}
+\newcommand{\PvtAblThreeRandOrderDiffCI}{[-0.0, +16.2]}
+\newcommand{\PvtAblThreeNoForecastDiff}{-1.9}
+\newcommand{\PvtAblThreeNoForecastDiffCI}{[-8.1, +4.3]}
+\newcommand{\PvtAblThreePvtFixedDiff}{+25.7}
+\newcommand{\PvtAblThreePvtFixedDiffCI}{[+13.5, +38.8]}
+\newcommand{\PvtAblThreePvtFullDiff}{+39.0}
+\newcommand{\PvtAblThreePvtFullDiffCI}{[+24.8, +55.2]}
 \newcommand{\FixFloorSpectraClosure}{61.0\%}
 \newcommand{\FixFloorSpectraTtsuccess}{89.8\%}
 \newcommand{\FixFloorSpectraPvtsuccess}{51.4\%}
@@ -1495,6 +1607,8 @@
 \newcommand{\FixFloorRandomPvtWilcoxonP}{$<10^{-5}$}
 \newcommand{\FixFloorRandomPvtTaskWTL}{20/15/0}
 \newcommand{\FixFloorRandomPvtSignP}{$<10^{-5}$}
+\newcommand{\FixFloorRandomDiff}{+53.7}
+\newcommand{\FixFloorRandomDiffCI}{[+41.7, +67.3]}
 \newcommand{\PvtAblESpectraClosure}{51.4\%}
 \newcommand{\PvtAblESpectraTtsuccess}{100.0\%}
 \newcommand{\PvtAblESpectraPvtsuccess}{51.4\%}
@@ -1521,32 +1635,32 @@
 \newcommand{\PvtAblEPvtFixedKTok}{29.1}
 \newcommand{\PvtAblEPvtFixedCells}{105}
 \newcommand{\PvtAblEPvtFixedExpected}{105}
-\newcommand{\PvtAblESpectrapvtclassicClosure}{\textbf{??}}
-\newcommand{\PvtAblESpectrapvtclassicTtsuccess}{\textbf{??}}
-\newcommand{\PvtAblESpectrapvtclassicPvtsuccess}{\textbf{??}}
-\newcommand{\PvtAblESpectrapvtclassicNominalclosure}{\textbf{??}}
-\newcommand{\PvtAblESpectrapvtclassicClosureCI}{\textbf{??}}
-\newcommand{\PvtAblESpectrapvtclassicTTViol}{\textbf{??}}
-\newcommand{\PvtAblESpectrapvtclassicPVTViol}{\textbf{??}}
-\newcommand{\PvtAblESpectrapvtclassicSims}{\textbf{??}}
-\newcommand{\PvtAblESpectrapvtclassicSimsSucc}{\textbf{??}}
-\newcommand{\PvtAblESpectrapvtclassicCalls}{\textbf{??}}
-\newcommand{\PvtAblESpectrapvtclassicKTok}{\textbf{??}}
-\newcommand{\PvtAblESpectrapvtclassicCells}{1}
-\newcommand{\PvtAblESpectrapvtclassicExpected}{105}
-\newcommand{\PvtAblESpectrapvtttgateClosure}{\textbf{??}}
-\newcommand{\PvtAblESpectrapvtttgateTtsuccess}{\textbf{??}}
-\newcommand{\PvtAblESpectrapvtttgatePvtsuccess}{\textbf{??}}
-\newcommand{\PvtAblESpectrapvtttgateNominalclosure}{\textbf{??}}
-\newcommand{\PvtAblESpectrapvtttgateClosureCI}{\textbf{??}}
-\newcommand{\PvtAblESpectrapvtttgateTTViol}{\textbf{??}}
-\newcommand{\PvtAblESpectrapvtttgatePVTViol}{\textbf{??}}
-\newcommand{\PvtAblESpectrapvtttgateSims}{\textbf{??}}
-\newcommand{\PvtAblESpectrapvtttgateSimsSucc}{\textbf{??}}
-\newcommand{\PvtAblESpectrapvtttgateCalls}{\textbf{??}}
-\newcommand{\PvtAblESpectrapvtttgateKTok}{\textbf{??}}
-\newcommand{\PvtAblESpectrapvtttgateCells}{1}
-\newcommand{\PvtAblESpectrapvtttgateExpected}{105}
+\newcommand{\PvtAblEPvtClassicClosure}{41.0\%}
+\newcommand{\PvtAblEPvtClassicTtsuccess}{88.6\%}
+\newcommand{\PvtAblEPvtClassicPvtsuccess}{41.0\%}
+\newcommand{\PvtAblEPvtClassicNominalclosure}{\textbf{??}}
+\newcommand{\PvtAblEPvtClassicClosureCI}{[24, 61]}
+\newcommand{\PvtAblEPvtClassicTTViol}{0.072}
+\newcommand{\PvtAblEPvtClassicPVTViol}{0.383}
+\newcommand{\PvtAblEPvtClassicSims}{248}
+\newcommand{\PvtAblEPvtClassicSimsSucc}{185}
+\newcommand{\PvtAblEPvtClassicCalls}{3.2}
+\newcommand{\PvtAblEPvtClassicKTok}{18.6}
+\newcommand{\PvtAblEPvtClassicCells}{105}
+\newcommand{\PvtAblEPvtClassicExpected}{105}
+\newcommand{\PvtAblEPvtTTGateClosure}{23.8\%}
+\newcommand{\PvtAblEPvtTTGateTtsuccess}{100.0\%}
+\newcommand{\PvtAblEPvtTTGatePvtsuccess}{23.8\%}
+\newcommand{\PvtAblEPvtTTGateNominalclosure}{\textbf{??}}
+\newcommand{\PvtAblEPvtTTGateClosureCI}{[11, 43]}
+\newcommand{\PvtAblEPvtTTGateTTViol}{0.000}
+\newcommand{\PvtAblEPvtTTGatePVTViol}{0.818}
+\newcommand{\PvtAblEPvtTTGateSims}{265}
+\newcommand{\PvtAblEPvtTTGateSimsSucc}{155}
+\newcommand{\PvtAblEPvtTTGateCalls}{5.0}
+\newcommand{\PvtAblEPvtTTGateKTok}{25.9}
+\newcommand{\PvtAblEPvtTTGateCells}{105}
+\newcommand{\PvtAblEPvtTTGateExpected}{105}
 \newcommand{\PvtAblEPvtFullClosure}{12.4\%}
 \newcommand{\PvtAblEPvtFullTtsuccess}{46.7\%}
 \newcommand{\PvtAblEPvtFullPvtsuccess}{12.4\%}
@@ -1560,42 +1674,50 @@
 \newcommand{\PvtAblEPvtFullKTok}{7.6}
 \newcommand{\PvtAblEPvtFullCells}{105}
 \newcommand{\PvtAblEPvtFullExpected}{105}
-\newcommand{\PvtAblEPvtFixedP}{0.001}
+\newcommand{\PvtAblEPvtFixedP}{8.9e-04}
 \newcommand{\PvtAblEPvtFixedWilcoxonP}{4.4e-04}
 \newcommand{\PvtAblEPvtFixedTaskWTL}{15/18/2}
 \newcommand{\PvtAblEPvtFixedSignP}{0.002}
 \newcommand{\PvtAblEPvtFixedCellWL}{32/5}
-\newcommand{\PvtAblESpectrapvtclassicP}{\textbf{??}}
-\newcommand{\PvtAblESpectrapvtclassicWilcoxonP}{\textbf{??}}
-\newcommand{\PvtAblESpectrapvtclassicTaskWTL}{\textbf{??}}
-\newcommand{\PvtAblESpectrapvtclassicSignP}{\textbf{??}}
-\newcommand{\PvtAblESpectrapvtclassicCellWL}{\textbf{??}}
-\newcommand{\PvtAblESpectrapvtttgateP}{\textbf{??}}
-\newcommand{\PvtAblESpectrapvtttgateWilcoxonP}{\textbf{??}}
-\newcommand{\PvtAblESpectrapvtttgateTaskWTL}{\textbf{??}}
-\newcommand{\PvtAblESpectrapvtttgateSignP}{\textbf{??}}
-\newcommand{\PvtAblESpectrapvtttgateCellWL}{\textbf{??}}
+\newcommand{\PvtAblEPvtClassicP}{0.031}
+\newcommand{\PvtAblEPvtClassicWilcoxonP}{0.031}
+\newcommand{\PvtAblEPvtClassicTaskWTL}{8/25/2}
+\newcommand{\PvtAblEPvtClassicSignP}{0.109}
+\newcommand{\PvtAblEPvtClassicCellWL}{14/3}
+\newcommand{\PvtAblEPvtTTGateP}{4.1e-04}
+\newcommand{\PvtAblEPvtTTGateWilcoxonP}{1.4e-04}
+\newcommand{\PvtAblEPvtTTGateTaskWTL}{16/18/1}
+\newcommand{\PvtAblEPvtTTGateSignP}{2.7e-04}
+\newcommand{\PvtAblEPvtTTGateCellWL}{31/2}
 \newcommand{\PvtAblEPvtFullP}{$<10^{-4}$}
 \newcommand{\PvtAblEPvtFullWilcoxonP}{$<10^{-4}$}
 \newcommand{\PvtAblEPvtFullTaskWTL}{18/16/1}
 \newcommand{\PvtAblEPvtFullSignP}{$<10^{-4}$}
 \newcommand{\PvtAblEPvtFullCellWL}{43/2}
-\newcommand{\PvtAblEPvtFixedPvtP}{0.001}
+\newcommand{\PvtAblEPvtFixedPvtP}{8.9e-04}
 \newcommand{\PvtAblEPvtFixedPvtWilcoxonP}{4.4e-04}
 \newcommand{\PvtAblEPvtFixedPvtTaskWTL}{15/18/2}
 \newcommand{\PvtAblEPvtFixedPvtSignP}{0.002}
-\newcommand{\PvtAblESpectrapvtclassicPvtP}{\textbf{??}}
-\newcommand{\PvtAblESpectrapvtclassicPvtWilcoxonP}{\textbf{??}}
-\newcommand{\PvtAblESpectrapvtclassicPvtTaskWTL}{\textbf{??}}
-\newcommand{\PvtAblESpectrapvtclassicPvtSignP}{\textbf{??}}
-\newcommand{\PvtAblESpectrapvtttgatePvtP}{\textbf{??}}
-\newcommand{\PvtAblESpectrapvtttgatePvtWilcoxonP}{\textbf{??}}
-\newcommand{\PvtAblESpectrapvtttgatePvtTaskWTL}{\textbf{??}}
-\newcommand{\PvtAblESpectrapvtttgatePvtSignP}{\textbf{??}}
+\newcommand{\PvtAblEPvtClassicPvtP}{0.031}
+\newcommand{\PvtAblEPvtClassicPvtWilcoxonP}{0.031}
+\newcommand{\PvtAblEPvtClassicPvtTaskWTL}{8/25/2}
+\newcommand{\PvtAblEPvtClassicPvtSignP}{0.109}
+\newcommand{\PvtAblEPvtTTGatePvtP}{4.1e-04}
+\newcommand{\PvtAblEPvtTTGatePvtWilcoxonP}{1.4e-04}
+\newcommand{\PvtAblEPvtTTGatePvtTaskWTL}{16/18/1}
+\newcommand{\PvtAblEPvtTTGatePvtSignP}{2.7e-04}
 \newcommand{\PvtAblEPvtFullPvtP}{$<10^{-4}$}
 \newcommand{\PvtAblEPvtFullPvtWilcoxonP}{$<10^{-4}$}
 \newcommand{\PvtAblEPvtFullPvtTaskWTL}{18/16/1}
 \newcommand{\PvtAblEPvtFullPvtSignP}{$<10^{-4}$}
+\newcommand{\PvtAblEPvtFixedDiff}{+25.7}
+\newcommand{\PvtAblEPvtFixedDiffCI}{[+13.5, +38.8]}
+\newcommand{\PvtAblEPvtClassicDiff}{+10.5}
+\newcommand{\PvtAblEPvtClassicDiffCI}{[+3.6, +17.9]}
+\newcommand{\PvtAblEPvtTTGateDiff}{+27.6}
+\newcommand{\PvtAblEPvtTTGateDiffCI}{[+12.6, +43.4]}
+\newcommand{\PvtAblEPvtFullDiff}{+39.0}
+\newcommand{\PvtAblEPvtFullDiffCI}{[+24.8, +55.2]}
 \newcommand{\GymRegexSpectraClosure}{33.3\%}
 \newcommand{\GymRegexSpectraTtsuccess}{69.9\%}
 \newcommand{\GymRegexSpectraPvtsuccess}{15.6\%}
@@ -1807,22 +1929,42 @@
 \newcommand{\GymRegexCmaesPvtWilcoxonP}{0.188}
 \newcommand{\GymRegexCmaesPvtTaskWTL}{5/9/1}
 \newcommand{\GymRegexCmaesPvtSignP}{0.219}
+\newcommand{\GymRegexAnalogCoderDiff}{+3.2}
+\newcommand{\GymRegexAnalogCoderDiffCI}{[-11.5, +18.3]}
+\newcommand{\GymRegexAdoLlmDiff}{-22.6}
+\newcommand{\GymRegexAdoLlmDiffCI}{[-37.5, -7.3]}
+\newcommand{\GymRegexAnaFlowDiff}{-16.1}
+\newcommand{\GymRegexAnaFlowDiffCI}{[-34.4, +3.1]}
+\newcommand{\GymRegexArtisanDiff}{-15.1}
+\newcommand{\GymRegexArtisanDiffCI}{[-25.8, -3.5]}
+\newcommand{\GymRegexAutoSizerDiff}{-31.2}
+\newcommand{\GymRegexAutoSizerDiffCI}{[-40.9, -21.9]}
+\newcommand{\GymRegexAtlasDiff}{+26.9}
+\newcommand{\GymRegexAtlasDiffCI}{[+16.7, +37.5]}
+\newcommand{\GymRegexGlovaDiff}{-10.8}
+\newcommand{\GymRegexGlovaDiffCI}{[-21.9, +2.1]}
+\newcommand{\GymRegexTpeDiff}{+9.7}
+\newcommand{\GymRegexTpeDiffCI}{[-2.1, +23.7]}
+\newcommand{\GymRegexCmaesDiff}{+16.1}
+\newcommand{\GymRegexCmaesDiffCI}{[+5.4, +27.1]}
 \newcommand{\GymRegexBestBaselineClosure}{64.5\%}
 \newcommand{\GymRegexBestBaselineName}{AutoSizer}
 % compute totals cover H27_BB_E2E, H27_BB_FT, H27_E2E, H27_E2EABL, H27_FIX, H27_FIXABL_A, H27_FIXABL_P only
-\newcommand{\NRunCells}{5{,}129}
-\newcommand{\NLLMCallsTotal}{20{,}866}
-\newcommand{\NTokensTotal}{149\,M}
-\newcommand{\NSimUnitsTotal}{1{,}244{,}004}
-\newcommand{\NSimUnitsSearch}{1{,}092{,}494}
-\newcommand{\NSimUnitsVerify}{151{,}510}
-\newcommand{\NWallHoursTotal}{557}
+\newcommand{\NRunCells}{5{,}337}
+\newcommand{\NLLMCallsTotal}{21{,}726}
+\newcommand{\NTokensTotal}{153\,M}
+\newcommand{\NSimUnitsTotal}{1{,}306{,}823}
+\newcommand{\NSimUnitsSearch}{1{,}145{,}745}
+\newcommand{\NSimUnitsVerify}{161{,}078}
+\newcommand{\NWallHoursTotal}{580}
 \newcommand{\GymRunCells}{1{,}023}
 \newcommand{\GymLLMCallsTotal}{3{,}378}
 \newcommand{\GymSimUnitsTotal}{236{,}087}
 \newcommand{\ProtoSpectraExchange}{51.4\%}
 \newcommand{\ProtoSpectraFixed}{28.6\%}
 \newcommand{\ProtoSpectraFull}{12.9\%}
+\newcommand{\ProtoSpectraClassic}{42.9\%}
+\newcommand{\ProtoSpectraTTGate}{27.1\%}
 \newcommand{\ProtoSpectraDelta}{+22.9}
 \newcommand{\ProtoSpectraPHolm}{0.041}
 \newcommand{\ProtoSpectraWTL}{12/21/2}
@@ -1833,6 +1975,8 @@
 \newcommand{\ProtoAnalogCoderWTL}{2/24/9}
 \newcommand{\ProtoAdoLlmExchange}{47.1\%}
 \newcommand{\ProtoAdoLlmFixed}{45.7\%}
+\newcommand{\ProtoAdoLlmClassic}{52.9\%}
+\newcommand{\ProtoAdoLlmTTGate}{32.9\%}
 \newcommand{\ProtoAdoLlmDelta}{+1.4}
 \newcommand{\ProtoAdoLlmPHolm}{1.000}
 \newcommand{\ProtoAdoLlmWTL}{4/27/4}
@@ -1859,12 +2003,16 @@
 \newcommand{\ProtoAtlasWTL}{5/29/1}
 \newcommand{\ProtoGlovaExchange}{52.9\%}
 \newcommand{\ProtoGlovaFixed}{20.0\%}
+\newcommand{\ProtoGlovaClassic}{41.4\%}
+\newcommand{\ProtoGlovaTTGate}{14.3\%}
 \newcommand{\ProtoGlovaDelta}{+32.9}
 \newcommand{\ProtoGlovaPHolm}{1.5e-04}
 \newcommand{\ProtoGlovaWTL}{17/18/0}
 \newcommand{\ProtoTpeExchange}{37.1\%}
 \newcommand{\ProtoTpeFixed}{24.3\%}
 \newcommand{\ProtoTpeFull}{1.4\%}
+\newcommand{\ProtoTpeClassic}{30.0\%}
+\newcommand{\ProtoTpeTTGate}{7.1\%}
 \newcommand{\ProtoTpeDelta}{+12.9}
 \newcommand{\ProtoTpePHolm}{0.359}
 \newcommand{\ProtoTpeWTL}{9/24/2}
@@ -2008,7 +2156,7 @@
 \newcommand{\EteClosedByNone}{6}
 \newcommand{\EteClosedByAll}{2}
 \newcommand{\TmplUnflaggedEteAhead}{0}
-\newcommand{\UsdHeldOut}{833}
+\newcommand{\UsdHeldOut}{857}
 \newcommand{\UsdFix}{125}
 \newcommand{\UsdEte}{228}
 \newcommand{\SpectraClosedIntentPct}{87\%}
