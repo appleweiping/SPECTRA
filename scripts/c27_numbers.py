@@ -171,7 +171,9 @@ def main():
             # strongest non-SPECTRA row by closure (SPECTRA-min is our own variant and is excluded); undefined
             # while any baseline row is incomplete
             base = {m: r for m, r in summ["rows"].items() if m not in ("spectra", "spectra_min")}
-            others = [(r["closure"], m) for m, r in base.items() if r.get("closure") is not None and r["cells"]]
+            # same rule as h27_tables.main_table: only complete rows can be the strongest baseline
+            others = [(r["closure"], m) for m, r in base.items()
+                      if r.get("closure") is not None and r["cells"] and complete(r)]
             valid = a.allow_incomplete or all(complete(r) for r in base.values())
             if others:
                 best_c, best_m = max(others)

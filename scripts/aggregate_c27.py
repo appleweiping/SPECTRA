@@ -274,7 +274,9 @@ def to_markdown(summary, title):
                      f"{f((r['mean_tokens'] or 0) / 1000, 1)} | {f(r['mean_wall_s'], 0)} |")
     if summary.get("incomplete_rows"):
         lines += ["", "**INCOMPLETE rows (cells < expected): " + ", ".join(summary["incomplete_rows"]) + ".**"]
-    for key, what in (("tests", "closure on all tasks"), ("pvt_tests", "PVT success on robust tasks (co-primary)")):
+    pvt_label = ("PVT success on robust tasks (co-primary)" if summary.get("exp") == "H27_FIX"
+                 else "PVT success on robust tasks (secondary)")
+    for key, what in (("tests", "closure on all tasks"), ("pvt_tests", pvt_label)):
         if not summary.get(key):
             continue
         lines += ["", f"Paired tests against `{summary['ref']}`, {what}: per-task rate over seeds, two-sided Wilcoxon "

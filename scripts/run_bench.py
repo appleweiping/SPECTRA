@@ -270,7 +270,9 @@ def _evidence_record(exp, tag, method, task, seed, model, budget, res, verificat
     elif execution == "ok":
         execution_status = "finished"
         collection_status = "complete" if verification.get("tt_metrics") is not None else "partial"
-        spec_verdict = "pass" if verification.get("tt_pass") else "failed"
+        # robust tasks pass only on all 45 conditions; nominal tasks on TT (the closure definition)
+        passed = verification.get("pvt_pass") if "pvt_pass" in verification else verification.get("tt_pass")
+        spec_verdict = "pass" if passed else "failed"
     else:
         execution_status, collection_status, spec_verdict = "failed", "partial", "failed"
     run_id = f"{exp}:{tag}:{task['id']}:s{seed}"
