@@ -33,3 +33,4 @@ spectra@claude-sonnet-5-5 H-opamp_app-04                     s0 success         
 ado_llm@claude-sonnet-5-5 H-opamp_app-04                     s1 success            tt=True pvt=None calls=3 sims=87 $0.06 66s
 ado_llm@claude-sonnet-5-5 H-filter-03                        s0 budget_exhausted   tt=False pvt=None calls=8 sims=300 $0.20 524s
 artisan@claude-sonnet-5-5 H-opamp_app-04                     s2 budget_exhausted   tt=False pvt=None calls=3 sims=300 $0.06 143s
+run_bench pass 1 exited with code 0
