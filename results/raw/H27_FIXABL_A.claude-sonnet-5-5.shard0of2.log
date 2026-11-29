@@ -193,3 +193,34 @@ spectra_nointent@claude-sonnet-5-5 H-latch-00                         s2 success
 spectra_nodiag@claude-sonnet-5-5 H-comparator-02                    s2 budget_exhausted   tt=True pvt=True calls=6 sims=300 $0.14 293s
 /usr/local/lib/python3.13/site-packages/cma/s.py:17: UserWarning: Could not import matplotlib.pyplot, therefore ``cma.plot()`` etc. is not available
   _warnings.warn('Could not import matplotlib.pyplot, therefore'
+spectra_norefine@claude-sonnet-5-5 H-comparator-04                    s2 success            tt=True pvt=None calls=6 sims=70 $0.18 163s
+spectra_noknow@claude-sonnet-5-5 H-comparator-03                    s2 success            tt=True pvt=None calls=4 sims=201 $0.14 264s
+spectra_noknow@claude-sonnet-5-5 H-latch-00                         s2 success            tt=True pvt=True calls=3 sims=194 $0.07 102s
+spectra_nodiag@claude-sonnet-5-5 H-latch-01                         s2 success            tt=True pvt=True calls=1 sims=88 $0.03 67s
+spectra_nopolish@claude-sonnet-5-5 H-latch-00                         s2 success            tt=True pvt=True calls=2 sims=88 $0.07 71s
+spectra_nointent@claude-sonnet-5-5 H-latch-02                         s2 success            tt=True pvt=True calls=1 sims=72 $0.01 26s
+spectra_nodiag@claude-sonnet-5-5 H-latch-03                         s2 success            tt=True pvt=None calls=1 sims=21 $0.03 24s
+spectra_nointent@claude-sonnet-5-5 H-latch-04                         s2 success            tt=True pvt=None calls=1 sims=49 $0.01 24s
+/usr/local/lib/python3.13/site-packages/cma/s.py:17: UserWarning: Could not import matplotlib.pyplot, therefore ``cma.plot()`` etc. is not available
+  _warnings.warn('Could not import matplotlib.pyplot, therefore'
+spectra_noknow@claude-sonnet-5-5 H-latch-04                         s2 success            tt=True pvt=None calls=1 sims=45 $0.03 49s
+spectra_nopolish@claude-sonnet-5-5 H-latch-02                         s2 success            tt=True pvt=True calls=2 sims=155 $0.07 86s
+spectra_noknow@claude-sonnet-5-5 H-latch-02                         s2 success            tt=True pvt=True calls=2 sims=245 $0.05 92s
+spectra_norefine@claude-sonnet-5-5 H-latch-03                         s2 success            tt=True pvt=None calls=6 sims=53 $0.14 80s
+spectra_nopolish@claude-sonnet-5-5 H-latch-04                         s2 success            tt=True pvt=None calls=2 sims=57 $0.06 51s
+spectra_norefine@claude-sonnet-5-5 H-latch-01                         s2 budget_exhausted   tt=True pvt=False calls=11 sims=300 $0.18 272s
+/usr/local/lib/python3.13/site-packages/cma/s.py:17: UserWarning: Could not import matplotlib.pyplot, therefore ``cma.plot()`` etc. is not available
+  _warnings.warn('Could not import matplotlib.pyplot, therefore'
+/usr/local/lib/python3.13/site-packages/cma/s.py:17: UserWarning: Could not import matplotlib.pyplot, therefore ``cma.plot()`` etc. is not available
+  _warnings.warn('Could not import matplotlib.pyplot, therefore'
+/usr/local/lib/python3.13/site-packages/cma/s.py:17: UserWarning: Could not import matplotlib.pyplot, therefore ``cma.plot()`` etc. is not available
+  _warnings.warn('Could not import matplotlib.pyplot, therefore'
+/usr/local/lib/python3.13/site-packages/cma/s.py:17: UserWarning: Could not import matplotlib.pyplot, therefore ``cma.plot()`` etc. is not available
+  _warnings.warn('Could not import matplotlib.pyplot, therefore'
+/usr/local/lib/python3.13/site-packages/cma/s.py:17: UserWarning: Could not import matplotlib.pyplot, therefore ``cma.plot()`` etc. is not available
+  _warnings.warn('Could not import matplotlib.pyplot, therefore'
+spectra_nointent@claude-sonnet-5-5 H-vco-01                           s2 success            tt=True pvt=True calls=2 sims=169 $0.02 1155s
+spectra_nodiag@claude-sonnet-5-5 H-vco-00                           s2 budget_exhausted   tt=True pvt=False calls=4 sims=300 $0.09 1307s
+spectra_nodiag@claude-sonnet-5-5 H-vco-02                           s2 success            tt=True pvt=True calls=3 sims=169 $0.07 1269s
+spectra_nopolish@claude-sonnet-5-5 H-vco-01                           s2 success            tt=True pvt=True calls=2 sims=226 $0.06 1412s
+spectra_noknow@claude-sonnet-5-5 H-vco-01                           s2 success            tt=True pvt=True calls=2 sims=202 $0.06 1435s
