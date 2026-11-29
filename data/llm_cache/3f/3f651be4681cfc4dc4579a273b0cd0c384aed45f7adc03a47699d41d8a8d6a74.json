@@ -1,1 +1,1 @@
-{"text": "{\"params\": {\"W1\": 10.0, \"L1\": 0.3, \"W3\": 4.0, \"L3\": 0.15, \"kt\": 2.0, \"W7\": 6.0, \"k8\": 1.5, \"Wi\": 2.0}}", "model": "claude-sonnet-5-5", "seconds": 11.89, "input_tokens": 3907, "output_tokens": 877, "cost_usd": 0.024394, "reported_models": ["claude-sonnet-5-5"]}
+{"text": "{\"params\": {\"W1\": 10.0, \"L1\": 0.5, \"W3\": 2.0, \"L3\": 0.15, \"kt\": 2.0, \"W7\": 6.0, \"k8\": 3.0, \"Wi\": 2.0}}", "model": "claude-sonnet-5-5", "seconds": 10.27, "input_tokens": 3910, "output_tokens": 698, "cost_usd": 0.022616, "reported_models": ["claude-sonnet-5-5"]}
