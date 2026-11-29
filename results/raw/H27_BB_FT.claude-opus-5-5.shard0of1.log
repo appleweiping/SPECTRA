@@ -262,3 +262,4 @@ autosizer@claude-opus-5-5 H-opamp_app-03                     s0 success         
 autosizer@claude-opus-5-5 H-opamp_app-02                     s0 success            tt=True pvt=True calls=3 sims=268 $0.13 167s
 autosizer@claude-opus-5-5 H-opamp_app-04                     s0 budget_exhausted   tt=False pvt=None calls=6 sims=300 $0.20 210s
 anaflow@claude-opus-5-5 H-opamp_app-04                     s0 budget_exhausted   tt=False pvt=None calls=9 sims=300 $0.30 252s
+run_bench pass 1 exited with code 0
