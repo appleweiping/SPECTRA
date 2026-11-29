@@ -7,7 +7,7 @@
 \item {\bf Claims}
     \item[] Question: Do the main claims made in the abstract and introduction accurately reflect the paper's contributions and scope?
     \item[] Answer: \answerYes{} % Replace by \answerYes{}, \answerNo{}, or \answerNA{}.
-    \item[] Justification: The abstract and introduction state the benchmark, the held-out protocol, the harness and the study (Sections~\ref{sec:bench} and~\ref{sec:harness}) and the findings that Section~\ref{sec:results} supports, including the pre-registered end-to-end result that goes against the reference agent. The corner-protocol study of external rows is labelled exploratory, and every number quoted is generated from the raw cells.
+    \item[] Justification: The abstract and introduction state the benchmark, the held-out protocol, the harness and the study (Sections~\ref{sec:bench} and~\ref{sec:harness}) and the findings that Section~\ref{sec:results} supports, worded as the tests allow: the corner protocol changes which row leads (exploratory, two seeds for external rows), model calls do not order the rows, the leader changes between suites while the rankings correlate, and the pre-specified end-to-end result goes against the reference agent. Every number quoted is generated from the raw cells, and claims are limited to SKY130 analog sizing in simulation.
     \item[] Guidelines:
     \begin{itemize}
         \item The answer \answerNA{} means that the abstract and introduction do not include the claims made in the paper.
@@ -19,7 +19,7 @@
 \item {\bf Limitations}
     \item[] Question: Does the paper discuss the limitations of the work performed by the authors?
     \item[] Answer: \answerYes{} % Replace by \answerYes{}, \answerNo{}, or \answerNA{}.
-    \item[] Justification: Section~\ref{sec:conclusion} states the main limitations, Section~\ref{sec:heldout} flags the held-out tasks that are dominated by or close to development tasks or have degenerate targets, Section~\ref{sec:res-resolve} states what the suite cannot resolve, and Appendix~\ref{app:limitations} discusses pre-layout scope, a single PDK and simulator, template-derived tasks, re-implemented and uncalibrated baselines, a single model family, a single budget point and cost.
+    \item[] Justification: Section~\ref{sec:conclusion} states the main limitations, Section~\ref{sec:heldout} flags the held-out tasks that are dominated by or close to development tasks or have degenerate targets, Section~\ref{sec:res-resolve} states what the suite cannot resolve, Section~\ref{sec:harness} states the asymmetries in tuning and system prompt between the reference agent and the baselines, the datasheet (Appendix~\ref{app:datasheet}) states the contamination exposure, the missing infeasible controls and the lack of designer review, and Appendix~\ref{app:limitations} discusses pre-layout scope, a single PDK and simulator, template-derived tasks, re-implemented and uncalibrated baselines, a single model family, a single budget point and cost.
     \item[] Guidelines:
     \begin{itemize}
         \item The answer \answerNA{} means that the paper has no limitation while the answer \answerNo{} means that the paper has limitations, but those are not discussed in the paper. 
@@ -69,8 +69,7 @@
 \item {\bf Open access to data and code}
     \item[] Question: Does the paper provide open access to the data and code, with sufficient instructions to faithfully reproduce the main experimental results, as described in supplemental material?
     \item[] Answer: \answerYes{} % Replace by \answerYes{}, \answerNo{}, or \answerNA{}.
-    \item[] Justification: Tasks, certificates, the harness, all baselines with their prompts, aggregation scripts and raw cells are released at the anonymized URL of Section~\ref{sec:release}, under the MIT license recorded in the Croissant metadata, with the commands of Appendix~\ref{app:repro}; the SKY130 model files are Apache-2.0.
-    % TODO: the anonymized URL (\ReleaseURL in main.tex) must exist before submission for this answer to hold.
+    \item[] Justification: Tasks, certificates, the harness and verifier, all baselines with their prompts, aggregation scripts, raw cells and the model-response cache are provided as an anonymized archive with the supplementary material (Section~\ref{sec:release}), under the MIT license recorded in the Croissant metadata, with the commands of Appendix~\ref{app:repro}; the vendored SKY130 models (Apache-2.0) and AnalogGym files (BSD-3-Clause) keep their licenses. Replay without model access uses the released response cache.
     \item[] Guidelines:
     \begin{itemize}
         \item The answer \answerNA{} means that paper does not include experiments requiring code.
@@ -98,7 +97,7 @@
 \item {\bf Experiment statistical significance}
     \item[] Question: Does the paper report error bars suitably and correctly defined or other appropriate information about the statistical significance of the experiments?
     \item[] Answer: \answerYes{} % Replace by \answerYes{}, \answerNo{}, or \answerNA{}.
-    \item[] Justification: Closure is reported with 95\% bootstrap intervals that resample templates, so they capture variability over the task sample with the tasks of a template moving together; per-task scores average seeds 0--2. Differences are tested with pre-registered two-sided Wilcoxon signed-rank tests on per-task closure rates with Holm correction within each view, with exact sign tests alongside, and with a secondary template-level sign-flip permutation test; rank stability is reported as the template-bootstrap probability of ranking first (Sections~\ref{sec:harness} and~\ref{sec:results}). Ablations of the reference agent use three seeds on the fixed topology and one seed end to end, the backbone study one seed, and the exploratory corner-protocol study two seeds; we say so wherever these are reported.
+    \item[] Justification: Closure is reported with 95\% bootstrap intervals that resample templates, so they capture variability over the task sample with the tasks of a template moving together; per-task scores average seeds 0--2. Differences are tested with pre-specified two-sided Wilcoxon signed-rank tests on per-task closure rates with Holm correction within each view, with exact sign tests alongside, and with a secondary template-level sign-flip permutation test; rank stability is reported as the template-bootstrap probability of ranking first, and a post hoc all-pairs task-level test with Holm correction reports how many row pairs are separated (Sections~\ref{sec:harness} and~\ref{sec:results}). Rank intervals are in the released analysis file but not printed, and the paper gives no minimum detectable difference or seed-to-seed rank correlation (Appendix~\ref{app:res-flagged}). Ablations of the reference agent use three seeds on the fixed topology and one seed end to end, the backbone study one seed, and the exploratory corner-protocol study two seeds for external rows; we say so wherever these are reported.
     \item[] Guidelines:
     \begin{itemize}
         \item The answer \answerNA{} means that the paper does not include experiments.
@@ -115,7 +114,7 @@
 \item {\bf Experiments compute resources}
     \item[] Question: For each experiment, does the paper provide sufficient information on the computer resources (type of compute workers, memory, time of execution) needed to reproduce the experiments?
     \item[] Answer: \answerYes{} % Replace by \answerYes{}, \answerNo{}, or \answerNA{}.
-    \item[] Justification: Appendix~\ref{app:repro} reports the machine type (4-vCPU cloud containers with 16\,GB of memory) and simulator concurrency, and Appendix~\ref{app:cost} the totals: \NRunCells{} held-out cells, \NLLMCallsTotal{} model calls, \NTokensTotal{} tokens, \NSimUnitsTotal{} condition units and \NWallHoursTotal{} cell-hours, plus \GymRunCells{} AnalogGym-derived cells; Table~\ref{tab:app-cost} gives per-method units, calls, tokens and wall time. Development, pilot, certification and Monte Carlo runs are not included in these totals.
+    \item[] Justification: Appendix~\ref{app:repro} reports the machine type (4-vCPU cloud containers with 16\,GB of memory) and simulator concurrency, and Appendix~\ref{app:cost} the totals: \NRunCells{} held-out cells, \NLLMCallsTotal{} model calls, \NTokensTotal{} tokens, \NSimUnitsTotal{} condition units and \NWallHoursTotal{} cell-hours, plus \GymRunCells{} AnalogGym-derived cells, and the cost of the held-out model calls in USD; Table~\ref{tab:app-cost} gives per-method units, calls, tokens and wall time. The cell totals exclude the corner-protocol study of external rows and the sandbox re-runs, and the full project used more compute than reported: development, pilot, certification and Monte Carlo runs are not included (Appendix~\ref{app:cost}).
     \item[] Guidelines:
     \begin{itemize}
         \item The answer \answerNA{} means that the paper does not include experiments.
@@ -181,7 +180,7 @@
 \item {\bf New assets}
     \item[] Question: Are new assets introduced in the paper well documented and is the documentation provided alongside the assets?
     \item[] Answer: \answerYes{} % Replace by \answerYes{}, \answerNo{}, or \answerNA{}.
-    \item[] Justification: The datasheet (Appendix~\ref{app:datasheet}) and the Croissant file with Responsible-AI fields document the native tasks and the held-out suite, which are released under the MIT license recorded there (Section~\ref{sec:release}); the AnalogGym suite ships with its certificate file, target rule (Appendix~\ref{app:analoggym}) and upstream BSD-3-Clause license.
+    \item[] Justification: The datasheet (Appendix~\ref{app:datasheet}) documents every suite, including composition, collection, certificates, contamination, maintenance and submissions. The Croissant file with Responsible-AI fields lists the v1 task files and both views of the held-out suite with SHA-256 digests, the held-out manifest hashes the robust subset, and the AnalogGym-derived suite, not yet in the Croissant record, ships with its certificate file, target rule (Appendix~\ref{app:analoggym}) and upstream BSD-3-Clause license. The assets are released under the MIT license recorded in the Croissant file and anonymized for review (Section~\ref{sec:release}).
     \item[] Guidelines:
     \begin{itemize}
         \item The answer \answerNA{} means that the paper does not release new assets.
@@ -217,7 +216,7 @@
     \item[] Question: Does the paper describe the usage of LLMs if it is an important, original, or non-standard component of the core methods in this research? Note that if the LLM is used only for writing, editing, or formatting purposes and does \emph{not} impact the core methodology, scientific rigor, or originality of the research, declaration is not required.
     %this research? 
     \item[] Answer: \answerYes{} % Replace by \answerYes{}, \answerNo{}, or \answerNA{}.
-    \item[] Justification: Language models are the backbones of the evaluated agents (Section~\ref{sec:harness}): every model-based row uses \texttt{claude-sonnet-5-5}, and a one-seed backbone study adds \texttt{claude-haiku-5-5} and \texttt{claude-opus-5-5}. LLM coding agents implemented much of the code, including the task generator, the harness and the baseline adapters, ran the generation and evaluation scripts, and were used to review the study design and to edit the text, under the authors' supervision. The authors take full responsibility for the content.
+    \item[] Justification: Language models are the backbones of the evaluated agents (Section~\ref{sec:harness}): every model-based row uses \texttt{claude-sonnet-5-5}, and a one-seed backbone study adds \texttt{claude-haiku-5-5} and \texttt{claude-opus-5-5}. LLM coding agents implemented much of the code, including the task generator, the harness and the baseline adapters, ran the generation and evaluation scripts, served as reviewers of the study design and the manuscript (internal review by LLM reviewers), and edited the text, under the authors' supervision. The authors take full responsibility for the content.
     \item[] Guidelines:
     \begin{itemize}
         \item The answer \answerNA{} means that the core method development in this research does not involve LLMs as any important, original, or non-standard components.

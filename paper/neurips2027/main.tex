@@ -22,30 +22,6 @@
 \usetikzlibrary{positioning,arrows.meta,fit,calc}
 
 \input{../shared/c27_numbers}
-% Macros of analyses that were still running at the final aggregation (corner-forecast evaluation, mismatch
-% Monte Carlo, sandbox re-runs). Each renders as a visible placeholder until scripts/c27_numbers.py emits it;
-% \providecommand never overrides a macro defined in c27_numbers.tex.
-\providecommand{\CxDesigns}{\textbf{??}}
-\providecommand{\CxPriorFirstFail}{\textbf{??}}
-\providecommand{\CxRandomFirstFail}{\textbf{??}}
-\providecommand{\CxForecastFirstFailEight}{\textbf{??}}
-\providecommand{\CxForecastFirstFailTwo}{\textbf{??}}
-\providecommand{\CxForecastFirstFailFour}{\textbf{??}}
-\providecommand{\CxPriorFirstFailHeldTwo}{\textbf{??}}
-\providecommand{\CxPriorFirstFailHeldFour}{\textbf{??}}
-\providecommand{\CxPriorFirstFailHeldEight}{\textbf{??}}
-\providecommand{\McSamples}{\textbf{??}}
-\providecommand{\McSpectraYield}{\textbf{??}}
-\providecommand{\McAdoLlmYield}{\textbf{??}}
-\providecommand{\McGlovaYield}{\textbf{??}}
-\providecommand{\McAnaFlowYield}{\textbf{??}}
-\providecommand{\McAutoSizerYield}{\textbf{??}}
-\providecommand{\SbxCells}{\textbf{??}}
-\providecommand{\SbxDiverged}{\textbf{??}}
-\providecommand{\SbxGained}{\textbf{??}}
-\providecommand{\SbxLost}{\textbf{??}}
-% A sentence that needs a number no script emits yet; listed for the macro generator.
-\newcommand{\pending}[1]{\textcolor{red!70!black}{[pending: #1]}}
 % Tables built from macros print values without the percent sign that the macros carry.
 % p-value macros may expand to math ($<10^{-3}$), so they are set in text after the operator.
 \newcommand{\pH}{$p_\mathrm{Holm}={}$}
@@ -53,14 +29,12 @@
 \newcommand{\pRaw}{$p={}$}
 \let\pctsign\%
 \newcommand{\nopct}{\def\%{}}
-% TODO: anonymized release URL for reviewers. The repository has none yet; set it here before submission.
-\newcommand{\ReleaseURL}{\textbf{[anonymized URL]}}
 
 \newcommand{\sys}{\textsc{SPECTRA}\xspace}
 \newcommand{\bench}{\textsc{SPECTRA-Bench}\xspace}
 \newcommand{\benchH}{\textsc{SPECTRA-Bench-H}\xspace}
 
-\title{SPECTRA-Bench: Certified Tasks and a Budgeted Harness for PVT-Robust Analog Circuit Synthesis}
+\title{SPECTRA-Bench: Certified Held-Out SKY130 Tasks and a Budgeted Harness for PVT-Robust Analog Sizing}
 
 \author{Anonymous Author(s)}
 
