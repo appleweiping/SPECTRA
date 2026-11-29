@@ -1,0 +1,1 @@
+{"text": "```json\n{\"bounds\": {\"W1\": [8.0, 30.0], \"L1\": [0.15, 0.3], \"W2\": [30.0, 100.0], \"L2\": [0.15, 0.3], \"kb\": [8.0, 20.0]}, \"params\": {\"W1\": 16.0, \"L1\": 0.15, \"W2\": 60.0, \"L2\": 0.15, \"kb\": 16.0}}\n```", "model": "claude-opus-5-5", "seconds": 9.43, "input_tokens": 4649, "output_tokens": 546, "cost_usd": 0.048104, "reported_models": ["claude-opus-5-5"]}

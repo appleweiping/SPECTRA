@@ -14,3 +14,16 @@ spectra@claude-haiku-5-5 H-opamp-03                         s0 budget_exhausted 
 direct@claude-haiku-5-5 H-opamp-00                         s0 budget_exhausted   tt=False pvt=False calls=12 sims=10 $0.16 1528s
 /usr/local/lib/python3.13/site-packages/cma/s.py:17: UserWarning: Could not import matplotlib.pyplot, therefore ``cma.plot()`` etc. is not available
   _warnings.warn('Could not import matplotlib.pyplot, therefore'
+spectra@claude-haiku-5-5 H-opamp-04                         s0 budget_exhausted   tt=False pvt=None calls=12 sims=88 $0.11 971s
+spectra@claude-haiku-5-5 H-amp-00                           s0 budget_exhausted   tt=True pvt=False calls=9 sims=600 $0.08 785s
+spectra@claude-haiku-5-5 H-amp-02                           s0 crash              tt=False pvt=False calls=None sims=None $0.00 786s
+spectra@claude-haiku-5-5 H-amp-03                           s0 budget_exhausted   tt=False pvt=None calls=12 sims=68 $0.04 325s
+direct@claude-haiku-5-5 H-opamp-03                         s0 budget_exhausted   tt=False pvt=None calls=12 sims=11 $0.20 1839s
+direct@claude-haiku-5-5 H-opamp-04                         s0 budget_exhausted   tt=False pvt=None calls=12 sims=12 $0.18 1645s
+direct@claude-haiku-5-5 H-amp-03                           s0 success            tt=True pvt=None calls=10 sims=10 $0.05 483s
+spectra@claude-haiku-5-5 H-amp-04                           s0 budget_exhausted   tt=False pvt=None calls=12 sims=47 $0.08 663s
+direct@claude-haiku-5-5 H-amp-02                           s0 budget_exhausted   tt=False pvt=False calls=12 sims=10 $0.16 1400s
+spectra@claude-haiku-5-5 H-tia-00                           s0 budget_exhausted   tt=False pvt=False calls=12 sims=58 $0.07 554s
+direct@claude-haiku-5-5 H-amp-04                           s0 success            tt=True pvt=None calls=5 sims=5 $0.08 771s
+direct@claude-haiku-5-5 H-tia-00                           s0 success            tt=True pvt=True calls=5 sims=50 $0.08 682s
+direct@claude-haiku-5-5 H-amp-00                           s0 budget_exhausted   tt=True pvt=False calls=12 sims=327 $0.22 2068s
