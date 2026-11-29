@@ -319,6 +319,8 @@ def main():
                     help="how the design-program sandbox finds forbidden constructs (spectra/agent/sandbox_worker.py): "
                          "'regex' (default; the pre-registered matrices) or 'ast' (syntax tree; no false positives on "
                          "strings and comments)")
+    ap.add_argument("--cells", default="", help="JSONL of {task, method, seed}: run only these cells (secondary analyses "
+                                                "that re-run selected cells); default: every task x seed x method")
     ap.add_argument("--baseline-pvt", choices=("exchange", "fixed3", "fullgrid"), default="exchange",
                     help="corner protocol of the external fixed-topology rows on robust tasks: 'exchange' (default; the "
                          "shared protocol of every matrix), 'fixed3' (exploratory study: fixed screening set, "
@@ -349,9 +351,15 @@ def main():
     jobs = []
     k = 0
     shard = tuple(int(v) for v in a.shard.split("/")) if a.shard else None
+    only = None
+    if a.cells:
+        only = {(c["task"], c["method"], int(c["seed"]))
+                for c in (json.loads(l) for l in Path(a.cells).read_text().splitlines() if l.strip())}
     for t in tasks:          # interleave methods so partial results are comparable and load is mixed
         for s in seeds:
             for m in methods:
+                if only is not None and (t["id"], m, s) not in only:
+                    continue
                 tag = m if m.startswith("oracle") else f"{m}@{a.model}"
                 out = RAW / a.exp / tag / t["id"] / f"s{s}.json"
                 mine = shard is None or k % shard[1] == shard[0]
