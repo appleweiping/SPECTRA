@@ -68,3 +68,28 @@ SKY130 nFET gm/Id table. `PROVENANCE.json` in the same folder records the exact 
 `scripts/make_framework_figure.py` draws a draft to this brief (vector PDF plus 600 dpi PNG in
 `paper/shared/figs/framework.{pdf,png}`), which the ICCAD and ICML manuscripts include until the final
 figure replaces it. The final figure may change the drawing but not the module names, the flow or the insets.
+
+## Prompt for the image model (paste together with the six inset files)
+
+Attach `spec_card.png`, `program_snippet.png`, `lut_gmid_nfet.png`, `bode.png`, `corner_grid.png` and
+`netlist_snippet.png` from `paper/figs/assets/`, plus `paper/shared/figs/framework.png` as the layout reference, and send:
+
+> Redraw the attached layout reference as a clean, publication-quality method overview figure for a two-column
+> paper, 7.0 x 2.6 inches, white background. Keep the eight modules, their positions and the arrows of the
+> reference exactly: Specification -> Design-Intent Program -> gm/Id LUT Sizing + ERC -> SPICE Evaluation ->
+> Four-Channel Diagnosis -> Hierarchical Repair; a dashed arrow labelled "Edit" from Hierarchical Repair back to
+> Design-Intent Program; a solid arrow labelled "Refine" from Hierarchical Repair to a small trust-region circle
+> next to SPICE Evaluation; a double arrow labelled "verify" between SPICE Evaluation and Lazy Corner Exchange;
+> Lazy Corner Exchange -> Verified Netlist. Place each attached image unchanged inside its module (spec card in
+> Specification, program snippet in Design-Intent Program, gm/Id curves in gm/Id LUT Sizing + ERC, Bode plot in
+> SPICE Evaluation, pass/fail grid in Lazy Corner Exchange, netlist in Verified Netlist); do not redraw, restyle or
+> invent their content. Four-Channel Diagnosis shows four small horizontal bars numbered 1-4 and nothing else.
+> Style: flat vector look; rounded rectangles with identical 1 pt dark-grey borders and corner radius; white or
+> 5-8% tinted fills; one thin accent strip per module in blue #257de0, orange #f47230, aqua #00b894, violet
+> #6a4ce2, green #008a17, red #ec4647; one flat line icon per module, all different; sans-serif text in sentence
+> case. The only words allowed are the eight module names and the arrow labels Edit, Refine, verify. No
+> gradients, shadows, glow, 3-D, glossy or plastic surfaces, no people, robots, brains or circuit-board
+> textures, no decorative elements, no extra captions or titles.
+
+Check the result against the list under "Checks before delivery" and that every inset is pixel-identical to its
+source file; regenerate otherwise.
