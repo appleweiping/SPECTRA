@@ -30,7 +30,7 @@ Each ablation removes one mechanism, keeps everything else fixed and is paired w
 
 \subsection{Corner Exchange Analysis}
 \label{sec:analysis}
-This analysis isolates the scenario model on the \NHeldRobust{} robust tasks. Five arms change only the scenario policy: no guard band, random oracle order, no forecast, three fixed screening conditions, and the full grid for every candidate (\cref{app:impl}). For designs that pass the typical condition we also record the first-failure rank $r_\pi$ of \cref{prop:cost} under forecast, prior and random orders and the rank correlation between forecast and simulated violations.
+This analysis isolates the scenario model on the \NHeldRobust{} robust tasks of the fixed-topology view, with seeds 0 and 1. Five arms change only the scenario policy: no guard band, random oracle order, no forecast, three fixed screening conditions, and the full grid for every candidate (\cref{app:impl}). For designs that pass the typical condition we also record the first-failure rank $r_\pi$ of \cref{prop:cost} under forecast, prior and random orders and the rank correlation between forecast and simulated violations.
 
 \begin{figure}[t]
 \centering
@@ -43,13 +43,13 @@ This analysis isolates the scenario model on the \NHeldRobust{} robust tasks. Fi
 
 \subsection{Backbone, Budget and Cost}
 \label{sec:backbone}
-We check whether the comparison holds with a smaller and a larger backbone and at every point of the budget. \sys, the AnaFlow-style and AutoSizer-style rows (fixed topology) and \sys and the AnalogCoder-style generator (end to end) are re-run with \texttt{claude-haiku-5-5} and \texttt{claude-opus-5-5}; closure as a function of spent units and calls comes from the event logs of the main matrices, and per-method calls, tokens and wall time are in \cref{tab:app-cost}.
+We check whether the comparison holds with a smaller and a larger backbone and at every point of the budget. \sys, the AnaFlow-style and AutoSizer-style rows (fixed topology) and \sys and the AnalogCoder-style generator (end to end) are re-run on seed 0 with \texttt{claude-haiku-5-5} and \texttt{claude-opus-5-5}; closure as a function of spent units and calls comes from the event logs of the main matrices, and per-method calls, tokens and wall time are in \cref{tab:app-cost}.
 
 \pending{Backbone, anytime and cost results.}
 
 \subsection{Transfer to AnalogGym}
 \label{sec:transfer}
-Finally, \sys and the fixed-topology baselines listed in \cref{app:analoggym} run unchanged on the AnalogGym amplifiers, which tests whether the comparison depends on our own task generator.
-% TODO: confirm the AG_FIX row list (EXPERIMENT_TRACKER: spectra + top rows) before the matrix is launched.
+This experiment tests whether the fixed-topology comparison depends on our own task generator. All ten fixed-topology rows of \cref{tab:main} run unchanged on the AnalogGym amplifiers with seeds 0, 1 and 2 and the fixed-topology budget; the robust tasks among them are judged on the same \NPVT{} conditions.
+% TODO-MACRO: NGymTasks, number of AnalogGym transfer tasks (31); NGymTopologies, amplifier topologies (16); NGymRobust, robust AnalogGym tasks (15)
 
 \pending{Transfer results from AG\_FIX (\cref{app:analoggym}).}
