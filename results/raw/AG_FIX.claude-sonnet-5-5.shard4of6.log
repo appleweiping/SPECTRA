@@ -576,3 +576,10 @@ ado_llm@claude-sonnet-5-5 ag-azc                             s2 success         
   optuna_warn(
 /usr/local/lib/python3.13/site-packages/optuna/trial/_trial.py:642: UserWarning: Fixed parameter MOSFET_24_8_M_AZC3_NMOS with value 7.0710678118654755 is out of range for distribution IntDistribution(high=50, log=False, low=1, step=1).
   optuna_warn(
+classical_tpe@claude-sonnet-5-5 ag-tcfc-pvt                        s2 budget_exhausted   tt=True pvt=True calls=0 sims=298 $0.00 1695s
+/usr/local/lib/python3.13/site-packages/cma/s.py:17: UserWarning: Could not import matplotlib.pyplot, therefore ``cma.plot()`` etc. is not available
+  _warnings.warn('Could not import matplotlib.pyplot, therefore'
+spectra@claude-sonnet-5-5 ag-azc                             s1 success            tt=True pvt=None calls=3 sims=115 $0.24 2294s
+artisan@claude-sonnet-5-5 ag-azc                             s0 success            tt=True pvt=None calls=1 sims=81 $0.05 2708s
+/usr/local/lib/python3.13/site-packages/cma/s.py:17: UserWarning: Could not import matplotlib.pyplot, therefore ``cma.plot()`` etc. is not available
+  _warnings.warn('Could not import matplotlib.pyplot, therefore'
