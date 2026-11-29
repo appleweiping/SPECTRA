@@ -430,6 +430,12 @@ def main():
         lat = [v for d in yl.values() for k, v in d.items() if k.split("-")[1] == "latch"]
         if lat:
             lines.append(f"\\newcommand{{\\McLatchYield}}{{{pct(sum(lat) / len(lat))}}}")
+        lat_rows = [sum(v for k, v in d.items() if k.split("-")[1] == "latch") /
+                    max(1, sum(1 for k in d if k.split("-")[1] == "latch")) for d in yl.values()
+                    if any(k.split("-")[1] == "latch" for k in d)]
+        if lat_rows:
+            lines.append(f"\\newcommand{{\\McLatchYieldMin}}{{{pct(min(lat_rows))}}}")
+            lines.append(f"\\newcommand{{\\McLatchYieldMax}}{{{pct(max(lat_rows))}}}")
     # development split (DEV24, variant selection) and the historical v1 end-to-end study (E1), from raw cells;
     # both were used during development and are reported under their own labels
     def dev_counts(pattern):

@@ -245,14 +245,17 @@ def suite_rank_correlation():
     a, b = [fix[m]["closure"] for m in rows], [gym[m]["closure"] for m in rows]
     rho, prho = spearmanr(a, b)
     tau, ptau = kendalltau(a, b)
+    model_rows = [m for m in rows if m not in ("atlas", "classical_tpe", "classical_cmaes", "classical_random")]
+    rho_m, prho_m = spearmanr([fix[m]["closure"] for m in model_rows], [gym[m]["closure"] for m in model_rows])
     return {"rows": rows, "spearman": float(rho), "spearman_p": float(prho), "kendall": float(tau), "kendall_p": float(ptau),
+            "model_rows": model_rows, "spearman_model_rows": float(rho_m), "spearman_model_rows_p": float(prho_m),
             "leader_fix": max(rows, key=lambda m: fix[m]["closure"]), "leader_gym": max(rows, key=lambda m: gym[m]["closure"])}
 
 
 def usd_totals():
     out = {}
     for exp in ("H27_FIX", "H27_E2E", "H27_FIXABL_A", "H27_FIXABL_P", "H27_E2EABL", "H27_BB_FT", "H27_BB_E2E",
-                "H27_NATPVT", "H27_NATFULL", "AG_FIX", "AG_FIX_AST"):
+                "H27_NATPVT", "H27_NATFULL", "H27_NATCLASSIC", "H27_NATTTGATE", "AG_FIX", "AG_FIX_AST", "H27_SBX_FT", "H27_SBX_E2E"):
         tot = n = 0.0
         for f in (RAW / exp).glob("*/*/s*.json"):
             try:
@@ -320,6 +323,9 @@ def main():
     src = out["suite_rank_correlation"]
     macros["SuiteSpearman"] = f"{src['spearman']:.2f}"
     macros["SuiteKendall"] = f"{src['kendall']:.2f}"
+    macros["SuiteSpearmanP"] = f"{src['spearman_p']:.3f}"
+    macros["SuiteSpearmanModelRows"] = f"{src['spearman_model_rows']:.2f}"
+    macros["SuiteNModelRows"] = str(len(src["model_rows"]))
     for view, pre in (("fix", "Fix"), ("e2e", "Ete")):
         ap = out[f"all_pairs_{view}"]
         macros[f"AllPairs{pre}Separated"] = str(ap["separated"])
@@ -332,6 +338,7 @@ def main():
                                                      and t["mean_template_diff"] > 0))
     macros["UsdHeldOut"] = f"{sum(v['usd'] for k, v in out['usd'].items() if k.startswith('H27')):.0f}"
     macros["UsdFix"] = f"{out['usd']['H27_FIX']['usd']:.0f}"
+    macros["UsdAll"] = f"{sum(v['usd'] for v in out['usd'].values()):.0f}"
     macros["UsdEte"] = f"{out['usd']['H27_E2E']['usd']:.0f}"
     cr = out["closure_route_fix"]
     if cr["closed"]:
