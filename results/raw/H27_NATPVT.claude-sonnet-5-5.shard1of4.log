@@ -151,3 +151,12 @@ classical_cmaes@claude-sonnet-5-5 H-latch-02                         s1 success 
 ado_llm@claude-sonnet-5-5 H-latch-02                         s0 success            tt=True pvt=True calls=5 sims=254 $0.10 265s
 atlas@claude-sonnet-5-5 H-latch-02                         s0 budget_exhausted   tt=True pvt=False calls=0 sims=298 $0.00 257s
 analogcoder@claude-sonnet-5-5 H-latch-02                         s1 budget_exhausted   tt=True pvt=False calls=12 sims=84 $0.28 236s
+autosizer@claude-sonnet-5-5 H-latch-02                         s1 budget_exhausted   tt=True pvt=False calls=4 sims=298 $0.06 640s
+ado_llm@claude-sonnet-5-5 H-vco-01                           s0 success            tt=True pvt=True calls=1 sims=58 $0.02 419s
+analogcoder@claude-sonnet-5-5 H-vco-01                           s1 success            tt=True pvt=True calls=4 sims=66 $0.07 431s
+autosizer@claude-sonnet-5-5 H-vco-01                           s1 success            tt=True pvt=True calls=1 sims=45 $0.03 279s
+/usr/local/lib/python3.13/site-packages/cma/s.py:17: UserWarning: Could not import matplotlib.pyplot, therefore ``cma.plot()`` etc. is not available
+  _warnings.warn('Could not import matplotlib.pyplot, therefore'
+classical_tpe@claude-sonnet-5-5 H-vco-00                           s0 budget_exhausted   tt=True pvt=False calls=0 sims=300 $0.00 1718s
+/usr/local/lib/python3.13/site-packages/cma/s.py:17: UserWarning: Could not import matplotlib.pyplot, therefore ``cma.plot()`` etc. is not available
+  _warnings.warn('Could not import matplotlib.pyplot, therefore'
