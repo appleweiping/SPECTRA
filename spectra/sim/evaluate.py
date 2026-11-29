@@ -129,6 +129,9 @@ def check(specs, metrics):
 
 
 def evaluate(task: dict, netlist_text: str, conds=None, keep_ops=True, timeout=120.0) -> EvalResult:
+    if task.get("external"):     # external benchmark decks (e.g. AnalogGym amplifiers), same EvalResult contract
+        from .analoggym import evaluate_external
+        return evaluate_external(task, netlist_text, conds=conds, keep_ops=keep_ops, timeout=timeout)
     t0 = time.time()
     fam = FAMILIES[task["family"]]
     ports = task.get("ports", fam.PORTS)
