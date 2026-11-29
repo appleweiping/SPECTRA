@@ -324,6 +324,21 @@ def main():
         if ext:
             lines.append(f"\\newcommand{{\\ProtoExtMeanExchange}}{{{pct(sum(r['pvt_exchange'] for r in ext) / len(ext))}}}")
             lines.append(f"\\newcommand{{\\ProtoExtMeanFixed}}{{{pct(sum(r['pvt_fixed3'] for r in ext) / len(ext))}}}")
+    # model-response cache: responses whose text contains tool-call markup (all tools are disabled in the CLI call,
+    # so such markup is plain text and nothing runs)
+    n_cache = n_markup = n_scratch = 0
+    for f in (ROOT / "data" / "llm_cache").glob("*/*.json"):
+        try:
+            t = json.loads(f.read_text()).get("text") or ""
+        except (OSError, ValueError):
+            continue
+        n_cache += 1
+        n_markup += ("<invoke name=" in t) or ("<function_calls>" in t)
+        n_scratch += "scratchpad" in t
+    if n_cache:
+        lines += [f"\\newcommand{{\\NCacheResponses}}{{{intf(n_cache)}}}",
+                  f"\\newcommand{{\\NCacheToolMarkup}}{{{n_markup}}}",
+                  f"\\newcommand{{\\NCacheScratchpad}}{{{n_scratch}}}"]
     # Addendum F factorial (scripts/factorial_f.py): early exit x promotion, SPECTRA, robust tasks, seeds 0-2
     ff = load("factorial_f")
     if ff:
