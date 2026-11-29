@@ -32,3 +32,33 @@ glova@claude-sonnet-5-5 ag-nmcnr-pvt                       s2 budget_exhausted  
 analogcoder@claude-sonnet-5-5 ag-dfcfc1                          s2 budget_exhausted   tt=False pvt=None calls=12 sims=12 $0.78 216s
 /usr/local/lib/python3.13/site-packages/cma/s.py:17: UserWarning: Could not import matplotlib.pyplot, therefore ``cma.plot()`` etc. is not available
   _warnings.warn('Could not import matplotlib.pyplot, therefore'
+classical_cmaes@claude-sonnet-5-5 ag-dfcfc1                          s0 budget_exhausted   tt=False pvt=None calls=0 sims=300 $0.00 621s
+autosizer@claude-sonnet-5-5 ag-dfcfc1                          s1 success            tt=True pvt=None calls=3 sims=242 $0.21 645s
+glova@claude-sonnet-5-5 ag-dfcfc1                          s2 budget_exhausted   tt=False pvt=None calls=1 sims=300 $0.05 606s
+anaflow@claude-sonnet-5-5 ag-dfcfc1-pvt                      s0 budget_exhausted   tt=True pvt=False calls=4 sims=300 $0.30 470s
+classical_cmaes@claude-sonnet-5-5 ag-dfcfc1-pvt                      s0 budget_exhausted   tt=True pvt=False calls=0 sims=299 $0.00 532s
+/usr/local/lib/python3.13/site-packages/cma/s.py:17: UserWarning: Could not import matplotlib.pyplot, therefore ``cma.plot()`` etc. is not available
+  _warnings.warn('Could not import matplotlib.pyplot, therefore'
+analogcoder@claude-sonnet-5-5 ag-dfcfc1-pvt                      s2 budget_exhausted   tt=False pvt=False calls=12 sims=12 $0.74 231s
+anaflow@claude-sonnet-5-5 ag-dfcfc1                          s0 budget_exhausted   tt=False pvt=None calls=9 sims=300 $0.65 890s
+anaflow@claude-sonnet-5-5 ag-dfcfc2                          s0 success            tt=True pvt=None calls=2 sims=61 $0.12 206s
+analogcoder@claude-sonnet-5-5 ag-dfcfc2                          s2 budget_exhausted   tt=False pvt=None calls=12 sims=12 $0.71 177s
+glova@claude-sonnet-5-5 ag-dfcfc1-pvt                      s2 budget_exhausted   tt=True pvt=False calls=1 sims=296 $0.06 455s
+/usr/local/lib/python3.13/site-packages/cma/s.py:17: UserWarning: Could not import matplotlib.pyplot, therefore ``cma.plot()`` etc. is not available
+  _warnings.warn('Could not import matplotlib.pyplot, therefore'
+autosizer@claude-sonnet-5-5 ag-dfcfc1-pvt                      s1 budget_exhausted   tt=True pvt=False calls=4 sims=297 $0.28 506s
+glova@claude-sonnet-5-5 ag-dfcfc2                          s2 success            tt=True pvt=None calls=1 sims=97 $0.05 251s
+autosizer@claude-sonnet-5-5 ag-dfcfc2                          s1 success            tt=True pvt=None calls=1 sims=119 $0.06 321s
+analogcoder@claude-sonnet-5-5 ag-dfcfc2-pvt                      s2 budget_exhausted   tt=True pvt=False calls=12 sims=28 $0.73 238s
+classical_cmaes@claude-sonnet-5-5 ag-dfcfc2                          s0 budget_exhausted   tt=False pvt=None calls=0 sims=300 $0.00 772s
+/usr/local/lib/python3.13/site-packages/cma/s.py:17: UserWarning: Could not import matplotlib.pyplot, therefore ``cma.plot()`` etc. is not available
+  _warnings.warn('Could not import matplotlib.pyplot, therefore'
+anaflow@claude-sonnet-5-5 ag-pfc                             s0 success            tt=True pvt=None calls=2 sims=65 $0.11 227s
+anaflow@claude-sonnet-5-5 ag-dfcfc2-pvt                      s0 budget_exhausted   tt=True pvt=False calls=4 sims=296 $0.27 573s
+classical_cmaes@claude-sonnet-5-5 ag-dfcfc2-pvt                      s0 budget_exhausted   tt=True pvt=False calls=0 sims=300 $0.00 516s
+autosizer@claude-sonnet-5-5 ag-dfcfc2-pvt                      s1 budget_exhausted   tt=True pvt=False calls=4 sims=297 $0.23 555s
+glova@claude-sonnet-5-5 ag-dfcfc2-pvt                      s2 budget_exhausted   tt=True pvt=True calls=1 sims=299 $0.05 594s
+/usr/local/lib/python3.13/site-packages/cma/s.py:17: UserWarning: Could not import matplotlib.pyplot, therefore ``cma.plot()`` etc. is not available
+  _warnings.warn('Could not import matplotlib.pyplot, therefore'
+analogcoder@claude-sonnet-5-5 ag-pfc                             s2 success            tt=True pvt=None calls=12 sims=12 $0.65 173s
+anaflow@claude-sonnet-5-5 ag-pfc-pvt                         s0 budget_exhausted   tt=True pvt=False calls=4 sims=296 $0.25 485s
