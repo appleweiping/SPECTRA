@@ -243,3 +243,22 @@ anaflow@claude-opus-5-5 H-opamp_app-00                     s0 success           
 /usr/local/lib/python3.13/site-packages/cma/s.py:17: UserWarning: Could not import matplotlib.pyplot, therefore ``cma.plot()`` etc. is not available
   _warnings.warn('Could not import matplotlib.pyplot, therefore'
 spectra@claude-opus-5-5 H-opamp_app-00                     s0 success            tt=True pvt=True calls=5 sims=117 $0.21 110s
+/usr/local/lib/python3.13/site-packages/cma/s.py:17: UserWarning: Could not import matplotlib.pyplot, therefore ``cma.plot()`` etc. is not available
+  _warnings.warn('Could not import matplotlib.pyplot, therefore'
+autosizer@claude-opus-5-5 H-schmitt-03                       s0 budget_exhausted   tt=False pvt=None calls=6 sims=300 $0.23 294s
+autosizer@claude-opus-5-5 H-opamp_app-00                     s0 budget_exhausted   tt=True pvt=False calls=3 sims=296 $0.12 218s
+spectra@claude-opus-5-5 H-opamp_app-01                     s0 budget_exhausted   tt=True pvt=True calls=8 sims=297 $0.40 251s
+anaflow@claude-opus-5-5 H-opamp_app-01                     s0 success            tt=True pvt=True calls=4 sims=294 $0.19 232s
+/usr/local/lib/python3.13/site-packages/cma/s.py:17: UserWarning: Could not import matplotlib.pyplot, therefore ``cma.plot()`` etc. is not available
+  _warnings.warn('Could not import matplotlib.pyplot, therefore'
+spectra@claude-opus-5-5 H-schmitt-03                       s0 success            tt=True pvt=None calls=5 sims=247 $0.32 466s
+autosizer@claude-opus-5-5 H-opamp_app-01                     s0 budget_exhausted   tt=True pvt=False calls=4 sims=295 $0.20 220s
+spectra@claude-opus-5-5 H-opamp_app-02                     s0 success            tt=True pvt=True calls=6 sims=139 $0.27 160s
+anaflow@claude-opus-5-5 H-opamp_app-03                     s0 success            tt=True pvt=None calls=3 sims=73 $0.12 77s
+spectra@claude-opus-5-5 H-opamp_app-03                     s0 success            tt=True pvt=None calls=3 sims=62 $0.18 86s
+spectra@claude-opus-5-5 H-opamp_app-04                     s0 success            tt=True pvt=None calls=2 sims=33 $0.13 55s
+anaflow@claude-opus-5-5 H-opamp_app-02                     s0 success            tt=True pvt=True calls=4 sims=266 $0.18 155s
+autosizer@claude-opus-5-5 H-opamp_app-03                     s0 success            tt=True pvt=None calls=2 sims=197 $0.08 124s
+autosizer@claude-opus-5-5 H-opamp_app-02                     s0 success            tt=True pvt=True calls=3 sims=268 $0.13 167s
+autosizer@claude-opus-5-5 H-opamp_app-04                     s0 budget_exhausted   tt=False pvt=None calls=6 sims=300 $0.20 210s
+anaflow@claude-opus-5-5 H-opamp_app-04                     s0 budget_exhausted   tt=False pvt=None calls=9 sims=300 $0.30 252s

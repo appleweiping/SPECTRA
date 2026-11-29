@@ -1,0 +1,1 @@
+{"text": "{\"bounds\": {\"R1\": [500000, 1000000], \"Rf\": [1800, 3800], \"Cc\": [1e-13, 1.2e-13], \"ko\": [0.62, 0.74]}, \"params\": {\"R1\": 900000, \"Rf\": 3330, \"Cc\": 1.05e-13, \"ko\": 0.71}}", "model": "claude-opus-5-5", "seconds": 11.76, "input_tokens": 3871, "output_tokens": 598, "cost_usd": 0.0197228, "reported_models": ["claude-opus-5-5"]}
