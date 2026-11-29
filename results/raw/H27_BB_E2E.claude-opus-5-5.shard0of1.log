@@ -198,3 +198,4 @@ direct@claude-opus-5-5 H-opamp_app-04                     s0 success            
 spectra@claude-opus-5-5 H-opamp_app-04                     s0 success            tt=True pvt=None calls=5 sims=22 $0.77 304s
 1 runs to do
 direct@claude-opus-5-5 H-filter-04                        s0 success            tt=True pvt=None calls=7 sims=7 $0.82 31s
+run_bench pass 1 exited with code 0
