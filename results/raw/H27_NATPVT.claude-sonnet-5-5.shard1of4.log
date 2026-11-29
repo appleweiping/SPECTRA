@@ -71,3 +71,34 @@ classical_tpe@claude-sonnet-5-5 H-cmirror-01                       s0 budget_exh
   _warnings.warn('Could not import matplotlib.pyplot, therefore'
 ado_llm@claude-sonnet-5-5 H-cmirror-02                       s0 success            tt=True pvt=True calls=4 sims=185 $0.08 138s
 analogcoder@claude-sonnet-5-5 H-cmirror-02                       s1 success            tt=True pvt=True calls=5 sims=57 $0.11 81s
+autosizer@claude-sonnet-5-5 H-cmirror-02                       s1 success            tt=True pvt=True calls=1 sims=167 $0.02 139s
+atlas@claude-sonnet-5-5 H-cmirror-02                       s0 budget_exhausted   tt=False pvt=False calls=0 sims=300 $0.00 230s
+classical_cmaes@claude-sonnet-5-5 H-cmirror-02                       s1 budget_exhausted   tt=False pvt=False calls=0 sims=300 $0.00 308s
+artisan@claude-sonnet-5-5 H-ldo-00                           s0 budget_exhausted   tt=True pvt=False calls=1 sims=299 $0.03 429s
+classical_tpe@claude-sonnet-5-5 H-ldo-00                           s0 budget_exhausted   tt=True pvt=False calls=0 sims=300 $0.00 468s
+anaflow@claude-sonnet-5-5 H-ldo-00                           s1 budget_exhausted   tt=True pvt=False calls=3 sims=300 $0.07 467s
+/usr/local/lib/python3.13/site-packages/cma/s.py:17: UserWarning: Could not import matplotlib.pyplot, therefore ``cma.plot()`` etc. is not available
+  _warnings.warn('Could not import matplotlib.pyplot, therefore'
+glova@claude-sonnet-5-5 H-ldo-00                           s1 budget_exhausted   tt=False pvt=False calls=1 sims=300 $0.02 495s
+/usr/local/lib/python3.13/site-packages/cma/s.py:17: UserWarning: Could not import matplotlib.pyplot, therefore ``cma.plot()`` etc. is not available
+  _warnings.warn('Could not import matplotlib.pyplot, therefore'
+analogcoder@claude-sonnet-5-5 H-ldo-01                           s1 budget_exhausted   tt=True pvt=False calls=12 sims=60 $0.32 215s
+ado_llm@claude-sonnet-5-5 H-ldo-01                           s0 budget_exhausted   tt=True pvt=False calls=7 sims=300 $0.17 564s
+atlas@claude-sonnet-5-5 H-ldo-01                           s0 budget_exhausted   tt=False pvt=False calls=0 sims=300 $0.00 605s
+classical_cmaes@claude-sonnet-5-5 H-ldo-01                           s1 budget_exhausted   tt=True pvt=False calls=0 sims=300 $0.00 537s
+autosizer@claude-sonnet-5-5 H-ldo-01                           s1 budget_exhausted   tt=True pvt=False calls=4 sims=300 $0.09 582s
+artisan@claude-sonnet-5-5 H-ldo-02                           s0 budget_exhausted   tt=True pvt=False calls=1 sims=300 $0.02 552s
+classical_tpe@claude-sonnet-5-5 H-ldo-02                           s0 budget_exhausted   tt=True pvt=False calls=0 sims=298 $0.00 514s
+anaflow@claude-sonnet-5-5 H-ldo-02                           s1 budget_exhausted   tt=True pvt=False calls=3 sims=300 $0.08 564s
+/usr/local/lib/python3.13/site-packages/cma/s.py:17: UserWarning: Could not import matplotlib.pyplot, therefore ``cma.plot()`` etc. is not available
+  _warnings.warn('Could not import matplotlib.pyplot, therefore'
+analogcoder@claude-sonnet-5-5 H-ref-00                           s1 budget_exhausted   tt=True pvt=False calls=12 sims=44 $0.31 229s
+/usr/local/lib/python3.13/site-packages/cma/s.py:17: UserWarning: Could not import matplotlib.pyplot, therefore ``cma.plot()`` etc. is not available
+  _warnings.warn('Could not import matplotlib.pyplot, therefore'
+glova@claude-sonnet-5-5 H-ldo-02                           s1 budget_exhausted   tt=True pvt=False calls=1 sims=298 $0.02 522s
+artisan@claude-sonnet-5-5 H-ref-01                           s0 success            tt=True pvt=True calls=1 sims=108 $0.03 228s
+atlas@claude-sonnet-5-5 H-ref-00                           s0 budget_exhausted   tt=True pvt=False calls=0 sims=300 $0.00 682s
+ado_llm@claude-sonnet-5-5 H-ref-00                           s0 budget_exhausted   tt=True pvt=False calls=7 sims=298 $0.15 785s
+classical_tpe@claude-sonnet-5-5 H-ref-01                           s0 success            tt=True pvt=True calls=0 sims=188 $0.00 392s
+autosizer@claude-sonnet-5-5 H-ref-00                           s1 budget_exhausted   tt=True pvt=False calls=4 sims=298 $0.10 724s
+classical_cmaes@claude-sonnet-5-5 H-ref-00                           s1 budget_exhausted   tt=True pvt=False calls=0 sims=300 $0.00 712s
