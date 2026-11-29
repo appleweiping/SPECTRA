@@ -148,3 +148,20 @@ direct@claude-haiku-5-5 H-filter-03                        s0 budget_exhausted  
 direct@claude-haiku-5-5 H-schmitt-01                       s0 budget_exhausted   tt=True pvt=False calls=12 sims=326 $0.09 898s
 direct@claude-haiku-5-5 H-filter-04                        s0 budget_exhausted   tt=False pvt=None calls=12 sims=12 $0.15 1327s
 direct@claude-haiku-5-5 H-schmitt-02                       s0 budget_exhausted   tt=True pvt=False calls=12 sims=146 $0.10 959s
+spectra@claude-haiku-5-5 H-schmitt-04                       s0 success            tt=True pvt=None calls=10 sims=7 $0.07 546s
+direct@claude-haiku-5-5 H-opamp_app-00                     s0 success            tt=True pvt=True calls=4 sims=94 $0.05 489s
+10 runs to do
+/usr/local/lib/python3.13/site-packages/cma/s.py:17: UserWarning: Could not import matplotlib.pyplot, therefore ``cma.plot()`` etc. is not available
+  _warnings.warn('Could not import matplotlib.pyplot, therefore'
+spectra@claude-haiku-5-5 H-opamp_app-01                     s0 success            tt=True pvt=True calls=7 sims=184 $0.06 38s
+/usr/local/lib/python3.13/site-packages/cma/s.py:17: UserWarning: Could not import matplotlib.pyplot, therefore ``cma.plot()`` etc. is not available
+  _warnings.warn('Could not import matplotlib.pyplot, therefore'
+direct@claude-haiku-5-5 H-schmitt-04                       s0 budget_exhausted   tt=False pvt=None calls=12 sims=11 $0.09 166s
+spectra@claude-haiku-5-5 H-opamp_app-02                     s0 success            tt=True pvt=True calls=6 sims=360 $0.05 221s
+direct@claude-haiku-5-5 H-opamp_app-01                     s0 success            tt=True pvt=True calls=7 sims=232 $0.04 248s
+spectra@claude-haiku-5-5 H-opamp_app-00                     s0 budget_exhausted   tt=False pvt=False calls=12 sims=62 $0.11 306s
+direct@claude-haiku-5-5 H-opamp_app-03                     s0 success            tt=True pvt=None calls=1 sims=1 $0.02 150s
+spectra@claude-haiku-5-5 H-opamp_app-03                     s0 success            tt=True pvt=None calls=4 sims=21 $0.04 312s
+direct@claude-haiku-5-5 H-opamp_app-02                     s0 success            tt=True pvt=True calls=2 sims=92 $0.04 388s
+direct@claude-haiku-5-5 H-opamp_app-04                     s0 success            tt=True pvt=None calls=6 sims=6 $0.05 423s
+spectra@claude-haiku-5-5 H-opamp_app-04                     s0 budget_exhausted   tt=False pvt=None calls=12 sims=86 $0.08 631s
