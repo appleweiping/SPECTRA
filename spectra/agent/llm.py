@@ -64,6 +64,10 @@ class LLMError(Exception):
 # silently scored with a deterministic fallback.
 FAILED_TAGS: set = set()
 
+# Seconds this process has paused for usage or rate limits (each pause is counted when it starts).  The benchmark
+# runner's per-cell watchdog does not count these pauses against a cell's wall-clock limit.
+RATE_LIMIT_WAIT_S = 0.0
+
 
 def call(prompt: str, system: str, model: str = DEFAULT_MODEL, run_tag: str = "", tag: str = "", timeout: int = 900,
          retries: int = 6, effort: str | None = None) -> dict:
@@ -188,6 +192,7 @@ def _call_claude(prompt: str, system: str, model_id: str, timeout: int, retries:
     through stdin to avoid argument-length limits.  The process runs in an
     empty scratch directory so no project instructions are picked up.
     """
+    global RATE_LIMIT_WAIT_S
     import shutil
     import subprocess
     import tempfile
@@ -243,6 +248,8 @@ def _call_claude(prompt: str, system: str, model_id: str, timeout: int, retries:
         low = last.lower()
         if ("limit" in low or "rate" in low or "overloaded" in low or "529" in low) and waited < limit_wait:
             # Usage or rate limit: pause instead of failing the cell.
+            with _lock:
+                RATE_LIMIT_WAIT_S += 600
             time.sleep(600)
             waited += 600
             attempt -= 1

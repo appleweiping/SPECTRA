@@ -1,11 +1,20 @@
 """Resumable, parallel benchmark runner.
 
 python -m scripts.run_bench --exp E1g --methods spectra,direct,genbo --seeds 0,1,2 [--tasks file] [--filter regex]
-       [--model claude-sonnet-5-5] [--workers 6]
+       [--model claude-sonnet-5-5] [--workers 6] [--strict-sizing | --e2e-on-sizing-tasks]
 Each run -> results/raw/<exp>/<method>/<task_id>/s<seed>.json, including an INDEPENDENT final verification of the
 returned netlist at TT and (for robust tasks) at all 45 PVT conditions (not charged to the method's budget).
+
+Tasks that carry a 'sizing' field belong to the fixed-topology track and need --strict-sizing (or the explicit
+--e2e-on-sizing-tasks override); --strict-sizing needs tasks with a 'sizing' field.
+
+Every cell runs in its own child process (and process group) under the same watchdog for every method: a cell that
+runs longer than SPECTRA_CELL_TIMEOUT_S seconds (default 4 h; pauses for LLM usage limits are not counted) or whose
+resident memory exceeds SPECTRA_CELL_MAX_RSS_MB (default 4096) is killed together with its ngspice and CLI
+subprocesses and recorded with status 'timeout' and no final netlist, which the verifier scores as a failure.
 """
-import argparse, hashlib, json, os, re, subprocess, sys, time, traceback
+import argparse, hashlib, json, os, re, signal, subprocess, sys, threading, time, traceback
+import multiprocessing as mp
 from concurrent.futures import ThreadPoolExecutor, as_completed
 from pathlib import Path
 
@@ -14,6 +23,10 @@ from spectra.agent.common import Budget
 from spectra.sim.evaluate import evaluate, NOMINAL, PVT
 
 RAW = ROOT / "results" / "raw"
+CELL_TIMEOUT_S = float(os.environ.get("SPECTRA_CELL_TIMEOUT_S", 4 * 3600))
+CELL_MAX_RSS_MB = float(os.environ.get("SPECTRA_CELL_MAX_RSS_MB", 4096))
+_MP = mp.get_context("spawn")       # fresh interpreter per cell; never fork the multi-threaded runner
+_LIVE, _LIVE_LOCK, _STOP = set(), threading.Lock(), threading.Event()
 
 
 def _sha256_bytes(data: bytes) -> str:
@@ -38,9 +51,31 @@ def _ngspice_version() -> str | None:
 _NGSPICE_VERSION = None
 
 
+def _git(*args) -> str | None:
+    try:
+        return subprocess.run(["git", *args], cwd=ROOT, capture_output=True, text=True, check=True).stdout.strip()
+    except (OSError, subprocess.CalledProcessError):
+        return None
+
+
+def _code_sha256() -> str:
+    """Digest of the Python sources a cell can import (spectra/ and this runner)."""
+    h = hashlib.sha256()
+    for f in sorted((ROOT / "spectra").rglob("*.py")) + [Path(__file__).resolve()]:
+        h.update(str(f.relative_to(ROOT)).encode())
+        h.update(f.read_bytes())
+    return h.hexdigest()
+
+
 def budget_for(task, strict_sizing=False):
     """Return the run budget, with the fixed-topology track using 300 for every task."""
     return Budget(llm_calls=12, sims=300 if strict_sizing or not task.get("robust") else 600)
+
+
+def _named(runner, track, fn):
+    """Tag a cell function with the code path that runs and its track (recorded in every evidence record)."""
+    fn.runner, fn.track = runner, track
+    return fn
 
 
 def make_runner(method, model, strict_sizing=False):
@@ -50,43 +85,147 @@ def make_runner(method, model, strict_sizing=False):
     from spectra.baselines.oracle import run_oracle
     from spectra.baselines.paper_sizing import RUNNERS as _PR, ABLATION_RUNNERS as _AR
     PAPER_RUNNERS = {**_PR, **_AR}
+    FT, E2E = "fixed_topology", "end_to_end"
     abl = {"spectra": Config(), "spectra_nointent": Config(use_intent=False), "spectra_nodiag": Config(use_diag=False),
            "spectra_norefine": Config(use_refine=False), "spectra_noknow": Config(use_knowledge=False),
            "spectra_pvt_all": Config(pvt_strategy="all_corners"), "spectra_pvt_nominal": Config(pvt_strategy="nominal_only"),
            "spectra_pvt_adaptive": Config(pvt_strategy="adaptive"),
            "spectra_min": Config(minimal=True)}
     if strict_sizing and method in PAPER_RUNNERS:
-        return lambda task, seed: PAPER_RUNNERS[method](task, model=model, seed=seed,
-                                                         budget=budget_for(task, strict_sizing))
+        return _named(f"paper_sizing:{method}", FT, lambda task, seed: PAPER_RUNNERS[method](
+            task, model=model, seed=seed, budget=budget_for(task, strict_sizing)))
     if method in abl:
-        return lambda task, seed: Spectra(task, model=model, seed=seed, cfg=abl[method], budget=budget_for(task, strict_sizing),
-                                          method=method).run()
+        return _named(f"spectra_agent.Spectra:{method}", E2E, lambda task, seed: Spectra(
+            task, model=model, seed=seed, cfg=abl[method], budget=budget_for(task, strict_sizing), method=method).run())
     if method == "amsgen":
         from spectra.baselines.amsgen import run_amsgen
-        return lambda task, seed: run_amsgen(task, model=model, seed=seed, budget=budget_for(task, strict_sizing))
+        return _named("amsgen.run_amsgen", E2E, lambda task, seed: run_amsgen(
+            task, model=model, seed=seed, budget=budget_for(task, strict_sizing)))
     if method == "direct":
-        return lambda task, seed: run_direct(task, model=model, seed=seed, budget=budget_for(task, strict_sizing))
+        return _named("direct.run_direct", E2E, lambda task, seed: run_direct(
+            task, model=model, seed=seed, budget=budget_for(task, strict_sizing)))
     if method == "genbo":
-        return lambda task, seed: run_genbo(task, model=model, seed=seed, budget=budget_for(task, strict_sizing))
+        return _named("genbo.run_genbo", E2E, lambda task, seed: run_genbo(
+            task, model=model, seed=seed, budget=budget_for(task, strict_sizing)))
     if method == "genbo_full":     # fairness variant: regenerate until calls run out + adaptive PVT corners
-        return lambda task, seed: run_genbo(task, model=model, seed=seed, budget=budget_for(task, strict_sizing), rounds=12,
-                                            method="genbo_full", adaptive_pvt=True)
+        return _named("genbo.run_genbo:genbo_full", E2E, lambda task, seed: run_genbo(
+            task, model=model, seed=seed, budget=budget_for(task, strict_sizing), rounds=12, method="genbo_full",
+            adaptive_pvt=True))
     if method == "direct_noknow":
         def _dn(task, seed):
             import spectra.agent.common as C
             orig = C.KNOWLEDGE
             return run_direct(task, model=model, seed=seed, budget=budget_for(task, strict_sizing), method="direct_noknow",
                               knowledge_override="(none provided)")
-        return _dn
+        return _named("direct.run_direct:direct_noknow", E2E, _dn)
     if method == "genbo_cmaes":
-        return lambda task, seed: run_genbo(task, model=model, seed=seed, budget=budget_for(task, strict_sizing), optimizer="cmaes",
-                                            method="genbo_cmaes")
+        return _named("genbo.run_genbo:genbo_cmaes", E2E, lambda task, seed: run_genbo(
+            task, model=model, seed=seed, budget=budget_for(task, strict_sizing), optimizer="cmaes",
+            method="genbo_cmaes"))
     if method.startswith("oracle_"):
         opt = method.split("_", 1)[1]
-        return lambda task, seed: run_oracle(task, optimizer=opt, seed=seed, budget=budget_for(task, strict_sizing))
+        return _named(f"oracle.run_oracle:{opt}", FT, lambda task, seed: run_oracle(
+            task, optimizer=opt, seed=seed, budget=budget_for(task, strict_sizing)))
     if method in PAPER_RUNNERS:
-        return lambda task, seed: PAPER_RUNNERS[method](task, model=model, seed=seed, budget=budget_for(task, strict_sizing))
+        return _named(f"paper_sizing:{method}", FT, lambda task, seed: PAPER_RUNNERS[method](
+            task, model=model, seed=seed, budget=budget_for(task, strict_sizing)))
     raise ValueError(method)
+
+
+# ------------------------------------------------------------------------------------------- per-cell watchdog
+def _cell_main(conn, state, method, model, strict_sizing, task, seed):
+    """Body of one cell in its child process: sends (result JSON, LLM-failure flag, source digest) to the parent.
+
+    The child leads its own process group so the watchdog can stop it together with its ngspice and CLI
+    subprocesses.  ``state`` mirrors llm.RATE_LIMIT_WAIT_S and whether any LLM call of the cell failed for good."""
+    if hasattr(os, "setsid"):
+        os.setsid()
+    from spectra.agent import llm
+
+    def mirror():
+        while True:
+            state[0], state[1] = llm.RATE_LIMIT_WAIT_S, float(bool(llm.FAILED_TAGS))
+            time.sleep(1)
+    threading.Thread(target=mirror, daemon=True).start()
+    try:
+        res = make_runner(method, model, strict_sizing)(task, seed)
+    except Exception:
+        res = {"status": "crash", "error": traceback.format_exc()[-3000:], "final_netlist": None}
+    # The process runs this one cell only, so any failed tag is this cell's.
+    conn.send((json.dumps(res, default=float), bool(llm.FAILED_TAGS), _code_sha256()))
+    conn.close()
+
+
+def _rss_mb(pid) -> float:
+    try:
+        with open(f"/proc/{pid}/statm") as f:
+            return int(f.read().split()[1]) * os.sysconf("SC_PAGE_SIZE") / 2 ** 20
+    except (OSError, ValueError, IndexError, AttributeError):    # not Linux, or the process is gone
+        return 0.0
+
+
+def _kill_cell(p):
+    """SIGKILL a cell process together with its process group (ngspice and CLI subprocesses)."""
+    try:
+        os.killpg(p.pid, signal.SIGKILL)
+    except (AttributeError, OSError):       # no process groups (Windows), or setsid() not reached yet
+        pass
+    p.kill()
+
+
+def _run_cell(method, model, strict_sizing, task, seed, label):
+    """Run one cell in a child process under the watchdog.
+
+    Returns (result, llm_failed, source digest, stop reason).  The result is None when the cell was stopped early:
+    because an LLM call failed for good (the cell is deferred anyway), or because it exceeded the wall-clock or
+    memory limit (the reason is returned)."""
+    rx, tx = _MP.Pipe(duplex=False)
+    state = _MP.RawArray("d", 2)
+    p = _MP.Process(target=_cell_main, args=(tx, state, method, model, strict_sizing, task, seed))
+    with _LIVE_LOCK:
+        if _STOP.is_set():
+            raise RuntimeError(f"{label}: runner is shutting down, cell not started")
+        p.start()
+        _LIVE.add(p)
+    tx.close()
+    t0 = time.time()
+    try:
+        while not rx.poll(5):
+            if state[1]:
+                reason = "unrecovered LLM failure"
+            elif time.time() - t0 - state[0] > CELL_TIMEOUT_S:
+                reason = f"wall-clock time exceeded {CELL_TIMEOUT_S:g} s (excluding LLM usage-limit pauses)"
+            elif _rss_mb(p.pid) > CELL_MAX_RSS_MB:
+                reason = f"resident memory exceeded {CELL_MAX_RSS_MB:g} MB"
+            else:
+                continue
+            _kill_cell(p)
+            return None, bool(state[1]), None, reason
+        try:
+            payload, llm_failed, code = rx.recv()
+        except EOFError:
+            p.join(30)
+            raise RuntimeError(f"{label}: cell process exited with code {p.exitcode} without a result") from None
+        return json.loads(payload), llm_failed, code, None
+    finally:
+        p.join(60)
+        if p.exitcode is None:
+            _kill_cell(p)
+            p.join()
+        with _LIVE_LOCK:
+            _LIVE.discard(p)
+        rx.close()
+
+
+def _stop_cells(futs):
+    """Cancel queued cells and kill running ones (when the runner itself stops)."""
+    with _LIVE_LOCK:
+        _STOP.set()
+        live = list(_LIVE)
+    for f in futs:
+        f.cancel()
+    for p in live:
+        _kill_cell(p)
 
 
 def verify(task, netlist):
@@ -104,8 +243,11 @@ def verify(task, netlist):
     return out
 
 
-def _evidence_record(exp, tag, method, task, seed, model, budget, res, verification):
-    """Add an immutable run identity while keeping the historical result schema intact."""
+def _evidence_record(exp, tag, method, task, seed, model, budget, res, verification, run_info=None):
+    """Add an immutable run identity while keeping the historical result schema intact.
+
+    ``run_info`` adds the code provenance (commit, dirty flag, source digest), the track, the strict-sizing flag,
+    the resolved runner and the watchdog limits."""
     task_bytes = (json.dumps(task, sort_keys=True, separators=(",", ":")) + "\n").encode("utf-8")
     netlist = res.get("final_netlist")
     global _NGSPICE_VERSION
@@ -114,6 +256,8 @@ def _evidence_record(exp, tag, method, task, seed, model, budget, res, verificat
     execution = verification.get("status")
     if execution == "not_evaluated":
         execution_status, collection_status, spec_verdict = "not_started", "absent", "not-evaluated"
+        if res.get("status") == "timeout":
+            execution_status = "timed_out"
     elif execution == "ok":
         execution_status = "finished"
         collection_status = "complete" if verification.get("tt_metrics") is not None else "partial"
@@ -133,6 +277,7 @@ def _evidence_record(exp, tag, method, task, seed, model, budget, res, verificat
         "seed": seed,
         "budget": {"llm_calls": budget.llm_calls, "sims": budget.sims},
         "simulator": _NGSPICE_VERSION,
+        **(run_info or {}),
         "lifecycle": {
             "preparation": "frozen",
             "execution": execution_status,
@@ -155,16 +300,27 @@ def main():
     ap.add_argument("--workers", type=int, default=6)
     ap.add_argument("--strict-sizing", action="store_true",
                     help="Use the fixed-topology track budget of 300 simulation units for robust tasks too")
+    ap.add_argument("--e2e-on-sizing-tasks", action="store_true",
+                    help="Deliberately run tasks that carry a 'sizing' field without --strict-sizing (end-to-end "
+                         "routing and budgets)")
     ap.add_argument("--shard", default="", help="i/n: run only jobs whose index modulo n equals i")
     a = ap.parse_args()
     tasks = [json.loads(l) for l in open(a.tasks)]
     if a.filter:
         tasks = [t for t in tasks if re.search(a.filter, t["id"])]
+    if a.strict_sizing and a.e2e_on_sizing_tasks:
+        raise SystemExit("--strict-sizing and --e2e-on-sizing-tasks are mutually exclusive")
     if a.strict_sizing:
         missing_sizing = [t.get("id", "<unknown>") for t in tasks if not isinstance(t.get("sizing"), dict)]
         if missing_sizing:
             preview = ", ".join(missing_sizing[:8])
             raise SystemExit(f"strict sizing requires public sizing fields; missing for {len(missing_sizing)} tasks: {preview}")
+    else:
+        sized = [t.get("id", "<unknown>") for t in tasks if "sizing" in t]
+        if sized and not a.e2e_on_sizing_tasks:
+            raise SystemExit(f"{len(sized)} tasks carry a 'sizing' field (fixed-topology track: {', '.join(sized[:8])}); "
+                             "pass --strict-sizing, or --e2e-on-sizing-tasks to run them with end-to-end routing "
+                             "and budgets on purpose")
     seeds = [int(s) for s in a.seeds.split(",")]
     methods = a.methods.split(",")
     jobs = []
@@ -180,22 +336,28 @@ def main():
                 if mine and not out.exists():
                     jobs.append((m, tag, t, s, out))
     print(f"{len(jobs)} runs to do", flush=True)
-    runners = {m: make_runner(m, a.model, strict_sizing=a.strict_sizing) for m in methods}
+    runners = {m: make_runner(m, a.model, strict_sizing=a.strict_sizing) for m in methods}   # validates names
+    dirty = _git("status", "--porcelain", "--", "spectra", "scripts/run_bench.py")
+    run_info = {"code_commit": _git("rev-parse", "HEAD"), "code_dirty": None if dirty is None else bool(dirty),
+                "code_sha256": _code_sha256(), "strict_sizing": a.strict_sizing,
+                "cell_timeout_s": CELL_TIMEOUT_S, "cell_max_rss_mb": CELL_MAX_RSS_MB}
 
     def do(job):
         m, tag, t, s, out = job
         t0 = time.time()
-        try:
-            res = runners[m](t, s)
-        except Exception as e:
-            res = {"status": "crash", "error": traceback.format_exc()[-3000:], "final_netlist": None}
-        from spectra.agent import llm as _llm
-        prefix = f"{m}|{t['id']}|s{s}|"
-        if prefix in _llm.FAILED_TAGS:
-            return f"DEFERRED {tag} {t['id']} s{s}: unrecovered LLM failure, cell not recorded"
+        label = f"{tag} {t['id']} s{s}"
+        res, llm_failed, code, stop_reason = _run_cell(m, a.model, a.strict_sizing, t, s, label)
+        if llm_failed:
+            return f"DEFERRED {label}: unrecovered LLM failure, cell not recorded"
+        if code is not None and code != run_info["code_sha256"]:
+            return f"ERROR {label}: source files changed on disk while the cell ran, cell not recorded"
+        if res is None:
+            res = {"status": "timeout", "error": f"stopped by the cell watchdog: {stop_reason}", "final_netlist": None,
+                   "wall_seconds": round(time.time() - t0, 1)}
         res["verify"] = verify(t, res.get("final_netlist"))
         res["evidence"] = _evidence_record(a.exp, tag, m, t, s, a.model,
-                                            budget_for(t, a.strict_sizing), res, res["verify"])
+                                            budget_for(t, a.strict_sizing), res, res["verify"],
+                                            {**run_info, "track": runners[m].track, "runner": runners[m].runner})
         res["task_meta"] = {"family": t["family"], "tier": t.get("tier"), "robust": t.get("robust", False),
                             "infeasible": t.get("infeasible", False)}
         out.parent.mkdir(parents=True, exist_ok=True)
@@ -204,13 +366,17 @@ def main():
                f"pvt={res['verify'].get('pvt_pass')} calls={res.get('calls')} sims={res.get('sims')} " \
                f"${res.get('cost_usd', 0):.2f} {time.time() - t0:.0f}s"
 
+    signal.signal(signal.SIGTERM, lambda *_: sys.exit(143))     # so the cleanup below also runs on SIGTERM
     with ThreadPoolExecutor(max_workers=a.workers) as ex:
         futs = [ex.submit(do, j) for j in jobs]
-        for f in as_completed(futs):
-            try:
-                print(f.result(), flush=True)
-            except Exception as e:
-                print("ERROR", e, flush=True)
+        try:
+            for f in as_completed(futs):
+                try:
+                    print(f.result(), flush=True)
+                except Exception as e:
+                    print("ERROR", e, flush=True)
+        finally:
+            _stop_cells(futs)      # no-op after a normal run; otherwise kills the running cells' process groups
 
 
 if __name__ == "__main__":

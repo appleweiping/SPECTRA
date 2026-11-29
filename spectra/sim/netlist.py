@@ -122,21 +122,24 @@ def parse(text: str, expected_ports: list | None = None) -> Circuit:
             try:
                 W = parse_value(params.get("w", "1"))
                 L = parse_value(params.get("l", "0.15"))
-            except ValueError as e:
+                mult = int(round(parse_value(params.get("m", params.get("mult", "1")))))
+                nf = int(round(parse_value(params.get("nf", "1"))))
+            except (ValueError, OverflowError) as e:      # bad token, or m/nf too large for an integer
                 raise NetlistError(f"{nm}: {e}")
             # tolerate metres (e.g. W=2e-6) -> micrometres
             if W < 1e-3:
                 W *= 1e6
             if L < 1e-3:
                 L *= 1e6
-            mult = int(round(parse_value(params.get("m", params.get("mult", "1")))))
-            nf = int(round(parse_value(params.get("nf", "1"))))
             dev = Device("M" + nm[1:] if c == "x" else nm, kind, [n.lower() for n in toks[1:5]], W=W, L=L,
                          m=max(1, mult))
             ckt.devices.append(dev)
         elif c == "q" and len(toks) >= 5:
             params = {k.lower(): v for k, v in (t.split("=", 1) for t in toks[5:] if "=" in t)}
-            mult = int(round(parse_value(params.get("m", params.get("area", "1")))))
+            try:
+                mult = int(round(parse_value(params.get("m", params.get("area", "1")))))
+            except (ValueError, OverflowError) as e:
+                raise NetlistError(f"{nm}: {e}")
             ckt.devices.append(Device(nm, "pnp", [n.lower() for n in toks[1:4]], m=max(1, mult)))
         elif c in ("r", "c") and len(toks) >= 4:
             try:

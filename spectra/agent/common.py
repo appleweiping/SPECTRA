@@ -44,6 +44,10 @@ class Ctx:
         return f"{self.method}|{self.task['id']}|s{self.seed}"
 
     def ask(self, prompt, system, tag):
+        if self.run_tag + "|" in llm.FAILED_TAGS:
+            # An earlier call of this cell failed for good, so the runner will not record the cell; do not spend
+            # another call (and possibly hours of rate-limit waiting) on it.
+            raise llm.LLMError(f"an earlier LLM call of {self.run_tag} failed; not calling the model again")
         r = llm.call(prompt, system, model=self.model, run_tag=self.run_tag + f"|c{self.calls}", tag=f"{self.method}:{tag}")
         self.calls += 1
         self.tokens_in += r["input_tokens"]; self.tokens_out += r["output_tokens"]
