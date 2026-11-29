@@ -270,3 +270,4 @@ spectra_noforecast@claude-sonnet-5-5 H-opamp_app-01                     s1 succe
 spectra_randorder@claude-sonnet-5-5 H-opamp_app-02                     s1 success            tt=True pvt=True calls=2 sims=82 $0.04 66s
 spectra_pvt_fixed3@claude-sonnet-5-5 H-opamp_app-00                     s1 success            tt=True pvt=True calls=4 sims=271 $0.10 138s
 spectra_pvt_fullgrid@claude-sonnet-5-5 H-opamp_app-02                     s1 budget_exhausted   tt=False pvt=False calls=2 sims=270 $0.06 69s
+run_bench pass 1 exited with code 0
