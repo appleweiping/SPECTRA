@@ -203,7 +203,8 @@ def main():
                          ("EteAbl", "h27_e2eabl_summary"), ("BbFtHaiku", "h27_bb_ft_haiku_summary"),
                          ("BbFtOpus", "h27_bb_ft_opus_summary"), ("BbEteHaiku", "h27_bb_e2e_haiku_summary"),
                          ("BbEteOpus", "h27_bb_e2e_opus_summary"), ("BbFtSonnet", "h27_bb_ft_sonnet_summary"),
-                         ("BbEteSonnet", "h27_bb_e2e_sonnet_summary"), ("Gym", "h27_ag_fix_summary"),
+                         ("BbEteSonnet", "h27_bb_e2e_sonnet_summary"), ("Gym", "h27_ag_fix_summary"), ("FixAblThree", "h27_fixabl_a3_summary"),
+                         ("PvtAblThree", "h27_fixabl_p3_summary"), ("FixFloor", "h27_fix_floor_summary"),
                          ("GymRegex", "h27_ag_fix_regex_summary")):
         summ = load(name)
         emit_summary(lines, prefix, summ, a.allow_incomplete)
