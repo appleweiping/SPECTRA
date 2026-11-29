@@ -790,3 +790,6 @@ spectra@claude-sonnet-5-5 ag-azc                             s0 success         
 artisan@claude-sonnet-5-5 ag-azc                             s2 success            tt=True pvt=None calls=1 sims=63 $0.05 1551s
 /usr/local/lib/python3.13/site-packages/cma/s.py:17: UserWarning: Could not import matplotlib.pyplot, therefore ``cma.plot()`` etc. is not available
   _warnings.warn('Could not import matplotlib.pyplot, therefore'
+spectra@claude-sonnet-5-5 ag-azc-pvt                         s0 budget_exhausted   tt=True pvt=False calls=10 sims=298 $0.54 2917s
+/usr/local/lib/python3.13/site-packages/cma/s.py:17: UserWarning: Could not import matplotlib.pyplot, therefore ``cma.plot()`` etc. is not available
+  _warnings.warn('Could not import matplotlib.pyplot, therefore'
