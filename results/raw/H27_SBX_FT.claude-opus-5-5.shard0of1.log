@@ -52,3 +52,20 @@ spectra@claude-opus-5-5 H-filter-03                        s0 success           
   _warnings.warn('Could not import matplotlib.pyplot, therefore'
 /usr/local/lib/python3.13/site-packages/cma/s.py:17: UserWarning: Could not import matplotlib.pyplot, therefore ``cma.plot()`` etc. is not available
   _warnings.warn('Could not import matplotlib.pyplot, therefore'
+/usr/local/lib/python3.13/site-packages/cma/s.py:17: UserWarning: Could not import matplotlib.pyplot, therefore ``cma.plot()`` etc. is not available
+  _warnings.warn('Could not import matplotlib.pyplot, therefore'
+/usr/local/lib/python3.13/site-packages/cma/s.py:17: UserWarning: Could not import matplotlib.pyplot, therefore ``cma.plot()`` etc. is not available
+  _warnings.warn('Could not import matplotlib.pyplot, therefore'
+spectra@claude-opus-5-5 H-opamp_app-00                     s0 success            tt=True pvt=True calls=2 sims=94 $0.14 93s
+spectra@claude-opus-5-5 H-filter-02                        s0 success            tt=True pvt=True calls=3 sims=155 $0.18 144s
+spectra@claude-opus-5-5 H-filter-00                        s0 budget_exhausted   tt=True pvt=False calls=4 sims=293 $0.36 189s
+spectra@claude-opus-5-5 H-filter-01                        s0 success            tt=True pvt=True calls=4 sims=213 $0.46 179s
+spectra@claude-opus-5-5 H-schmitt-00                       s0 budget_exhausted   tt=True pvt=False calls=5 sims=296 $0.25 191s
+spectra@claude-opus-5-5 H-opamp_app-01                     s0 success            tt=True pvt=True calls=2 sims=114 $0.14 84s
+spectra@claude-opus-5-5 H-schmitt-03                       s0 success            tt=True pvt=None calls=5 sims=260 $0.28 216s
+spectra@claude-opus-5-5 H-opamp_app-03                     s0 success            tt=True pvt=None calls=2 sims=62 $0.13 61s
+spectra@claude-opus-5-5 H-opamp_app-02                     s0 success            tt=True pvt=True calls=2 sims=94 $0.16 103s
+/usr/local/lib/python3.13/site-packages/cma/s.py:17: UserWarning: Could not import matplotlib.pyplot, therefore ``cma.plot()`` etc. is not available
+  _warnings.warn('Could not import matplotlib.pyplot, therefore'
+spectra@claude-opus-5-5 H-opamp_app-04                     s0 success            tt=True pvt=None calls=7 sims=285 $0.34 171s
+run_bench pass 1 exited with code 0
