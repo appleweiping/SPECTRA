@@ -417,3 +417,4 @@ autosizer@claude-sonnet-5-5 H-opamp_app-04                     s1 success       
 glova@claude-sonnet-5-5 H-opamp_app-03                     s2 budget_exhausted   tt=False pvt=None calls=1 sims=300 $0.02 147s
 classical_cmaes@claude-sonnet-5-5 H-opamp_app-04                     s0 budget_exhausted   tt=False pvt=None calls=0 sims=300 $0.00 135s
 glova@claude-sonnet-5-5 H-opamp_app-04                     s2 budget_exhausted   tt=False pvt=None calls=1 sims=300 $0.02 138s
+run_bench pass 1 exited with code 0
