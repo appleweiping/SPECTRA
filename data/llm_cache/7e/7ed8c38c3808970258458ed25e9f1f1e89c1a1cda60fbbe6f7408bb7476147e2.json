@@ -1,1 +1,1 @@
-{"text": "```json\n{\"params\": {\"R1\": 471700.0, \"Rf\": 1000.0, \"Cc\": 5e-13, \"ko\": 1.3}}\n```", "model": "claude-sonnet-5-5", "seconds": 10.57, "input_tokens": 3598, "output_tokens": 674, "cost_usd": 0.021128, "reported_models": ["claude-sonnet-5-5"]}
+{"text": "{\"params\": {\"R1\": 952400.0, \"Rf\": 2000.0, \"Cc\": 5e-13, \"ko\": 1.0}}", "model": "claude-sonnet-5-5", "seconds": 9.47, "input_tokens": 3595, "output_tokens": 580, "cost_usd": 0.020176, "reported_models": ["claude-sonnet-5-5"]}
