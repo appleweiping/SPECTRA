@@ -55,3 +55,16 @@
   the worker's checked-out copies after its session moved HEAD mid-run; the worker push now only
   stages its own result directory, its log and the LLM cache, and the lost lines are restored. No
   result cell or code file was affected.
+- 2026-11-29 09:00: interim AnalogGym cells: SPECTRA closed 4 of 25 against 22 of 36 for the AutoSizer-style
+  row. Cause: 17 of the 25 SPECTRA cells fell back to raw search because the sandbox regex rejects the word
+  `input` (an AnalogGym node name) anywhere in a program, comments and strings included; the lifting step
+  failed three times and the intent program was never used. In the held-out matrices this hit 4 of about 450
+  SPECTRA-family cells. Fix: syntax-tree check behind `--sandbox-check ast` (default unchanged, so the
+  pre-registered matrices are unaffected); AnalogGym SPECTRA row re-run as AG_FIX_AST, frozen row kept for
+  the appendix, affected held-out cells re-run as a secondary analysis (PREREGISTRATION.md Addendum B).
+- 2026-11-29 09:20: the first AG_FIX_AST launch ran in two fresh worker containers whose ngspice install had
+  failed silently, so all 92 cells crashed at their first simulation and were recorded as crashes (simulator
+  `None`, zero simulations). These records are harness failures, not method outcomes, and were removed; the
+  shard logs keep the lines. The worker script now retries the install and stops with an ERROR, and
+  run_bench refuses to start without a simulator. No other matrix has an ngspice-missing cell (checked on
+  every H27 and AnalogGym cell).

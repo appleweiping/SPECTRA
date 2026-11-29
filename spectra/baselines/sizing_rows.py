@@ -23,6 +23,7 @@ from __future__ import annotations
 import inspect
 import json
 import math
+import os
 
 import numpy as np
 
@@ -181,6 +182,12 @@ class Row:
         self.build = T[task["sizing"]["template"]]["build"]
         self.robust = bool(task.get("robust"))
         self.cx = CornerExchange(task) if self.robust else None
+        if self.robust and os.environ.get("SPECTRA_BASELINE_PVT", "exchange") == "fixed3":
+            # Exploratory corner-protocol study only (run_bench --baseline-pvt fixed3): the fixed screening set of
+            # SPECTRA's fixed3 ablation, acceptance by the same early-exit oracle, failures never promoted.
+            self.cx = CornerExchange(task, promote_failures=False)
+            self.cx.active = [NOMINAL, {"corner": "ss", "temp": 125, "vdd": 1.8},
+                              {"corner": "ff", "temp": -40, "vdd": 1.8}]
         self.rng = np.random.default_rng(seed + 4242)
         self.success_net = None
         self.history = []         # (x, effective score, ev, net)

@@ -54,16 +54,26 @@ def closure(task, rec):
     return bool(v.get("pvt_pass")) if task.get("robust") else bool(v.get("tt_pass"))
 
 
+STYLE = {}          # method -> (colour, linestyle), fixed once from the full row list so colour follows the row
+
+
+def set_styles(methods):
+    """Palette slots in row order; rows beyond the palette share grey and differ by dash pattern."""
+    dashes = ["-", (0, (4, 2)), (0, (1, 1.5)), (0, (6, 2, 1, 2))]
+    for i, m in enumerate(methods):
+        STYLE[m] = (PALETTE[i], "-") if i < len(PALETTE) else (GREY, dashes[(i - len(PALETTE)) % len(dashes)])
+
+
 def anytime(ax, data, tasks, methods, key, xmax, xlabel):
     grid = np.linspace(0, xmax, 121)
-    for i, m in enumerate(methods):
+    for m in methods:
         recs = data[m]
         if not recs:
             continue
         cost = [r.get(key, 0) or 0 for k, r in recs.items() if closure(tasks[k[0]], r)]
         frac = [sum(1 for c in cost if c <= g) / len(recs) for g in grid]
-        color = PALETTE[i] if i < len(PALETTE) else GREY
-        ax.plot(grid, frac, color=color, lw=1.8 if m == "spectra" else 1.2, label=LABEL.get(m, m),
+        color, ls = STYLE[m]
+        ax.plot(grid, frac, color=color, ls=ls, lw=1.8 if m == "spectra" else 1.2, label=LABEL.get(m, m),
                 zorder=3 if m == "spectra" else 2)
     ax.set_xlabel(xlabel, fontsize=8)
     ax.set_ylabel("Closed cells", fontsize=8)
@@ -85,6 +95,7 @@ def main():
     seeds = [int(s) for s in a.seeds.split(",")]
     methods = a.methods.split(",")
     data = {m: load(a.exp, m, a.model, tasks, seeds) for m in methods}
+    set_styles(methods)
     OUT.mkdir(parents=True, exist_ok=True)
 
     # F2: anytime closure vs simulations and vs LLM calls

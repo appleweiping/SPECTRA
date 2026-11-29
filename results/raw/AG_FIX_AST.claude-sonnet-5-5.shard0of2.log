@@ -1,0 +1,70 @@
+46 runs to do
+spectra@claude-sonnet-5-5 ag-nmcnr-pvt                       s1 crash              tt=False pvt=False calls=None sims=None $0.00 2s
+spectra@claude-sonnet-5-5 ag-nmcnr                           s2 crash              tt=False pvt=None calls=None sims=None $0.00 2s
+spectra@claude-sonnet-5-5 ag-nmcf-pvt                        s1 crash              tt=False pvt=False calls=None sims=None $0.00 2s
+spectra@claude-sonnet-5-5 ag-nmcf                            s2 crash              tt=False pvt=None calls=None sims=None $0.00 2s
+spectra@claude-sonnet-5-5 ag-nmcnr                           s0 crash              tt=False pvt=None calls=None sims=None $0.00 2s
+spectra@claude-sonnet-5-5 ag-nmcf                            s0 crash              tt=False pvt=None calls=None sims=None $0.00 2s
+spectra@claude-sonnet-5-5 ag-dfcfc1-pvt                      s1 crash              tt=False pvt=False calls=None sims=None $0.00 1s
+spectra@claude-sonnet-5-5 ag-dfcfc1                          s2 crash              tt=False pvt=None calls=None sims=None $0.00 2s
+spectra@claude-sonnet-5-5 ag-dfcfc2                          s0 crash              tt=False pvt=None calls=None sims=None $0.00 2s
+spectra@claude-sonnet-5-5 ag-dfcfc2-pvt                      s1 crash              tt=False pvt=False calls=None sims=None $0.00 2s
+spectra@claude-sonnet-5-5 ag-dfcfc2                          s2 crash              tt=False pvt=None calls=None sims=None $0.00 2s
+spectra@claude-sonnet-5-5 ag-pfc                             s2 crash              tt=False pvt=None calls=None sims=None $0.00 2s
+spectra@claude-sonnet-5-5 ag-raffc                           s2 crash              tt=False pvt=None calls=None sims=None $0.00 1s
+spectra@claude-sonnet-5-5 ag-smc                             s0 crash              tt=False pvt=None calls=None sims=None $0.00 42s
+spectra@claude-sonnet-5-5 ag-pfc                             s0 crash              tt=False pvt=None calls=None sims=None $0.00 45s
+spectra@claude-sonnet-5-5 ag-pfc-pvt                         s1 crash              tt=False pvt=False calls=None sims=None $0.00 44s
+spectra@claude-sonnet-5-5 ag-smc                             s2 crash              tt=False pvt=None calls=None sims=None $0.00 63s
+spectra@claude-sonnet-5-5 ag-raffc                           s0 crash              tt=False pvt=None calls=None sims=None $0.00 71s
+spectra@claude-sonnet-5-5 ag-affc                            s0 crash              tt=False pvt=None calls=None sims=None $0.00 69s
+spectra@claude-sonnet-5-5 ag-acbc                            s0 crash              tt=False pvt=None calls=None sims=None $0.00 53s
+spectra@claude-sonnet-5-5 ag-affc                            s2 crash              tt=False pvt=None calls=None sims=None $0.00 105s
+spectra@claude-sonnet-5-5 ag-smc-pvt                         s1 crash              tt=False pvt=False calls=None sims=None $0.00 118s
+spectra@claude-sonnet-5-5 ag-acbc                            s2 crash              tt=False pvt=None calls=None sims=None $0.00 63s
+spectra@claude-sonnet-5-5 ag-raffc-pvt                       s1 crash              tt=False pvt=False calls=None sims=None $0.00 200s
+spectra@claude-sonnet-5-5 ag-affc-pvt                        s1 crash              tt=False pvt=False calls=None sims=None $0.00 140s
+spectra@claude-sonnet-5-5 ag-acbc-pvt                        s1 crash              tt=False pvt=False calls=None sims=None $0.00 122s
+spectra@claude-sonnet-5-5 ag-iac                             s0 crash              tt=False pvt=None calls=None sims=None $0.00 108s
+spectra@claude-sonnet-5-5 ag-tcfc                            s2 crash              tt=False pvt=None calls=None sims=None $0.00 68s
+spectra@claude-sonnet-5-5 ag-azc                             s0 crash              tt=False pvt=None calls=None sims=None $0.00 24s
+spectra@claude-sonnet-5-5 ag-tcfc                            s0 crash              tt=False pvt=None calls=None sims=None $0.00 95s
+spectra@claude-sonnet-5-5 ag-azc                             s2 crash              tt=False pvt=None calls=None sims=None $0.00 27s
+spectra@claude-sonnet-5-5 ag-azc-pvt                         s1 crash              tt=False pvt=False calls=None sims=None $0.00 26s
+spectra@claude-sonnet-5-5 ag-tcfc-pvt                        s1 crash              tt=False pvt=False calls=None sims=None $0.00 96s
+spectra@claude-sonnet-5-5 ag-cfcc                            s2 crash              tt=False pvt=None calls=None sims=None $0.00 62s
+spectra@claude-sonnet-5-5 ag-cfcc                            s0 crash              tt=False pvt=None calls=None sims=None $0.00 74s
+spectra@claude-sonnet-5-5 ag-iac                             s2 crash              tt=False pvt=None calls=None sims=None $0.00 218s
+spectra@claude-sonnet-5-5 ag-dacfc                           s0 crash              tt=False pvt=None calls=None sims=None $0.00 44s
+spectra@claude-sonnet-5-5 ag-iac-pvt                         s1 crash              tt=False pvt=False calls=None sims=None $0.00 224s
+spectra@claude-sonnet-5-5 ag-dacfc                           s2 crash              tt=False pvt=None calls=None sims=None $0.00 63s
+spectra@claude-sonnet-5-5 ag-dacfc-pvt                       s1 crash              tt=False pvt=False calls=None sims=None $0.00 71s
+spectra@claude-sonnet-5-5 ag-cfcc-pvt                        s1 crash              tt=False pvt=False calls=None sims=None $0.00 142s
+spectra@claude-sonnet-5-5 ag-az                              s2 crash              tt=False pvt=None calls=None sims=None $0.00 49s
+spectra@claude-sonnet-5-5 ag-clia                            s0 crash              tt=False pvt=None calls=None sims=None $0.00 124s
+spectra@claude-sonnet-5-5 ag-clia-pvt                        s1 crash              tt=False pvt=False calls=None sims=None $0.00 126s
+spectra@claude-sonnet-5-5 ag-clia                            s2 crash              tt=False pvt=None calls=None sims=None $0.00 152s
+spectra@claude-sonnet-5-5 ag-az                              s0 crash              tt=False pvt=None calls=None sims=None $0.00 174s
+run_bench pass 1 exited with code 0
+46 runs to do
+spectra@claude-sonnet-5-5 ag-nmcnr                           s0 success            tt=True pvt=None calls=1 sims=21 $0.10 47s
+spectra@claude-sonnet-5-5 ag-nmcnr                           s2 success            tt=True pvt=None calls=1 sims=33 $0.09 84s
+spectra@claude-sonnet-5-5 ag-nmcf                            s2 success            tt=True pvt=None calls=1 sims=37 $0.10 92s
+/usr/local/lib/python3.13/site-packages/cma/s.py:17: UserWarning: Could not import matplotlib.pyplot, therefore ``cma.plot()`` etc. is not available
+  _warnings.warn('Could not import matplotlib.pyplot, therefore'
+/usr/local/lib/python3.13/site-packages/cma/s.py:17: UserWarning: Could not import matplotlib.pyplot, therefore ``cma.plot()`` etc. is not available
+  _warnings.warn('Could not import matplotlib.pyplot, therefore'
+/usr/local/lib/python3.13/site-packages/cma/s.py:17: UserWarning: Could not import matplotlib.pyplot, therefore ``cma.plot()`` etc. is not available
+  _warnings.warn('Could not import matplotlib.pyplot, therefore'
+/usr/local/lib/python3.13/site-packages/cma/s.py:17: UserWarning: Could not import matplotlib.pyplot, therefore ``cma.plot()`` etc. is not available
+  _warnings.warn('Could not import matplotlib.pyplot, therefore'
+/usr/local/lib/python3.13/site-packages/cma/s.py:17: UserWarning: Could not import matplotlib.pyplot, therefore ``cma.plot()`` etc. is not available
+  _warnings.warn('Could not import matplotlib.pyplot, therefore'
+/usr/local/lib/python3.13/site-packages/cma/s.py:17: UserWarning: Could not import matplotlib.pyplot, therefore ``cma.plot()`` etc. is not available
+  _warnings.warn('Could not import matplotlib.pyplot, therefore'
+spectra@claude-sonnet-5-5 ag-nmcf-pvt                        s1 budget_exhausted   tt=True pvt=False calls=5 sims=293 $0.33 558s
+spectra@claude-sonnet-5-5 ag-nmcnr-pvt                       s1 budget_exhausted   tt=True pvt=False calls=4 sims=296 $0.25 573s
+/usr/local/lib/python3.13/site-packages/cma/s.py:17: UserWarning: Could not import matplotlib.pyplot, therefore ``cma.plot()`` etc. is not available
+  _warnings.warn('Could not import matplotlib.pyplot, therefore'
+spectra@claude-sonnet-5-5 ag-dfcfc2                          s2 success            tt=True pvt=None calls=1 sims=29 $0.28 105s
+spectra@claude-sonnet-5-5 ag-dfcfc2                          s0 success            tt=True pvt=None calls=5 sims=267 $0.32 757s
