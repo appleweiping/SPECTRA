@@ -819,3 +819,7 @@ ado_llm@claude-sonnet-5-5 ag-clia-pvt                        s2 budget_exhausted
   optuna_warn(
 /usr/local/lib/python3.13/site-packages/optuna/trial/_trial.py:642: UserWarning: Fixed parameter MOSFET_23_1_M_gmb2_NMOS with value 7.0710678118654755 is out of range for distribution IntDistribution(high=50, log=False, low=1, step=1).
   optuna_warn(
+spectra@claude-sonnet-5-5 ag-az                              s1 budget_exhausted   tt=False pvt=None calls=9 sims=300 $0.43 858s
+classical_tpe@claude-sonnet-5-5 ag-clia-pvt                        s2 success            tt=True pvt=True calls=0 sims=246 $0.00 909s
+classical_tpe@claude-sonnet-5-5 ag-az                              s2 budget_exhausted   tt=False pvt=None calls=0 sims=300 $0.00 1012s
+atlas@claude-sonnet-5-5 ag-az                              s1 budget_exhausted   tt=False pvt=None calls=0 sims=300 $0.00 1330s
