@@ -187,3 +187,4 @@ amsgen@claude-sonnet-5-5 H-ldo-02                           s0 budget_exhausted 
 direct@claude-sonnet-5-5 H-ldo-00                           s1 budget_exhausted   tt=False pvt=False calls=12 sims=12 $1.97 1624s
 spectra@claude-sonnet-5-5 H-ldo-02                           s0 budget_exhausted   tt=True pvt=False calls=10 sims=600 $0.61 660s
 spectra_min@claude-sonnet-5-5 H-ldo-02                           s1 budget_exhausted   tt=False pvt=False calls=2 sims=465 $0.23 550s
+amsgen@claude-sonnet-5-5 H-ldo-03                           s0 budget_exhausted   tt=False pvt=None calls=1 sims=300 $0.02 315s
