@@ -87,7 +87,7 @@ Final corner-forecast evaluation, mismatch Monte Carlo of PVT-closed designs (to
 secondary analysis (H27_SBX_*), and two AnalogGym cells (ADO-LLM-style, Artisan-style).
 
 
-### 2.8 Addendum E: stronger comparators (SPECTRA final; external rows pending)
+### 2.8 Addendum E: stronger comparators (final)
 SPECTRA on the 35 robust tasks, seeds 0-2, PVT closure: corner exchange 51.4%; industrial five-corner set
 (TT, ss/-40 C and ss/125 C at 1.62 V, ff/-40 C and ff/125 C at 1.98 V; verified violations scored) 41.0%
 (p_H 0.031); fixed screening set 25.7% (p_H 8.9e-4); TT-gated full verification 23.8% (p_H 4.1e-4); full grid
@@ -95,6 +95,11 @@ SPECTRA on the 35 robust tasks, seeds 0-2, PVT closure: corner exchange 51.4%; i
 candidate on all 44 conditions is barely better than the weak screening set, because each check costs 44 units.
 Failing designs fail a median of 20 of 44 conditions, most often at high supply and 125 C (ff/125 C/1.98 V in
 77% of them), which contradicts the designer prior used to order the oracle and explains why order matters little.
+External rows (seeds 0-1): TT-gated full verification is significantly worse than the exchange for GLOVA-style
+(14.3 vs 52.9), ADO-LLM-style (32.9 vs 47.1) and TPE (7.1 vs 37.1); the five-corner set is within noise of the
+exchange (GLOVA-style 41.4, TPE 30.0, ADO-LLM-style 52.9 i.e. 5.7 above its exchange result; none significant).
+Reading: the exchange matches the best static set without knowing which conditions bind, beats it for SPECTRA,
+and beats every gated or exhaustive protocol for every row tested.
 
 ## 3. Claims (see refine-logs/CLAIMS_FROM_RESULTS.md for the decision rules)
 
