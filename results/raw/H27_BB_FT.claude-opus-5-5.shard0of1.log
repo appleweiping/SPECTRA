@@ -182,3 +182,12 @@ spectra@claude-opus-5-5 H-vco-00                           s0 budget_exhausted  
 /usr/local/lib/python3.13/site-packages/cma/s.py:17: UserWarning: Could not import matplotlib.pyplot, therefore ``cma.plot()`` etc. is not available
   _warnings.warn('Could not import matplotlib.pyplot, therefore'
 autosizer@claude-opus-5-5 H-vco-01                           s0 budget_exhausted   tt=True pvt=False calls=4 sims=300 $0.16 1717s
+autosizer@claude-opus-5-5 H-vco-00                           s0 budget_exhausted   tt=True pvt=False calls=5 sims=298 $0.21 2487s
+/usr/local/lib/python3.13/site-packages/cma/s.py:17: UserWarning: Could not import matplotlib.pyplot, therefore ``cma.plot()`` etc. is not available
+  _warnings.warn('Could not import matplotlib.pyplot, therefore'
+spectra@claude-opus-5-5 H-vco-03                           s0 success            tt=True pvt=None calls=2 sims=71 $0.15 1023s
+autosizer@claude-opus-5-5 H-vco-02                           s0 success            tt=True pvt=True calls=1 sims=118 $0.04 2022s
+spectra@claude-opus-5-5 H-vco-02                           s0 budget_exhausted   tt=True pvt=False calls=6 sims=300 $0.29 2136s
+anaflow@claude-opus-5-5 H-vco-01                           s0 budget_exhausted   tt=True pvt=False calls=3 sims=297 $0.13 2944s
+/usr/local/lib/python3.13/site-packages/cma/s.py:17: UserWarning: Could not import matplotlib.pyplot, therefore ``cma.plot()`` etc. is not available
+  _warnings.warn('Could not import matplotlib.pyplot, therefore'

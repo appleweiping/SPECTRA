@@ -1,0 +1,1 @@
+{"text": "{\"bounds\": {\"Wp\": [0.42, 4.0], \"Wn\": [0.42, 2.5], \"Wc\": [0.5, 8.0], \"Wcp\": [1.0, 24.0], \"L\": [0.15, 0.4]}, \"params\": {\"Wp\": 1.2, \"Wn\": 0.6, \"Wc\": 2.0, \"Wcp\": 6.0, \"L\": 0.15}}", "model": "claude-opus-5-5", "seconds": 10.3, "input_tokens": 3168, "output_tokens": 514, "cost_usd": 0.035616, "reported_models": ["claude-opus-5-5"]}
