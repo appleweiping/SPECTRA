@@ -73,7 +73,7 @@ Written after the held-out suite was generated and before any method was run on 
 * **Distance to SPECTRA-Bench v1.** The v1 exclusion compared refined designs with archive rows and
   never fired; several held-out references lay within 0.05 (normalised RMS distance) of v1
   references, some of them development tasks. Every held-out reference must now lie at least 0.10
-  from every v1 reference of the same template (archive nearest-neighbour spacing is about 0.14);
+  from every v1 reference of the same template (about one archive step: the median nearest-neighbour spacing within an archive is 0.096, range 0.03-0.17; an earlier note said 0.14, which was measured on one archive only);
   each task records its distance and the manifest reports the minimum.
 * **Failed slots.** Slots that cannot be certified after 12 attempts are listed in the manifest's
   `slots_failed` and not replaced (one robust cascode-amplifier slot: its reference leaves the
@@ -97,3 +97,7 @@ Written after the held-out suite was generated and before any method was run on 
   failed, atomic cache writes and stall accounting; these apply to every method identically. SPECTRA's
   decision code (`fixed_topology.py`, `spectra_agent.py`, `spectra/opt/`, sandbox, diagnosis, knowledge
   cards) is byte-identical to the frozen commit. Final suite: 59 tasks (35 robust), slot `amp:1` failed.
+* **Launch provenance.** Held-out cells run at the suite-freeze commit 3df31d3 or at later commits
+  (8bef779, 7ebabd7, 2711f51, ...) whose code differs from it only by the AnalogGym additions; native-task
+  code paths are identical (checked for all 59 tasks), and each cell records its commit and code digest.
+  The AnalogGym transfer suite was added after the freeze and is reported as such.

@@ -158,6 +158,45 @@ def main():
         "\\newcommand{\\NExploreEvals}{17{,}390}",
         "\\newcommand{\\NPVT}{45}",
     ]
+    # protocol constants, read from the code and data rather than typed
+    from scripts.run_bench import budget_for
+    lines += [
+        f"\\newcommand{{\\BudgetCalls}}{{{budget_for({'robust': False}).llm_calls}}}",
+        f"\\newcommand{{\\BudgetSims}}{{{budget_for({'robust': False}).sims}}}",
+        f"\\newcommand{{\\BudgetSimsRobustEte}}{{{budget_for({'robust': True}).sims}}}",
+    ]
+    man = ROOT / "data" / "bench" / "heldout_manifest.json"
+    if man.exists():
+        md = json.loads(man.read_text()).get("min_distance_to_v1_reference") or {}
+        lines += [f"\\newcommand{{\\VOneMinDist}}{{{num(md.get('rule'), 2)}}}",
+                  f"\\newcommand{{\\VOneMinDistAchieved}}{{{num(md.get('min'), 3)}}}",
+                  f"\\newcommand{{\\VOneMedianDist}}{{{num(md.get('median'), 2)}}}"]
+    try:   # spacing of the exploration archives behind the held-out slots (normalised RMS distance)
+        import numpy as np
+        from scripts.build_heldout import SLOTS_H, _unit
+        from scripts.build_bench import EXP as ARCH
+        sp = []
+        for slots in SLOTS_H.values():
+            for tag, _, _ in slots:
+                X = np.array([_unit(tag.split("@")[0], json.loads(l)["x"]) for l in open(ARCH / f"{tag}.jsonl")
+                              if l.strip()])
+                if len(X) < 3:
+                    continue
+                X = X[np.random.default_rng(0).choice(len(X), min(len(X), 600), replace=False)]
+                D = np.sqrt(((X[:, None] - X[None]) ** 2).mean(-1))
+                np.fill_diagonal(D, np.inf)
+                sp.append(float(np.median(D.min(1))))
+        lines += [f"\\newcommand{{\\ArchiveNNSpacing}}{{{num(float(np.median(sp)), 3)}}}",
+                  f"\\newcommand{{\\ArchiveNNSpacingMin}}{{{num(min(sp), 2)}}}",
+                  f"\\newcommand{{\\ArchiveNNSpacingMax}}{{{num(max(sp), 2)}}}"]
+    except (OSError, ImportError, ValueError):
+        pass
+    gym = tasks("analoggym_sizing_tasks.jsonl")
+    lines += [
+        f"\\newcommand{{\\NGymTasks}}{{{len(gym) or MISSING}}}",
+        f"\\newcommand{{\\NGymTopologies}}{{{len({t['sizing']['template'] for t in gym}) or MISSING}}}",
+        f"\\newcommand{{\\NGymRobust}}{{{sum(1 for t in gym if t.get('robust')) or MISSING}}}",
+    ]
     # SPECTRA-Bench-H matrices (scripts/aggregate_h27.py)
     for prefix, name in (("Fix", "h27_fix_summary"), ("Ete", "h27_e2e_summary"),
                          ("FixAbl", "h27_fixabl_a_summary"), ("PvtAbl", "h27_fixabl_p_summary"),

@@ -26,20 +26,24 @@
 
 \input{../shared/c27_numbers}
 \newcommand{\sys}{\textsc{SPECTRA}\xspace}
+\newcommand{\bench}{\textsc{SPECTRA-Bench}\xspace}
+\newcommand{\benchH}{\textsc{SPECTRA-Bench-H}\xspace}
+% Visible placeholder for results-dependent material (filled after the held-out matrices finish).
+\newcommand{\pending}[1]{\par\noindent\fbox{\parbox{\dimexpr\linewidth-2\fboxsep-2\fboxrule\relax}{\raggedright\footnotesize\emph{Pending until the held-out matrices finish:} #1}}\par}
 
-\icmltitlerunning{SPECTRA: Executable Design-Intent Programs for PVT-Closed Analog Synthesis}
+\icmltitlerunning{SPECTRA: Specification-to-PVT-Closed Transistor-Level Analog Synthesis}
 
 \begin{document}
 
 \twocolumn[
-\icmltitle{SPECTRA: Specification-to-PVT-Closed Analog Synthesis\\with Executable Design-Intent Programs}
+\icmltitle{SPECTRA: Specification-to-PVT-Closed Transistor-Level Analog Synthesis\texorpdfstring{\\}{ }with Executable Design-Intent Programs}
 
 \begin{icmlauthorlist}
 \icmlauthor{Anonymous Authors}{anon}
 \end{icmlauthorlist}
 \icmlaffiliation{anon}{Anonymous Institution}
 \icmlcorrespondingauthor{Anonymous}{anonymous@example.com}
-\icmlkeywords{LLM agents, program synthesis, black-box optimization, robust optimization, analog circuits}
+\icmlkeywords{language-model agents, program synthesis, black-box optimization, robust optimization, constraint generation, analog circuit design}
 \vskip 0.3in
 ]
 
@@ -59,10 +63,10 @@
 \input{sections/conclusion}
 
 \section*{AI Use Statement}
-Language models are part of the method studied in this paper: every agent in the experiments, including ours, calls \texttt{claude-sonnet-5-5} (and \texttt{claude-haiku-5-5} and \texttt{claude-opus-5-5} in the backbone study) under the budgets stated in Section~\ref{sec:setup}. The authors also used LLM-based coding and writing assistants to implement experiment scripts and to edit the manuscript; all code, results and text were checked by the authors, who take full responsibility for the content.
+Language models are part of the method studied in this paper. Every language-model row in the experiments, ours included, calls \texttt{claude-sonnet-5-5} under the budgets of Section~\ref{sec:setup}; the ATLAS-style, TPE and CMA-ES rows make no model calls, and the backbone study also uses \texttt{claude-haiku-5-5} and \texttt{claude-opus-5-5}. The authors also used LLM-based coding and writing assistants to implement experiment scripts and to edit the manuscript. The authors checked all code, results and text and take full responsibility for the content.
 
 \section*{Impact Statement}
-This paper presents work whose goal is to advance machine learning for engineering design automation. Lower-cost analog design exploration could broaden access to custom circuits. All results are pre-layout simulations on an open process; designs produced by such agents still require foundry verification before fabrication, and treating simulation-only closure as silicon readiness would be a misuse of the results.
+This paper presents work whose goal is to advance machine learning for engineering design automation. Cheaper analog design exploration could make custom circuits accessible to small groups and to teaching. All results are pre-layout simulations on an open process. Designs produced by such agents still need foundry sign-off before fabrication, and presenting a simulation-only closure as silicon-ready would be a misuse of the results.
 
 \bibliography{../refs}
 \bibliographystyle{icml2027}
@@ -71,6 +75,11 @@ This paper presents work whose goal is to advance machine learning for engineeri
 \appendix
 \onecolumn
 \input{../shared/appendix_proofs}
+\input{../shared/appendix_impl}
+\input{../shared/appendix_baselines}
+\input{../shared/appendix_datasheet}
+\input{../shared/appendix_repro}
+\input{../shared/appendix_limitations}
 \input{sections/appendix}
 
 \end{document}

@@ -51,3 +51,14 @@ is AI-generated, and none may be replaced by a generated picture.
 - No icon repeated more than twice; no extra text; white background; identical borders.
 - Nothing in the figure contradicts the method section (e.g. no "training", no "fine-tuning",
   no "dataset of reference circuits").
+
+## Provenance of the embedded images
+
+All insets in `paper/figs/assets/` are rendered by `scripts/make_figure_assets.py` from the held-out result
+cell `results/raw/H27_FIX/spectra@claude-sonnet-5-5/H-opamp-02/s1.json` (SPECTRA, fixed-topology view, seed 1)
+and its task in `data/bench/heldout_tasks.jsonl`: the task's specification text (`spec_card`), the intent
+program the run wrote (`program_snippet`, lookup-table calls highlighted), the final netlist
+(`netlist_snippet`), the differential AC response of that netlist re-simulated with the benchmark testbench
+(`bode`, from `ac_dm.txt`), and the 45-condition pass map from the independent verifier with the run's final
+active set outlined (`corner_grid`: 45/45 pass, 4 conditions simulated during search). `lut_gmid_nfet` is the
+SKY130 nFET gm/Id table. `PROVENANCE.json` in the same folder records the exact inputs.

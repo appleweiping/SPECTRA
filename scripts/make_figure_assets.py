@@ -89,9 +89,13 @@ def bode(task, netlist, out):
     jobs = fam.build(dut, ckt, NOMINAL, tbp)
     files = tuple(sorted({f for _, fs in jobs for f in fs}))
     rs = ng.run_many([j[0] for j in jobs], wrdata_files=files, timeout=120)
-    for r in rs:
-        for name, a in r.vectors.items():
-            if "ac" in name and a is not None and a.ndim == 2 and a.shape[1] >= 3:
+    vecs = [(name, a) for r in rs for name, a in r.vectors.items()
+            if "ac" in name and a is not None and a.ndim == 2 and a.shape[1] >= 3]
+    # the forward (differential) response, never the common-mode or supply-rejection sweeps
+    rank = {"ac_dm.txt": 0, "ac.txt": 1}
+    vecs.sort(key=lambda nv: rank.get(nv[0], 2 if nv[0] not in ("ac_cm.txt", "ac_ps.txt") else 9))
+    for name, a in vecs[:1]:
+        if True:
                 f, h = a[:, 0], a[:, 1] + 1j * a[:, 2]
                 mag = 20 * np.log10(np.maximum(np.abs(h), 1e-30))
                 ph = np.degrees(np.unwrap(np.angle(h)))

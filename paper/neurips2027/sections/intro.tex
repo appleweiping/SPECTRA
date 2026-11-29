@@ -1,13 +1,57 @@
 \section{Introduction}
 \label{sec:intro}
 
-Analog circuit design is becoming a test bed for language-model agents: the agent reads a specification, proposes a circuit, runs a simulator and revises. Progress in such settings depends on what the benchmark asks for. Most current analog benchmarks ask for less than designers need. Netlist-generation suites score functional behaviour with idealized device models~\cite{lai2025analogcoder,bao2026analogagent}; spec-driven suites check quantitative targets only at the typical operating point~\cite{wang2025analogsage,habib2026aallm}; sizing suites fix the topology and do not show that their targets can be met~\cite{li2024analoggym,yu2026autosizer}. A circuit that passes at 27$^\circ$C and 1.8\,V can fail at 1.62\,V on a slow process corner, and a benchmark that does not look there rewards it anyway. Budgets are also reported inconsistently: some methods spend thousands of simulations, others a few dozen, and corner simulations are often not counted.
+Analog circuit design has become a test bed for language-model agents. The agent reads a specification, proposes a circuit, runs a simulator and revises, a loop that resembles agentic coding. The acceptance test is stricter than a unit test. An amplifier has to meet its gain, bandwidth, phase-margin and power targets as a sized netlist of foundry devices, and it has to keep meeting them when the process drifts to a slow corner, the die heats to 125$^\circ$C and the supply sags to 1.62\,V. A circuit that passes at 27$^\circ$C and 1.8\,V and fails there is not a finished design, so what a benchmark checks decides which agents look capable.
 
-We introduce \bench, a benchmark of natural-language analog synthesis tasks on the open SkyWater SKY130 process that addresses these gaps.
+Current analog benchmarks check less than this. Netlist-generation suites score functional behaviour with level-1 device models~\cite{lai2025analogcoder,bao2026analogagent}. Specification-driven suites state quantitative targets on SKY130 but verify them at the typical condition only~\cite{wang2025analogsage,habib2026aallm}. Sizing suites fix the topology and do not certify that their targets can be met across process, temperature and supply~\cite{li2024analoggym,yu2026autosizer,leibl2026loadbench}. Budgets are not comparable either: AutoSizer allows 300 samples~\cite{yu2026autosizer}, AnalogCoder-Pro runs 1000 optimizer trials per run~\cite{lai2026analogcoderpro}, and the PVT-aware AnalogScout compares methods at 16k single-corner simulations~\cite{long2026analogscout}. Few of these systems simulate corners at all, so robust closure has no agreed price.
+
+A benchmark for this setting has to solve four problems together. (i)~\emph{Feasibility}: a failed run on a target that no circuit can meet carries no information, so every target must come with a design that meets it. (ii)~\emph{Robustness}: robust closure has to be judged on the full process--temperature--supply grid by a verifier the method cannot influence. (iii)~\emph{Leakage}: tasks whose reference designs a method was tuned on reward memorized design points, so the test split has to post-date the method and keep its references away from the development references. (iv)~\emph{Comparability}: methods must spend the same budget, counted the same way, with the same information, and their differences must be tested per task rather than over pooled runs.
+
+We present \bench (Figure~\ref{fig:overview}). Our core idea is that every certified task carries its own feasibility witness, an executable reference design re-simulated against the final targets, and that every method is measured through one locked evaluator and one independent verifier. The benchmark has four parts: a certified task generator over \NTemplates{} parametric SKY130 reference circuits in \NFamilies{} families; \benchH, a held-out suite of \NHeld{} tasks generated after the reference agent was frozen; an evaluation harness that fixes budgets, information and the baselines' corner protocol; and a transfer suite built from the AnalogGym amplifiers~\cite{li2024analoggym}. Each certified native task has two views, end to end, where an agent writes a netlist from the text alone, and fixed topology, where it sizes a given template.
+
+\begin{figure}[t]
+\centering
+\definecolor{cbuild}{HTML}{257DE0}
+\definecolor{ceval}{HTML}{F47230}
+\begin{tikzpicture}[
+  font=\scriptsize,
+  box/.style={draw=black!65, rounded corners=2pt, align=center, text width=2.2cm,
+              minimum height=0.86cm, inner sep=2pt, line width=0.5pt,
+              execute at begin node={\hyphenpenalty=10000\exhyphenpenalty=10000}},
+  bbox/.style={box, fill=cbuild!6},
+  ebox/.style={box, fill=ceval!7},
+  arr/.style={-{Stealth[length=3.5pt]}, black!70, line width=0.55pt},
+  note/.style={font=\scriptsize, text=black!70},
+  lab/.style={font=\scriptsize\bfseries, rotate=90, anchor=center, text=black!75}]
+\node[bbox] (tpl) {\textbf{Templates}\\\NTemplates{} parametric circuits};
+\node[bbox, right=0.42cm of tpl] (exp) {\textbf{Exploration}\\CMA-ES archives};
+\node[bbox, right=0.42cm of exp] (ref) {\textbf{Refinement}\\toward the Pareto front};
+\node[bbox, right=0.42cm of ref] (tgt) {\textbf{Targets}\\tier margin, worst case if robust};
+\node[bbox, right=0.42cm of tgt] (cert) {\textbf{Certificate}\\reference passes on re-simulation};
+\node[ebox, below=1.05cm of tpl] (task) {\textbf{Task view}\\end to end or fixed topology};
+\node[ebox, right=0.42cm of task] (meth) {\textbf{Method}\\at most \BudgetCalls{} model calls};
+\node[ebox, right=0.42cm of meth] (eval) {\textbf{Locked evaluator}\\charges condition units};
+\node[ebox, right=0.42cm of eval] (ver) {\textbf{Verifier}\\TT or all \NPVT{} conditions};
+\node[ebox, right=0.42cm of ver] (stat) {\textbf{Statistics}\\pre-registered, per task};
+\node[lab] at ($(tpl.west)+(-0.22,0)$) {Build};
+\node[lab] at ($(task.west)+(-0.22,0)$) {Evaluate};
+\foreach \a/\b in {tpl/exp, exp/ref, ref/tgt, tgt/cert, task/meth, ver/stat}
+  \draw[arr] (\a) -- (\b);
+\draw[arr] ([yshift=3pt]meth.east) -- ([yshift=3pt]eval.west);
+\draw[arr] ([yshift=-3pt]eval.west) -- ([yshift=-3pt]meth.east);
+\draw[arr] (cert.south) -- ++(0,-0.25) -| (task.north);
+\node[note, anchor=north] at ($(exp.south)!0.5!(tgt.south)+(0,-0.27)$) {tasks with hidden certificates};
+\draw[arr] (meth.south) -- ++(0,-0.22) -| (ver.south);
+\node[note, anchor=north] at ($(meth.south)!0.5!(ver.south)+(0,-0.22)$) {final netlist};
+\end{tikzpicture}
+\caption{\bench. \emph{Build:} a task enters a suite only if its hidden reference design passes the final targets on re-simulation (TT for nominal, all \NPVT{} conditions for robust tasks); \benchH runs this pipeline after the reference agent was frozen. \emph{Evaluate:} a method simulates only through the locked evaluator, and the verifier, outside the budget, alone decides closure.}
+\label{fig:overview}
+\end{figure}
+
+Our contributions are:
 \begin{itemize}[leftmargin=*,topsep=1pt,itemsep=1pt]
-\item \textbf{Certified, PVT-robust tasks.} \NTasksTotal{} tasks over \NFamilies{} circuit families, \NCertified{} of them derived from parametric reference designs that were re-simulated against the final targets; robust tasks are certified on all 45 process, temperature and supply conditions.
-\item \textbf{A held-out suite with provenance.} \textsc{SPECTRA-Bench-H} (\NHeld{} tasks, \NHeldRobust{} robust) is generated after the reference agent was frozen, from design points never used by \bench, with a manifest that records the frozen commit and file digests.
-\item \textbf{A strict evaluation harness.} Simulation budgets in condition units, a 12-call model budget, an independent verifier, shared context and a shared corner protocol for all methods, and pre-registered task-level statistics.
-\item \textbf{A twelve-method study.} Seven published sizing frameworks re-implemented on a common interface, two classical optimizers, three end-to-end agents including the AMSnet-KG approach~\cite{shi2025amsnetkg}, and the \sys reference agent, evaluated with three seeds on both the fixed-topology and the end-to-end views.
+\item \textbf{Certified tasks with a held-out split} (Section~\ref{sec:bench}). \bench~v1 has \NTasksTotal{} tasks, \NCertified{} of them certified. \benchH has \NHeld{} certified tasks, \NHeldRobust{} of them robust and certified on all \NPVT{} conditions, generated after the method freeze with every reference at least \VOneMinDist{} (normalized RMS distance) from every v1 reference on its template, and a manifest of commits and digests.
+\item \textbf{A strict evaluation harness} (Section~\ref{sec:harness}). It charges simulation in condition units through the locked evaluator, caps each run at \BudgetCalls{} model calls, re-simulates every answer with an independent verifier and tests differences per task with pre-registered statistics. Every model-based method sees the same task context, and every baseline but the end-to-end AnalogCoder-style generator shares one corner protocol.
+\item \textbf{A twelve-method study} (Sections~\ref{sec:harness} and~\ref{sec:results}). Nine clean-room re-implementations of published frameworks, two classical optimizers and the \sys reference agent, with three seeds on both views of \benchH and, for the fixed-topology rows, on an AnalogGym transfer suite added after the freeze.
 \end{itemize}
 % Findings sentence: written from the pre-registered tests after the held-out matrices finish (Section~\ref{sec:results}).

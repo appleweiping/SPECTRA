@@ -1,0 +1,15 @@
+{
+ "tasks_file": "data/bench/heldout_tasks.jsonl",
+ "cell": "results/raw/H27_FIX/spectra@claude-sonnet-5-5/H-opamp-02/s1.json",
+ "bode_cell": "results/raw/H27_FIX/spectra@claude-sonnet-5-5/H-opamp-02/s1.json",
+ "task": "H-opamp-02",
+ "bode_task": "H-opamp-02",
+ "corner_grid_pass": "45/45",
+ "active_corners": [
+  "tt_27C_1.8V",
+  "ss_125C_1.62V",
+  "sf_-40C_1.62V",
+  "sf_125C_1.62V"
+ ],
+ "bode_vector": "ac_dm.txt"
+}

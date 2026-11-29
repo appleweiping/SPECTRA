@@ -1,0 +1,1 @@
+{"text": "```json\n{\"bounds\": {\"W1\": [12.0, 18.0], \"L1\": [1.0, 1.4], \"W3\": [11.5, 16.0], \"L3\": [0.95, 1.4], \"k\": [0.99, 1.01]}, \"params\": {\"W1\": 14.5, \"L1\": 1.2, \"W3\": 13.4, \"L3\": 1.1, \"k\": 1.0}}\n```", "model": "claude-haiku-5-5", "seconds": 9.55, "input_tokens": 4316, "output_tokens": 1222, "cost_usd": 0.001474, "reported_models": ["claude-haiku-5-5"]}

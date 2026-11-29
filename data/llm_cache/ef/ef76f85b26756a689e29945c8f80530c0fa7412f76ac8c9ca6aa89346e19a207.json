@@ -1,0 +1,1 @@
+{"text": "```json\n{\"params\": {\"W1\": 5.0, \"L1\": 0.7, \"W3\": 8.0, \"L3\": 1.0, \"W5\": 4.5, \"L5\": 1.0, \"k5\": 2.0, \"W7\": 48.0, \"L7\": 1.0, \"k8\": 6.0, \"Cc\": 1.5e-12, \"Rz\": 2000}}\n```", "model": "claude-sonnet-5-5", "seconds": 18.86, "input_tokens": 4772, "output_tokens": 1639, "cost_usd": 0.035474, "reported_models": ["claude-sonnet-5-5"]}
