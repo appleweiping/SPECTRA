@@ -1,0 +1,40 @@
+{
+ "suite": "SPECTRA-Bench-H",
+ "seed": 2027,
+ "tasks": 59,
+ "robust": 35,
+ "nominal_tier3": 24,
+ "families": [
+  "amp",
+  "cmirror",
+  "comparator",
+  "filter",
+  "latch",
+  "ldo",
+  "opamp",
+  "opamp_app",
+  "ref",
+  "schmitt",
+  "tia",
+  "vco"
+ ],
+ "method_frozen_at_commit": "15429440e9cf55bde2942ca10e534a876345192d",
+ "suite_merged_at_commit": "d0e5e6e3db195708afca4f8c5201e973112dc0a5",
+ "code_sha256": {
+  "method": "2862210804e0970b73097c024094ccbd537d4de4b46e65b9221c1ce99f0d13c7",
+  "baselines": "d18ec6ea98dc274795b076c4e279d6aaed6a59124a092deca2815a98db473e29",
+  "simulator_and_verifier": "52ed9a5e051bd1d735fcb3b266372c814d5c346528bb2757ec49886895de6eeb",
+  "harness": "c40fae25ba904b51dd83f624199b85e7d1ebc15067f4eff7708719933c5e014e"
+ },
+ "min_distance_to_v1_reference": {
+  "rule": 0.1,
+  "min": 0.1048,
+  "median": 0.2021
+ },
+ "sha256_full": "35b2221cc4db7a8c887ce9904312637f33c56cc36a1fe53273160d79f31b859f",
+ "sha256_sizing": "a732dfc4ffbec6188fd947b32a3eef259ffb4cabad66fbc6140c6dfc2d9b5e46",
+ "sha256_sizing_robust": "57c391480bb805ca9d8e497e2c01c442051145f14e8eb6b8a13360522dd48959",
+ "slots_failed": [
+  "amp:1"
+ ]
+}

@@ -84,3 +84,16 @@ Written after the held-out suite was generated and before any method was run on 
   and the ablation arms are tested in their own families. The co-primary PVT endpoint uses the same
   per-task Wilcoxon procedure on robust tasks with its own Holm family. TT and PVT intervals resample
   templates. Ablations are paired with the same seeds of the main-matrix SPECTRA cells.
+* **Pre-launch audit of harness and baselines (2026-11-29).** A seven-dimension audit found baseline and
+  harness defects; all were fixed before any held-out run and reviewed twice. Baselines: a design that
+  passes its active set but fails full verification is ranked by its known violation (it had kept a 0.0
+  score, which froze GLOVA's incumbent and misled every LLM row's feedback); feedback names the failing
+  condition; Artisan re-plans only after a non-improving round; AnaFlow warm-starts from its history;
+  the AnalogCoder rows continue after unusable replies; Gen+TPE/AMSgen keep the verification failure in
+  ranking and regeneration prompts; AMSgen receives the same context as the other end-to-end rows.
+  Harness: per-cell watchdog (4 h, applied to every method), code commit and track in every evidence
+  record, refusal of mismatched track flags. The LLM client and budget bookkeeping in
+  `spectra/agent/llm.py` and `spectra/agent/common.py` gained an early abort for cells already marked as
+  failed, atomic cache writes and stall accounting; these apply to every method identically. SPECTRA's
+  decision code (`fixed_topology.py`, `spectra_agent.py`, `spectra/opt/`, sandbox, diagnosis, knowledge
+  cards) is byte-identical to the frozen commit. Final suite: 59 tasks (35 robust), slot `amp:1` failed.

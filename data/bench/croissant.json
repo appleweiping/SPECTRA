@@ -61,6 +61,24 @@
    "contentUrl": "data/bench/all_sizing_tasks.jsonl",
    "encodingFormat": "application/jsonlines",
    "sha256": "c8de45ac810e3ee02b9560b4fee9dd0438ea99875e1825b31acc75cc731a347d"
+  },
+  {
+   "@type": "cr:FileObject",
+   "@id": "heldout",
+   "name": "heldout_tasks.jsonl",
+   "description": "SPECTRA-Bench-H held-out tasks (end-to-end view)",
+   "contentUrl": "data/bench/heldout_tasks.jsonl",
+   "encodingFormat": "application/jsonlines",
+   "sha256": "35b2221cc4db7a8c887ce9904312637f33c56cc36a1fe53273160d79f31b859f"
+  },
+  {
+   "@type": "cr:FileObject",
+   "@id": "heldout_sizing",
+   "name": "heldout_sizing_tasks.jsonl",
+   "description": "SPECTRA-Bench-H held-out tasks (fixed-topology view)",
+   "contentUrl": "data/bench/heldout_sizing_tasks.jsonl",
+   "encodingFormat": "application/jsonlines",
+   "sha256": "a732dfc4ffbec6188fd947b32a3eef259ffb4cabad66fbc6140c6dfc2d9b5e46"
   }
  ],
  "recordSet": [
@@ -364,6 +382,160 @@
      "source": {
       "fileObject": {
        "@id": "sizing92"
+      },
+      "extract": {
+       "jsonPath": "$.specs"
+      }
+     }
+    }
+   ]
+  },
+  {
+   "@type": "cr:RecordSet",
+   "@id": "heldout_records",
+   "name": "heldout_records",
+   "field": [
+    {
+     "@type": "cr:Field",
+     "@id": "heldout/id",
+     "name": "id",
+     "dataType": "sc:Text",
+     "source": {
+      "fileObject": {
+       "@id": "heldout"
+      },
+      "extract": {
+       "jsonPath": "$.id"
+      }
+     }
+    },
+    {
+     "@type": "cr:Field",
+     "@id": "heldout/family",
+     "name": "family",
+     "dataType": "sc:Text",
+     "source": {
+      "fileObject": {
+       "@id": "heldout"
+      },
+      "extract": {
+       "jsonPath": "$.family"
+      }
+     }
+    },
+    {
+     "@type": "cr:Field",
+     "@id": "heldout/nl_spec",
+     "name": "nl_spec",
+     "dataType": "sc:Text",
+     "source": {
+      "fileObject": {
+       "@id": "heldout"
+      },
+      "extract": {
+       "jsonPath": "$.nl_spec"
+      }
+     }
+    },
+    {
+     "@type": "cr:Field",
+     "@id": "heldout/robust",
+     "name": "robust",
+     "dataType": "sc:Boolean",
+     "source": {
+      "fileObject": {
+       "@id": "heldout"
+      },
+      "extract": {
+       "jsonPath": "$.robust"
+      }
+     }
+    },
+    {
+     "@type": "cr:Field",
+     "@id": "heldout/specs",
+     "name": "specs",
+     "dataType": "sc:Text",
+     "source": {
+      "fileObject": {
+       "@id": "heldout"
+      },
+      "extract": {
+       "jsonPath": "$.specs"
+      }
+     }
+    }
+   ]
+  },
+  {
+   "@type": "cr:RecordSet",
+   "@id": "heldout_sizing_records",
+   "name": "heldout_sizing_records",
+   "field": [
+    {
+     "@type": "cr:Field",
+     "@id": "heldout_sizing/id",
+     "name": "id",
+     "dataType": "sc:Text",
+     "source": {
+      "fileObject": {
+       "@id": "heldout_sizing"
+      },
+      "extract": {
+       "jsonPath": "$.id"
+      }
+     }
+    },
+    {
+     "@type": "cr:Field",
+     "@id": "heldout_sizing/family",
+     "name": "family",
+     "dataType": "sc:Text",
+     "source": {
+      "fileObject": {
+       "@id": "heldout_sizing"
+      },
+      "extract": {
+       "jsonPath": "$.family"
+      }
+     }
+    },
+    {
+     "@type": "cr:Field",
+     "@id": "heldout_sizing/nl_spec",
+     "name": "nl_spec",
+     "dataType": "sc:Text",
+     "source": {
+      "fileObject": {
+       "@id": "heldout_sizing"
+      },
+      "extract": {
+       "jsonPath": "$.nl_spec"
+      }
+     }
+    },
+    {
+     "@type": "cr:Field",
+     "@id": "heldout_sizing/robust",
+     "name": "robust",
+     "dataType": "sc:Boolean",
+     "source": {
+      "fileObject": {
+       "@id": "heldout_sizing"
+      },
+      "extract": {
+       "jsonPath": "$.robust"
+      }
+     }
+    },
+    {
+     "@type": "cr:Field",
+     "@id": "heldout_sizing/specs",
+     "name": "specs",
+     "dataType": "sc:Text",
+     "source": {
+      "fileObject": {
+       "@id": "heldout_sizing"
       },
       "extract": {
        "jsonPath": "$.specs"
