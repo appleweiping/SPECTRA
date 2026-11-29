@@ -3,8 +3,8 @@
  "MedianFailingConds": "20",
  "TopFailCond": "ff/125\\,$^\\circ$C/1.98V",
  "TopFailCondPct": "77\\%",
- "SuiteSpearman": "0.62",
- "SuiteKendall": "0.43",
+ "SuiteSpearman": "0.64",
+ "SuiteKendall": "0.46",
  "AllPairsFixSeparated": "16",
  "AllPairsFixPairs": "45",
  "FixClosedByNone": "4",
@@ -25,5 +25,10 @@
  "NHeldDominated": "9",
  "NHeldNearVOne": "5",
  "NHeldDegenerate": "4",
- "NHeldFlagged": "13"
+ "NHeldFlagged": "13",
+ "SbxCells": "253",
+ "SbxDiverged": "227",
+ "SbxGained": "17",
+ "SbxLost": "16",
+ "SbxMissing": "0"
 }

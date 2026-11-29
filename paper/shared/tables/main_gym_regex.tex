@@ -1,4 +1,3 @@
-% INCOMPLETE rows (cells < expected): AG_FIX/ado_llm, AG_FIX/artisan
 \begin{tabular}{lrrrrrrrrr}
 \toprule
 Method & Closure (\%) & TT (\%) & PVT (\%) & Viol. & Units & Calls & W/T/L & $p_\mathrm{Holm}$ & $p^\mathrm{PVT}_\mathrm{Holm}$ \\
@@ -6,10 +5,10 @@ Method & Closure (\%) & TT (\%) & PVT (\%) & Viol. & Units & Calls & W/T/L & $p_
 \sys (ours) & 33.3\,\tiny[20,47] & 69.9 & 15.6 & 1.712 & 244 & 7.9 & -- & -- & -- \\
 \midrule
 AnalogCoder-style & 30.1\,\tiny[17,44] & 53.8 & 15.6 & 2.464 & 21 & 10.1 & 11/13/7 & 0.778 & 1.000 \\
-ADO-LLM-style$^{\ast}$\,\tiny(92/93) & \textbf{??} & \textbf{??} & \textbf{??} & \textbf{??} & \textbf{??} & \textbf{??} & \textbf{??} & \textbf{??} & \textbf{??} \\
+ADO-LLM-style & 55.9\,\tiny[46,67] & 89.2 & 28.9 & 1.347 & 184 & 4.9 & 4/11/16 & 0.032 & 1.000 \\
 AnaFlow-style & 49.5\,\tiny[38,60] & 83.9 & 20.0 & 1.635 & 202 & 4.3 & 6/12/13 & 0.160 & 1.000 \\
-Artisan-style$^{\ast}$\,\tiny(92/93) & \textbf{??} & \textbf{??} & \textbf{??} & \textbf{??} & \textbf{??} & \textbf{??} & \textbf{??} & \textbf{??} & \textbf{??} \\
-AutoSizer-style & \textbf{64.5}\,\tiny[53,76] & \textbf{94.6} & \textbf{37.8} & 1.037 & 173 & 2.4 & 0/14/17 & $<$0.001 & 0.281 \\
+Artisan-style & 48.4\,\tiny[37,60] & 86.0 & 20.0 & 0.702 & 213 & 1.5 & 3/15/13 & 0.046 & 1.000 \\
+AutoSizer-style & \underline{64.5}\,\tiny[53,76] & \textbf{94.6} & \textbf{37.8} & 1.037 & 173 & 2.4 & 0/14/17 & $<$0.001 & 0.281 \\
 ATLAS-style & 6.5\,\tiny[0,14] & 33.3 & 4.4 & 1.740 & 290 & 0.0 & 17/14/0 & $<$0.001 & 0.500 \\
 GLOVA-style & 44.1\,\tiny[32,56] & 79.6 & 17.8 & 1.195 & 218 & 1.0 & 5/14/12 & 0.252 & 1.000 \\
 TPE & 23.7\,\tiny[14,34] & 55.9 & 11.1 & 1.487 & 259 & 0.0 & 7/20/4 & 0.252 & 1.000 \\

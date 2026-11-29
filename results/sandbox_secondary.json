@@ -1,0 +1,58 @@
+{
+ "H27_BB_E2E": {
+  "cells": 2,
+  "diverged": 2,
+  "closed_frozen": 0,
+  "closed_tree": 0,
+  "gained": 0,
+  "lost": 0
+ },
+ "H27_E2E": {
+  "cells": 62,
+  "diverged": 55,
+  "closed_frozen": 5,
+  "closed_tree": 6,
+  "gained": 1,
+  "lost": 0
+ },
+ "H27_E2EABL": {
+  "cells": 23,
+  "diverged": 20,
+  "closed_frozen": 6,
+  "closed_tree": 5,
+  "gained": 2,
+  "lost": 3
+ },
+ "H27_BB_FT": {
+  "cells": 73,
+  "diverged": 73,
+  "closed_frozen": 44,
+  "closed_tree": 46,
+  "gained": 9,
+  "lost": 7
+ },
+ "H27_FIX": {
+  "cells": 9,
+  "diverged": 7,
+  "closed_frozen": 8,
+  "closed_tree": 7,
+  "gained": 0,
+  "lost": 1
+ },
+ "H27_FIXABL_A": {
+  "cells": 51,
+  "diverged": 41,
+  "closed_frozen": 33,
+  "closed_tree": 33,
+  "gained": 2,
+  "lost": 2
+ },
+ "H27_FIXABL_P": {
+  "cells": 33,
+  "diverged": 29,
+  "closed_frozen": 14,
+  "closed_tree": 14,
+  "gained": 3,
+  "lost": 3
+ }
+}

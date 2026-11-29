@@ -318,6 +318,12 @@
    "timeout": 0,
    "verify_units_per_robust_cell": 29.523809523809526
   },
+  "H27_FIXABL_P/spectra_pvt_classic5@claude-sonnet-5-5": {
+   "cells": 1,
+   "crash": 0,
+   "timeout": 0,
+   "verify_units_per_robust_cell": 8.0
+  },
   "H27_FIXABL_P/spectra_pvt_fixed3@claude-sonnet-5-5": {
    "cells": 105,
    "crash": 0,
@@ -330,11 +336,23 @@
    "timeout": 0,
    "verify_units_per_robust_cell": 0.0
   },
+  "H27_FIXABL_P/spectra_pvt_ttgate@claude-sonnet-5-5": {
+   "cells": 1,
+   "crash": 0,
+   "timeout": 0,
+   "verify_units_per_robust_cell": 176.0
+  },
   "H27_FIXABL_P/spectra_randorder@claude-sonnet-5-5": {
    "cells": 105,
    "crash": 0,
    "timeout": 0,
    "verify_units_per_robust_cell": 30.752380952380953
+  },
+  "H27_NATCLASSIC/classical_tpe@claude-sonnet-5-5": {
+   "cells": 1,
+   "crash": 0,
+   "timeout": 0,
+   "verify_units_per_robust_cell": 0.0
   },
   "H27_NATFULL/anaflow@claude-sonnet-5-5": {
    "cells": 70,
@@ -402,6 +420,12 @@
    "timeout": 0,
    "verify_units_per_robust_cell": 51.65714285714286
   },
+  "H27_NATTTGATE/classical_tpe@claude-sonnet-5-5": {
+   "cells": 1,
+   "crash": 0,
+   "timeout": 0,
+   "verify_units_per_robust_cell": 88.0
+  },
   "H27_SBX_E2E/spectra@claude-haiku-5-5": {
    "cells": 1,
    "crash": 0,
@@ -415,43 +439,43 @@
    "verify_units_per_robust_cell": 12.0
   },
   "H27_SBX_E2E/spectra@claude-sonnet-5-5": {
+   "cells": 8,
+   "crash": 0,
+   "timeout": 0,
+   "verify_units_per_robust_cell": 15.428571428571429
+  },
+  "H27_SBX_E2E/spectra_min@claude-sonnet-5-5": {
+   "cells": 54,
+   "crash": 0,
+   "timeout": 0,
+   "verify_units_per_robust_cell": 8.647058823529411
+  },
+  "H27_SBX_E2E/spectra_nodiag@claude-sonnet-5-5": {
    "cells": 3,
    "crash": 0,
    "timeout": 0,
-   "verify_units_per_robust_cell": 18.666666666666668
-  },
-  "H27_SBX_E2E/spectra_min@claude-sonnet-5-5": {
-   "cells": 19,
-   "crash": 0,
-   "timeout": 0,
-   "verify_units_per_robust_cell": 10.0
-  },
-  "H27_SBX_E2E/spectra_nodiag@claude-sonnet-5-5": {
-   "cells": 1,
-   "crash": 0,
-   "timeout": 0,
-   "verify_units_per_robust_cell": 12.0
+   "verify_units_per_robust_cell": 26.333333333333332
   },
   "H27_SBX_E2E/spectra_nointent@claude-sonnet-5-5": {
-   "cells": 2,
+   "cells": 5,
    "crash": 0,
    "timeout": 0,
    "verify_units_per_robust_cell": 4.0
   },
   "H27_SBX_E2E/spectra_noknow@claude-sonnet-5-5": {
-   "cells": 4,
+   "cells": 7,
    "crash": 0,
    "timeout": 0,
-   "verify_units_per_robust_cell": 4.0
+   "verify_units_per_robust_cell": 12.0
   },
   "H27_SBX_E2E/spectra_norefine@claude-sonnet-5-5": {
-   "cells": 1,
+   "cells": 3,
    "crash": 0,
    "timeout": 0,
-   "verify_units_per_robust_cell": null
+   "verify_units_per_robust_cell": 44.0
   },
   "H27_SBX_E2E/spectra_pvt_adaptive@claude-sonnet-5-5": {
-   "cells": 3,
+   "cells": 5,
    "crash": 0,
    "timeout": 0,
    "verify_units_per_robust_cell": 0.0
@@ -469,64 +493,64 @@
    "verify_units_per_robust_cell": 39.526315789473685
   },
   "H27_SBX_FT/spectra@claude-sonnet-5-5": {
-   "cells": 3,
+   "cells": 9,
    "crash": 0,
    "timeout": 0,
-   "verify_units_per_robust_cell": 39.0
+   "verify_units_per_robust_cell": 44.5
   },
   "H27_SBX_FT/spectra_nodiag@claude-sonnet-5-5": {
-   "cells": 7,
+   "cells": 9,
    "crash": 0,
    "timeout": 0,
-   "verify_units_per_robust_cell": 39.5
+   "verify_units_per_robust_cell": 43.0
   },
   "H27_SBX_FT/spectra_noforecast@claude-sonnet-5-5": {
-   "cells": 3,
-   "crash": 0,
-   "timeout": 0,
-   "verify_units_per_robust_cell": 9.333333333333334
-  },
-  "H27_SBX_FT/spectra_noguard@claude-sonnet-5-5": {
    "cells": 5,
    "crash": 0,
    "timeout": 0,
-   "verify_units_per_robust_cell": 37.2
+   "verify_units_per_robust_cell": 19.8
+  },
+  "H27_SBX_FT/spectra_noguard@claude-sonnet-5-5": {
+   "cells": 8,
+   "crash": 0,
+   "timeout": 0,
+   "verify_units_per_robust_cell": 41.25
   },
   "H27_SBX_FT/spectra_noknow@claude-sonnet-5-5": {
-   "cells": 11,
+   "cells": 13,
    "crash": 0,
    "timeout": 0,
-   "verify_units_per_robust_cell": 4.0
+   "verify_units_per_robust_cell": 11.5
   },
   "H27_SBX_FT/spectra_nopolish@claude-sonnet-5-5": {
-   "cells": 7,
+   "cells": 12,
    "crash": 0,
    "timeout": 0,
-   "verify_units_per_robust_cell": 37.8
+   "verify_units_per_robust_cell": 40.625
   },
   "H27_SBX_FT/spectra_norefine@claude-sonnet-5-5": {
-   "cells": 10,
+   "cells": 17,
    "crash": 0,
    "timeout": 0,
-   "verify_units_per_robust_cell": 41.285714285714285
+   "verify_units_per_robust_cell": 34.1
   },
   "H27_SBX_FT/spectra_pvt_fixed3@claude-sonnet-5-5": {
-   "cells": 3,
+   "cells": 5,
    "crash": 0,
    "timeout": 0,
-   "verify_units_per_robust_cell": 24.666666666666668
+   "verify_units_per_robust_cell": 28.0
   },
   "H27_SBX_FT/spectra_pvt_fullgrid@claude-sonnet-5-5": {
-   "cells": 4,
+   "cells": 8,
    "crash": 0,
    "timeout": 0,
    "verify_units_per_robust_cell": 0.0
   },
   "H27_SBX_FT/spectra_randorder@claude-sonnet-5-5": {
-   "cells": 4,
+   "cells": 7,
    "crash": 0,
    "timeout": 0,
-   "verify_units_per_robust_cell": 17.0
+   "verify_units_per_robust_cell": 24.571428571428573
   }
  },
  "separation": {
@@ -808,7 +832,7 @@
   },
   "classical_tpe": {
    "templates": 21,
-   "mean_template_diff": 0.22328042328042325,
+   "mean_template_diff": 0.2232804232804233,
    "p": 0.00843,
    "p_holm": 0.05901
   },
@@ -1142,7 +1166,7 @@
  "template_test_unflagged_e2e": {
   "direct": {
    "templates": 21,
-   "mean_template_diff": -0.0328042328042328,
+   "mean_template_diff": -0.03280423280423281,
    "p": 0.61936,
    "p_holm": 1.0
   },
@@ -1265,10 +1289,10 @@
    "classical_tpe",
    "classical_cmaes"
   ],
-  "spearman": 0.6219627819854862,
-  "spearman_p": 0.05485939233686209,
-  "kendall": 0.4319297483312999,
-  "kendall_p": 0.08668084494669367,
+  "spearman": 0.6391467195438744,
+  "spearman_p": 0.046640478311539134,
+  "kendall": 0.4598004898717029,
+  "kendall_p": 0.07023607428919339,
   "leader_fix": "ado_llm",
   "leader_gym": "autosizer"
  },
@@ -1286,8 +1310,8 @@
    "usd": 105.16
   },
   "H27_FIXABL_P": {
-   "cells": 525,
-   "usd": 54.49
+   "cells": 527,
+   "usd": 54.82
   },
   "H27_E2EABL": {
    "cells": 295,

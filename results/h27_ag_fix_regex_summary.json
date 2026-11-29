@@ -108,17 +108,17 @@
   "ado_llm": {
    "method": "ado_llm",
    "source_exp": "AG_FIX",
-   "cells": 92,
+   "cells": 93,
    "expected": 93,
-   "complete": false,
-   "closure": 0.5543478260869565,
+   "complete": true,
+   "closure": 0.5591397849462365,
    "closure_ci": [
-    0.4375,
-    0.6562
+    0.4556,
+    0.6667
    ],
-   "tt_success": 0.8913043478260869,
+   "tt_success": 0.8924731182795699,
    "tt_ci": [
-    0.7857,
+    0.8161,
     0.9583
    ],
    "pvt_success": 0.28888888888888886,
@@ -127,30 +127,30 @@
     0.4667
    ],
    "pvt_cells": 45,
-   "nominal_closure": 0.8085106382978723,
-   "mean_tt_violation": 0.041841327679539846,
+   "nominal_closure": 0.8125,
+   "mean_tt_violation": 0.04139142093029748,
    "mean_pvt_violation": 1.3472737272999258,
    "median_pvt_violation": 0.4099479847182801,
-   "mean_sims": 183.8586956521739,
-   "median_sims_success": 73.0,
-   "mean_calls": 4.913043478260869,
+   "mean_sims": 184.33333333333334,
+   "median_sims_success": 73.5,
+   "mean_calls": 4.924731182795699,
    "median_calls_success": 2.0,
-   "mean_tokens": 69336.96739130435,
-   "mean_cost_usd": 0.2891967391304348,
-   "mean_wall_s": 566.6195652173914,
+   "mean_tokens": 69543.47311827957,
+   "mean_cost_usd": 0.2909139784946237,
+   "mean_wall_s": 590.2279569892473,
    "crashes": 0,
    "by_family": {
-    "analoggym_amp": 0.5543
+    "analoggym_amp": 0.5591
    },
    "anytime": {
-    "25": 0.11956521739130435,
-    "50": 0.21739130434782608,
-    "100": 0.358695652173913,
-    "150": 0.43478260869565216,
-    "200": 0.5,
-    "300": 0.5543478260869565,
-    "450": 0.5543478260869565,
-    "600": 0.5543478260869565
+    "25": 0.11827956989247312,
+    "50": 0.21505376344086022,
+    "100": 0.3548387096774194,
+    "150": 0.43010752688172044,
+    "200": 0.4946236559139785,
+    "300": 0.5591397849462365,
+    "450": 0.5591397849462365,
+    "600": 0.5591397849462365
    }
   },
   "anaflow": {
@@ -204,15 +204,15 @@
   "artisan": {
    "method": "artisan",
    "source_exp": "AG_FIX",
-   "cells": 92,
+   "cells": 93,
    "expected": 93,
-   "complete": false,
-   "closure": 0.4891304347826087,
+   "complete": true,
+   "closure": 0.4838709677419355,
    "closure_ci": [
     0.3656,
     0.6022
    ],
-   "tt_success": 0.8695652173913043,
+   "tt_success": 0.8602150537634409,
    "tt_ci": [
     0.7586,
     0.9479
@@ -223,30 +223,30 @@
     0.3556
    ],
    "pvt_cells": 45,
-   "nominal_closure": 0.7659574468085106,
-   "mean_tt_violation": 0.012702409755747908,
+   "nominal_closure": 0.75,
+   "mean_tt_violation": 0.014058258399143111,
    "mean_pvt_violation": 0.7017104001404106,
    "median_pvt_violation": 0.34979213382273516,
-   "mean_sims": 212.52173913043478,
+   "mean_sims": 213.46236559139786,
    "median_sims_success": 90.0,
-   "mean_calls": 1.5434782608695652,
+   "mean_calls": 1.5376344086021505,
    "median_calls_success": 1.0,
-   "mean_tokens": 17666.25,
-   "mean_cost_usd": 0.08585760869565218,
-   "mean_wall_s": 581.9902173913043,
+   "mean_tokens": 17578.612903225807,
+   "mean_cost_usd": 0.08545806451612904,
+   "mean_wall_s": 604.410752688172,
    "crashes": 0,
    "by_family": {
-    "analoggym_amp": 0.4891
+    "analoggym_amp": 0.4839
    },
    "anytime": {
-    "25": 0.05434782608695652,
-    "50": 0.14130434782608695,
-    "100": 0.2826086956521739,
-    "150": 0.31521739130434784,
-    "200": 0.3695652173913043,
-    "300": 0.4891304347826087,
-    "450": 0.4891304347826087,
-    "600": 0.4891304347826087
+    "25": 0.053763440860215055,
+    "50": 0.13978494623655913,
+    "100": 0.27956989247311825,
+    "150": 0.3118279569892473,
+    "200": 0.3655913978494624,
+    "300": 0.4838709677419355,
+    "450": 0.4838709677419355,
+    "600": 0.4838709677419355
    }
   },
   "autosizer": {
@@ -547,22 +547,22 @@
    "holm_m": 9
   },
   "ado_llm": {
-   "common": 92,
+   "common": 93,
    "wins": 7,
-   "losses": 27,
+   "losses": 28,
    "ties": 58,
-   "sign_p": 0.0008213953115046024,
+   "sign_p": 0.0005082604475319386,
    "task_wins": 4,
-   "task_losses": 15,
+   "task_losses": 16,
    "task_n": 31,
-   "task_sign_p": 0.0192108154296875,
-   "wilcoxon_p": 0.007640838623046875,
-   "wilcoxon_stat": 30.5,
-   "wilcoxon_n": 19,
-   "mean_task_diff": -0.21505376344086022,
+   "task_sign_p": 0.01181793212890625,
+   "wilcoxon_p": 0.0053462982177734375,
+   "wilcoxon_stat": 33.0,
+   "wilcoxon_n": 20,
+   "mean_task_diff": -0.22580645161290322,
    "diff_ci": [
-    -0.3646,
-    -0.0625
+    -0.375,
+    -0.0729
    ],
    "holm_family": "baselines",
    "per_task_diff": {
@@ -596,9 +596,9 @@
     "ag-dacfc-pvt": "-1/3",
     "ag-clia": "0",
     "ag-clia-pvt": "0",
-    "ag-az": "0"
+    "ag-az": "-1/3"
    },
-   "holm_p": 0.04584503173828125,
+   "holm_p": 0.032077789306640625,
    "holm_m": 9
   },
   "anaflow": {
@@ -657,10 +657,10 @@
    "holm_m": 9
   },
   "artisan": {
-   "common": 92,
+   "common": 93,
    "wins": 4,
    "losses": 18,
-   "ties": 70,
+   "ties": 71,
    "sign_p": 0.004343509674072266,
    "task_wins": 3,
    "task_losses": 13,
@@ -1376,8 +1376,5 @@
   "unit": "task: rate over the seeds both rows have (fractions.Fraction)"
  },
  "ref": "spectra",
- "incomplete_rows": [
-  "ado_llm",
-  "artisan"
- ]
+ "incomplete_rows": []
 }
