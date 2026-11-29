@@ -278,3 +278,111 @@ ERROR atlas@claude-sonnet-5-5 ag-raffc s0: source files changed on disk while th
 /usr/local/lib/python3.13/site-packages/optuna/trial/_trial.py:642: UserWarning: Fixed parameter MOSFET_21_2_M_LOAD2_NMOS with value 7.0710678118654755 is out of range for distribution IntDistribution(high=50, log=False, low=1, step=1).
   optuna_warn(
 ERROR ado_llm@claude-sonnet-5-5 ag-raffc-pvt s1: source files changed on disk while the cell ran, cell not recorded
+/usr/local/lib/python3.13/site-packages/cma/s.py:17: UserWarning: Could not import matplotlib.pyplot, therefore ``cma.plot()`` etc. is not available
+  _warnings.warn('Could not import matplotlib.pyplot, therefore'
+/usr/local/lib/python3.13/site-packages/cma/s.py:17: UserWarning: Could not import matplotlib.pyplot, therefore ``cma.plot()`` etc. is not available
+  _warnings.warn('Could not import matplotlib.pyplot, therefore'
+ERROR atlas@claude-sonnet-5-5 ag-raffc-pvt s0: source files changed on disk while the cell ran, cell not recorded
+ERROR spectra@claude-sonnet-5-5 ag-raffc-pvt s0: source files changed on disk while the cell ran, cell not recorded
+ERROR classical_tpe@claude-sonnet-5-5 ag-raffc s1: source files changed on disk while the cell ran, cell not recorded
+ERROR artisan@claude-sonnet-5-5 ag-raffc s2: source files changed on disk while the cell ran, cell not recorded
+/usr/local/lib/python3.13/site-packages/optuna/trial/_trial.py:642: UserWarning: Fixed parameter MOSFET_0_8_M_BIASCM_PMOS with value 7.0710678118654755 is out of range for distribution IntDistribution(high=50, log=False, low=1, step=1).
+  optuna_warn(
+/usr/local/lib/python3.13/site-packages/optuna/trial/_trial.py:642: UserWarning: Fixed parameter MOSFET_8_2_M_gm1_PMOS with value 7.0710678118654755 is out of range for distribution IntDistribution(high=50, log=False, low=1, step=1).
+  optuna_warn(
+/usr/local/lib/python3.13/site-packages/optuna/trial/_trial.py:642: UserWarning: Fixed parameter MOSFET_10_1_M_gm2_PMOS with value 7.0710678118654755 is out of range for distribution IntDistribution(high=50, log=False, low=1, step=1).
+  optuna_warn(
+/usr/local/lib/python3.13/site-packages/optuna/trial/_trial.py:642: UserWarning: Fixed parameter MOSFET_11_1_M_gmf2_PMOS with value 7.0710678118654755 is out of range for distribution IntDistribution(high=50, log=False, low=1, step=1).
+  optuna_warn(
+/usr/local/lib/python3.13/site-packages/optuna/trial/_trial.py:642: UserWarning: Fixed parameter MOSFET_17_7_M_BIASCM_NMOS with value 7.0710678118654755 is out of range for distribution IntDistribution(high=50, log=False, low=1, step=1).
+  optuna_warn(
+/usr/local/lib/python3.13/site-packages/optuna/trial/_trial.py:642: UserWarning: Fixed parameter MOSFET_21_2_M_LOAD2_NMOS with value 7.0710678118654755 is out of range for distribution IntDistribution(high=50, log=False, low=1, step=1).
+  optuna_warn(
+/usr/local/lib/python3.13/site-packages/optuna/trial/_trial.py:642: UserWarning: Fixed parameter MOSFET_23_1_M_gm3_NMOS with value 7.0710678118654755 is out of range for distribution IntDistribution(high=50, log=False, low=1, step=1).
+  optuna_warn(
+ERROR ado_llm@claude-sonnet-5-5 ag-smc s1: source files changed on disk while the cell ran, cell not recorded
+/usr/local/lib/python3.13/site-packages/cma/s.py:17: UserWarning: Could not import matplotlib.pyplot, therefore ``cma.plot()`` etc. is not available
+  _warnings.warn('Could not import matplotlib.pyplot, therefore'
+ERROR artisan@claude-sonnet-5-5 ag-raffc-pvt s2: source files changed on disk while the cell ran, cell not recorded
+/usr/local/lib/python3.13/site-packages/cma/s.py:17: UserWarning: Could not import matplotlib.pyplot, therefore ``cma.plot()`` etc. is not available
+  _warnings.warn('Could not import matplotlib.pyplot, therefore'
+ERROR artisan@claude-sonnet-5-5 ag-smc s2: source files changed on disk while the cell ran, cell not recorded
+ERROR classical_tpe@claude-sonnet-5-5 ag-raffc-pvt s1: source files changed on disk while the cell ran, cell not recorded
+ERROR atlas@claude-sonnet-5-5 ag-smc s0: source files changed on disk while the cell ran, cell not recorded
+/usr/local/lib/python3.13/site-packages/optuna/trial/_trial.py:642: UserWarning: Fixed parameter MOSFET_0_8_M_BIASCM_PMOS with value 7.0710678118654755 is out of range for distribution IntDistribution(high=50, log=False, low=1, step=1).
+  optuna_warn(
+/usr/local/lib/python3.13/site-packages/optuna/trial/_trial.py:642: UserWarning: Fixed parameter MOSFET_8_2_M_gm1_PMOS with value 7.0710678118654755 is out of range for distribution IntDistribution(high=50, log=False, low=1, step=1).
+  optuna_warn(
+/usr/local/lib/python3.13/site-packages/optuna/trial/_trial.py:642: UserWarning: Fixed parameter MOSFET_10_1_M_gm2_PMOS with value 7.0710678118654755 is out of range for distribution IntDistribution(high=50, log=False, low=1, step=1).
+  optuna_warn(
+/usr/local/lib/python3.13/site-packages/optuna/trial/_trial.py:642: UserWarning: Fixed parameter MOSFET_11_1_M_gmf2_PMOS with value 7.0710678118654755 is out of range for distribution IntDistribution(high=50, log=False, low=1, step=1).
+  optuna_warn(
+/usr/local/lib/python3.13/site-packages/optuna/trial/_trial.py:642: UserWarning: Fixed parameter MOSFET_17_7_M_BIASCM_NMOS with value 7.0710678118654755 is out of range for distribution IntDistribution(high=50, log=False, low=1, step=1).
+  optuna_warn(
+/usr/local/lib/python3.13/site-packages/optuna/trial/_trial.py:642: UserWarning: Fixed parameter MOSFET_21_2_M_LOAD2_NMOS with value 7.0710678118654755 is out of range for distribution IntDistribution(high=50, log=False, low=1, step=1).
+  optuna_warn(
+/usr/local/lib/python3.13/site-packages/optuna/trial/_trial.py:642: UserWarning: Fixed parameter MOSFET_23_1_M_gm3_NMOS with value 7.0710678118654755 is out of range for distribution IntDistribution(high=50, log=False, low=1, step=1).
+  optuna_warn(
+ERROR spectra@claude-sonnet-5-5 ag-smc s0: source files changed on disk while the cell ran, cell not recorded
+/usr/local/lib/python3.13/site-packages/cma/s.py:17: UserWarning: Could not import matplotlib.pyplot, therefore ``cma.plot()`` etc. is not available
+  _warnings.warn('Could not import matplotlib.pyplot, therefore'
+ERROR atlas@claude-sonnet-5-5 ag-smc-pvt s0: source files changed on disk while the cell ran, cell not recorded
+ERROR classical_tpe@claude-sonnet-5-5 ag-smc-pvt s1: source files changed on disk while the cell ran, cell not recorded
+ERROR spectra@claude-sonnet-5-5 ag-smc-pvt s0: source files changed on disk while the cell ran, cell not recorded
+ERROR artisan@claude-sonnet-5-5 ag-smc-pvt s2: source files changed on disk while the cell ran, cell not recorded
+/usr/local/lib/python3.13/site-packages/optuna/trial/_trial.py:642: UserWarning: Fixed parameter MOSFET_0_8_M_BIASCM_PMOS with value 7.0710678118654755 is out of range for distribution IntDistribution(high=50, log=False, low=1, step=1).
+  optuna_warn(
+/usr/local/lib/python3.13/site-packages/optuna/trial/_trial.py:642: UserWarning: Fixed parameter MOSFET_9_2_M_gm1_PMOS with value 7.0710678118654755 is out of range for distribution IntDistribution(high=50, log=False, low=1, step=1).
+  optuna_warn(
+/usr/local/lib/python3.13/site-packages/optuna/trial/_trial.py:642: UserWarning: Fixed parameter MOSFET_11_1_M_gm2_PMOS with value 7.0710678118654755 is out of range for distribution IntDistribution(high=50, log=False, low=1, step=1).
+  optuna_warn(
+/usr/local/lib/python3.13/site-packages/optuna/trial/_trial.py:642: UserWarning: Fixed parameter MOSFET_12_1_M_gmf2_PMOS with value 7.0710678118654755 is out of range for distribution IntDistribution(high=50, log=False, low=1, step=1).
+  optuna_warn(
+/usr/local/lib/python3.13/site-packages/optuna/trial/_trial.py:642: UserWarning: Fixed parameter MOSFET_17_7_M_BIASCM_NMOS with value 7.0710678118654755 is out of range for distribution IntDistribution(high=50, log=False, low=1, step=1).
+  optuna_warn(
+/usr/local/lib/python3.13/site-packages/optuna/trial/_trial.py:642: UserWarning: Fixed parameter MOSFET_18_7_M_BIASCM_NMOS with value 7.0710678118654755 is out of range for distribution IntDistribution(high=50, log=False, low=1, step=1).
+  optuna_warn(
+/usr/local/lib/python3.13/site-packages/optuna/trial/_trial.py:642: UserWarning: Fixed parameter MOSFET_22_2_M_LOAD2_NMOS with value 7.0710678118654755 is out of range for distribution IntDistribution(high=50, log=False, low=1, step=1).
+  optuna_warn(
+/usr/local/lib/python3.13/site-packages/optuna/trial/_trial.py:642: UserWarning: Fixed parameter MOSFET_25_1_M_gm3_NMOS with value 7.0710678118654755 is out of range for distribution IntDistribution(high=50, log=False, low=1, step=1).
+  optuna_warn(
+/usr/local/lib/python3.13/site-packages/optuna/trial/_trial.py:642: UserWarning: Fixed parameter MOSFET_59_2_M_HSBCM_PMOS with value 7.0710678118654755 is out of range for distribution IntDistribution(high=50, log=False, low=1, step=1).
+  optuna_warn(
+/usr/local/lib/python3.13/site-packages/optuna/trial/_trial.py:642: UserWarning: Fixed parameter MOSFET_60_2_M_gma_NMOS with value 7.0710678118654755 is out of range for distribution IntDistribution(high=50, log=False, low=1, step=1).
+  optuna_warn(
+ERROR ado_llm@claude-sonnet-5-5 ag-affc s1: source files changed on disk while the cell ran, cell not recorded
+/usr/local/lib/python3.13/site-packages/cma/s.py:17: UserWarning: Could not import matplotlib.pyplot, therefore ``cma.plot()`` etc. is not available
+  _warnings.warn('Could not import matplotlib.pyplot, therefore'
+ERROR ado_llm@claude-sonnet-5-5 ag-smc-pvt s1: source files changed on disk while the cell ran, cell not recorded
+ERROR artisan@claude-sonnet-5-5 ag-affc s2: source files changed on disk while the cell ran, cell not recorded
+ERROR classical_tpe@claude-sonnet-5-5 ag-smc s1: source files changed on disk while the cell ran, cell not recorded
+/usr/local/lib/python3.13/site-packages/cma/s.py:17: UserWarning: Could not import matplotlib.pyplot, therefore ``cma.plot()`` etc. is not available
+  _warnings.warn('Could not import matplotlib.pyplot, therefore'
+ERROR spectra@claude-sonnet-5-5 ag-affc s0: source files changed on disk while the cell ran, cell not recorded
+/usr/local/lib/python3.13/site-packages/optuna/trial/_trial.py:642: UserWarning: Fixed parameter MOSFET_0_8_M_BIASCM_PMOS with value 7.0710678118654755 is out of range for distribution IntDistribution(high=50, log=False, low=1, step=1).
+  optuna_warn(
+/usr/local/lib/python3.13/site-packages/optuna/trial/_trial.py:642: UserWarning: Fixed parameter MOSFET_9_2_M_gm1_PMOS with value 7.0710678118654755 is out of range for distribution IntDistribution(high=50, log=False, low=1, step=1).
+  optuna_warn(
+/usr/local/lib/python3.13/site-packages/optuna/trial/_trial.py:642: UserWarning: Fixed parameter MOSFET_11_1_M_gm2_PMOS with value 7.0710678118654755 is out of range for distribution IntDistribution(high=50, log=False, low=1, step=1).
+  optuna_warn(
+/usr/local/lib/python3.13/site-packages/optuna/trial/_trial.py:642: UserWarning: Fixed parameter MOSFET_12_1_M_gmf2_PMOS with value 7.0710678118654755 is out of range for distribution IntDistribution(high=50, log=False, low=1, step=1).
+  optuna_warn(
+/usr/local/lib/python3.13/site-packages/optuna/trial/_trial.py:642: UserWarning: Fixed parameter MOSFET_17_7_M_BIASCM_NMOS with value 7.0710678118654755 is out of range for distribution IntDistribution(high=50, log=False, low=1, step=1).
+  optuna_warn(
+/usr/local/lib/python3.13/site-packages/optuna/trial/_trial.py:642: UserWarning: Fixed parameter MOSFET_18_7_M_BIASCM_NMOS with value 7.0710678118654755 is out of range for distribution IntDistribution(high=50, log=False, low=1, step=1).
+  optuna_warn(
+/usr/local/lib/python3.13/site-packages/optuna/trial/_trial.py:642: UserWarning: Fixed parameter MOSFET_22_2_M_LOAD2_NMOS with value 7.0710678118654755 is out of range for distribution IntDistribution(high=50, log=False, low=1, step=1).
+  optuna_warn(
+/usr/local/lib/python3.13/site-packages/optuna/trial/_trial.py:642: UserWarning: Fixed parameter MOSFET_25_1_M_gm3_NMOS with value 7.0710678118654755 is out of range for distribution IntDistribution(high=50, log=False, low=1, step=1).
+  optuna_warn(
+/usr/local/lib/python3.13/site-packages/optuna/trial/_trial.py:642: UserWarning: Fixed parameter MOSFET_59_2_M_HSBCM_PMOS with value 7.0710678118654755 is out of range for distribution IntDistribution(high=50, log=False, low=1, step=1).
+  optuna_warn(
+/usr/local/lib/python3.13/site-packages/optuna/trial/_trial.py:642: UserWarning: Fixed parameter MOSFET_60_2_M_gma_NMOS with value 7.0710678118654755 is out of range for distribution IntDistribution(high=50, log=False, low=1, step=1).
+  optuna_warn(
+/usr/local/lib/python3.13/site-packages/cma/s.py:17: UserWarning: Could not import matplotlib.pyplot, therefore ``cma.plot()`` etc. is not available
+  _warnings.warn('Could not import matplotlib.pyplot, therefore'
+ERROR atlas@claude-sonnet-5-5 ag-affc s0: source files changed on disk while the cell ran, cell not recorded
+/usr/local/lib/python3.13/site-packages/cma/s.py:17: UserWarning: Could not import matplotlib.pyplot, therefore ``cma.plot()`` etc. is not available
+  _warnings.warn('Could not import matplotlib.pyplot, therefore'
+ERROR classical_tpe@claude-sonnet-5-5 ag-affc s1: source files changed on disk while the cell ran, cell not recorded
+ERROR atlas@claude-sonnet-5-5 ag-affc-pvt s0: source files changed on disk while the cell ran, cell not recorded
