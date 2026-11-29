@@ -1,0 +1,2553 @@
+{
+ "dropped": {
+  "Yan_AZ_Pin_3:robust": "robust certificate does not pass the relaxed specs"
+ },
+ "schema": "spectra-analoggym-certificates/v1",
+ "skipped_topologies": {
+  "Qu_LEC_Pin_3": "upstream spice_netlist/Qu_LEC_Pin_3 is an empty file (0 bytes); only its design-variable file exists"
+ },
+ "spec_rule": "S0 = AnalogGym-Opt circuit_configs/amp_<short>.yaml targets (dcgain, GBW, phase_margin, Power, -cmrrdc, settlingTime); only specs the certificate fails are relaxed, to 0.9x of the certificate's (worst-condition) value in linear scale: UGBW*0.9, power/0.9, settle/0.9, gain and CMRR -0.92 dB (20log10 0.9), PM*0.9; rounded loose (2 significant digits for Hz/W/s, whole dB/deg); robust tasks start from the nominal specs; a topology missing a task after seed 0 is searched once more (seed+10), kept only if both tasks certify; tasks whose PM spec would fall below 30 deg (or whose target would not be looser) are dropped",
+ "targets_source": {
+  "commit": "10093e3496ef2c7d06494d91d131b0cc5de6c25b",
+  "license": "MIT",
+  "path": "circuit_configs",
+  "repo": "https://github.com/Computing-Intelligent-Decision-Team/AnalogGym-Opt"
+ },
+ "tasks": {
+  "ag-acbc": {
+   "certificate": {
+    "conditions": 1,
+    "x": {
+     "CAPACITOR_0": 1.765093456325579e-11,
+     "CAPACITOR_1": 2.2807295730913925e-12,
+     "CURRENT_0_BIAS": 7.862832160197855e-06,
+     "MOSFET_0_8_L_BIASCM_PMOS": 3.805938799679745,
+     "MOSFET_0_8_M_BIASCM_PMOS": 7,
+     "MOSFET_0_8_W_BIASCM_PMOS": 3.0536808340349637,
+     "MOSFET_11_1_L_gm2_PMOS": 0.5272108480507656,
+     "MOSFET_11_1_M_gm2_PMOS": 4,
+     "MOSFET_11_1_W_gm2_PMOS": 6.157011985277954,
+     "MOSFET_12_1_L_gmf2_PMOS": 0.6448820048815481,
+     "MOSFET_12_1_M_gmf2_PMOS": 34,
+     "MOSFET_12_1_W_gmf2_PMOS": 9.992776589691795,
+     "MOSFET_17_7_L_BIASCM_NMOS": 3.107617963077613,
+     "MOSFET_17_7_M_BIASCM_NMOS": 12,
+     "MOSFET_17_7_W_BIASCM_NMOS": 0.5598486081096252,
+     "MOSFET_18_7_L_BIASCM_NMOS": 3.609773813481375,
+     "MOSFET_18_7_M_BIASCM_NMOS": 1,
+     "MOSFET_18_7_W_BIASCM_NMOS": 0.5777389233972015,
+     "MOSFET_22_2_L_LOAD2_NMOS": 0.8081754324882854,
+     "MOSFET_22_2_M_LOAD2_NMOS": 50,
+     "MOSFET_22_2_W_LOAD2_NMOS": 0.5218567402541928,
+     "MOSFET_24_1_L_gm4_NMOS": 0.5002895308962668,
+     "MOSFET_24_1_M_gm4_NMOS": 32,
+     "MOSFET_24_1_W_gm4_NMOS": 2.110367098193594,
+     "MOSFET_25_1_L_gm3_NMOS": 0.5732634617108261,
+     "MOSFET_25_1_M_gm3_NMOS": 7,
+     "MOSFET_25_1_W_gm3_NMOS": 0.9039163857437214,
+     "MOSFET_59_1_L_ma1_PMOS": 4.0735944726598,
+     "MOSFET_59_1_M_ma1_PMOS": 6,
+     "MOSFET_59_1_W_ma1_PMOS": 0.6361180346784143,
+     "MOSFET_9_2_L_gm1_PMOS": 1.6016210161386604,
+     "MOSFET_9_2_M_gm1_PMOS": 49,
+     "MOSFET_9_2_W_gm1_PMOS": 2.8147470903892935
+    }
+   },
+   "relaxed": [],
+   "search": {
+    "attempts": [
+     {
+      "dropped": null,
+      "nominal": true,
+      "robust": true,
+      "seed": null
+     }
+    ],
+    "pvt_condition_evals": null,
+    "seed": 0,
+    "tt_evals": 421
+   },
+   "targets_yaml": "circuit_configs/amp_acbc.yaml",
+   "template": "ag_acbc",
+   "topology": "Peng_ACBC_Pin_3",
+   "tt_metrics": {
+    "_settle_err": 0.0,
+    "cmrr_db": 93.56760903254043,
+    "f3db": 0.1718480634819621,
+    "fom_l": 189.54713491028528,
+    "fom_s": 431.30432780668565,
+    "gain_db": 136.7186777637498,
+    "gm_db": 18.48502053331901,
+    "pm": 80.81205929081713,
+    "polarity_ok": 1.0,
+    "power": 0.0002871,
+    "psrr_db": 48.71367788213094,
+    "psrr_gnd_db": 48.763146168174586,
+    "settle": 8.1642069e-07,
+    "slew": 544189.824327429,
+    "stable": 1.0,
+    "ugbw": 1238274.7251329944,
+    "vos": 0.0002630000000000132,
+    "vout_dc": 0.450263
+   }
+  },
+  "ag-acbc-pvt": {
+   "certificate": {
+    "conditions": 45,
+    "x": {
+     "CAPACITOR_0": 1.3185061437403189e-11,
+     "CAPACITOR_1": 7.545931060265959e-13,
+     "CURRENT_0_BIAS": 6.363372490512443e-06,
+     "MOSFET_0_8_L_BIASCM_PMOS": 4.278829406882945,
+     "MOSFET_0_8_M_BIASCM_PMOS": 34,
+     "MOSFET_0_8_W_BIASCM_PMOS": 3.7022270716589296,
+     "MOSFET_11_1_L_gm2_PMOS": 0.9458591877876343,
+     "MOSFET_11_1_M_gm2_PMOS": 8,
+     "MOSFET_11_1_W_gm2_PMOS": 4.424962342754445,
+     "MOSFET_12_1_L_gmf2_PMOS": 0.5264882164552538,
+     "MOSFET_12_1_M_gmf2_PMOS": 21,
+     "MOSFET_12_1_W_gmf2_PMOS": 9.333048296144538,
+     "MOSFET_17_7_L_BIASCM_NMOS": 4.77035376164239,
+     "MOSFET_17_7_M_BIASCM_NMOS": 19,
+     "MOSFET_17_7_W_BIASCM_NMOS": 0.6840348282099264,
+     "MOSFET_18_7_L_BIASCM_NMOS": 3.85575768832008,
+     "MOSFET_18_7_M_BIASCM_NMOS": 2,
+     "MOSFET_18_7_W_BIASCM_NMOS": 0.514515434042616,
+     "MOSFET_22_2_L_LOAD2_NMOS": 0.6325461407946378,
+     "MOSFET_22_2_M_LOAD2_NMOS": 13,
+     "MOSFET_22_2_W_LOAD2_NMOS": 1.1233546144897417,
+     "MOSFET_24_1_L_gm4_NMOS": 0.7737859824055457,
+     "MOSFET_24_1_M_gm4_NMOS": 7,
+     "MOSFET_24_1_W_gm4_NMOS": 2.69460776348132,
+     "MOSFET_25_1_L_gm3_NMOS": 0.5190563822891471,
+     "MOSFET_25_1_M_gm3_NMOS": 11,
+     "MOSFET_25_1_W_gm3_NMOS": 0.6291013756119912,
+     "MOSFET_59_1_L_ma1_PMOS": 3.172215577267428,
+     "MOSFET_59_1_M_ma1_PMOS": 11,
+     "MOSFET_59_1_W_ma1_PMOS": 0.9851906990703309,
+     "MOSFET_9_2_L_gm1_PMOS": 0.8891237986199195,
+     "MOSFET_9_2_M_gm1_PMOS": 25,
+     "MOSFET_9_2_W_gm1_PMOS": 9.952941946826122
+    }
+   },
+   "relaxed": [
+    {
+     "certificate_value": 0.00036951156,
+     "from": 0.0003,
+     "metric": "power",
+     "op": "<=",
+     "to": 0.00042
+    }
+   ],
+   "search": {
+    "attempts": [
+     {
+      "dropped": null,
+      "nominal": true,
+      "robust": true,
+      "seed": null
+     }
+    ],
+    "pvt_condition_evals": 318,
+    "seed": 0,
+    "tt_evals": 421
+   },
+   "targets_yaml": "circuit_configs/amp_acbc.yaml",
+   "template": "ag_acbc",
+   "topology": "Peng_ACBC_Pin_3",
+   "worst_metrics": {
+    "cmrr_db": 83.63178028579884,
+    "gain_db": 126.75911986735625,
+    "pm": 70.12192532178732,
+    "power": 0.00036951156,
+    "settle": 7.550953600000001e-07,
+    "ugbw": 1109731.922968618
+   }
+  },
+  "ag-affc": {
+   "certificate": {
+    "conditions": 1,
+    "x": {
+     "CAPACITOR_0": 4.752187877250998e-11,
+     "CAPACITOR_1": 1.5380451677928955e-11,
+     "CURRENT_0_BIAS": 5.359766386603312e-06,
+     "MOSFET_0_8_L_BIASCM_PMOS": 0.9355432134388358,
+     "MOSFET_0_8_M_BIASCM_PMOS": 12,
+     "MOSFET_0_8_W_BIASCM_PMOS": 0.8921950438137858,
+     "MOSFET_11_1_L_gm2_PMOS": 1.5366448496372906,
+     "MOSFET_11_1_M_gm2_PMOS": 1,
+     "MOSFET_11_1_W_gm2_PMOS": 1.801394273566445,
+     "MOSFET_12_1_L_gmf2_PMOS": 1.812545904916251,
+     "MOSFET_12_1_M_gmf2_PMOS": 50,
+     "MOSFET_12_1_W_gmf2_PMOS": 0.5000708748581469,
+     "MOSFET_17_7_L_BIASCM_NMOS": 0.9447090936271163,
+     "MOSFET_17_7_M_BIASCM_NMOS": 3,
+     "MOSFET_17_7_W_BIASCM_NMOS": 0.5015904996123431,
+     "MOSFET_18_7_L_BIASCM_NMOS": 2.265972065943682,
+     "MOSFET_18_7_M_BIASCM_NMOS": 7,
+     "MOSFET_18_7_W_BIASCM_NMOS": 0.8986912187701613,
+     "MOSFET_22_2_L_LOAD2_NMOS": 0.7110280816097755,
+     "MOSFET_22_2_M_LOAD2_NMOS": 1,
+     "MOSFET_22_2_W_LOAD2_NMOS": 0.5228980828971199,
+     "MOSFET_25_1_L_gm3_NMOS": 1.3958804906189546,
+     "MOSFET_25_1_M_gm3_NMOS": 12,
+     "MOSFET_25_1_W_gm3_NMOS": 8.920541196646866,
+     "MOSFET_59_2_L_HSBCM_PMOS": 1.1925129393640814,
+     "MOSFET_59_2_M_HSBCM_PMOS": 1,
+     "MOSFET_59_2_W_HSBCM_PMOS": 2.854744064427195,
+     "MOSFET_60_2_L_gma_NMOS": 4.200801902051219,
+     "MOSFET_60_2_M_gma_NMOS": 2,
+     "MOSFET_60_2_W_gma_NMOS": 2.153821184221834,
+     "MOSFET_9_2_L_gm1_PMOS": 0.6316639313770686,
+     "MOSFET_9_2_M_gm1_PMOS": 41,
+     "MOSFET_9_2_W_gm1_PMOS": 3.6721451626370833
+    }
+   },
+   "relaxed": [
+    {
+     "certificate_value": 69.22335846126786,
+     "from": 80.0,
+     "metric": "cmrr_db",
+     "op": ">=",
+     "to": 68.0
+    },
+    {
+     "certificate_value": 1.3291202999999984e-06,
+     "from": 1e-06,
+     "metric": "settle",
+     "op": "<=",
+     "to": 1.5e-06
+    }
+   ],
+   "search": {
+    "attempts": [
+     {
+      "dropped": null,
+      "nominal": true,
+      "robust": true,
+      "seed": 0
+     }
+    ],
+    "pvt_condition_evals": null,
+    "seed": 0,
+    "tt_evals": 603
+   },
+   "targets_yaml": "circuit_configs/amp_affc.yaml",
+   "template": "ag_affc",
+   "topology": "HoiLee_AFFC_Pin_3",
+   "tt_metrics": {
+    "_settle_err": 2.4028105000000743,
+    "cmrr_db": 69.22335846126786,
+    "f3db": 3.444046797376834,
+    "fom_l": 74.17652978306305,
+    "fom_s": 1131.9337332195032,
+    "gain_db": 110.63542273490472,
+    "gm_db": 18.634061886676573,
+    "pm": 87.10559166511831,
+    "polarity_ok": 1.0,
+    "power": 0.0002662668,
+    "psrr_db": 47.1395185402134,
+    "psrr_gnd_db": 47.857518421892095,
+    "settle": 1.3291202999999984e-06,
+    "slew": 197507.4722044089,
+    "stable": 1.0,
+    "ugbw": 3013963.729564108,
+    "vos": -0.004765000000000019,
+    "vout_dc": 0.445235
+   }
+  },
+  "ag-affc-pvt": {
+   "certificate": {
+    "conditions": 45,
+    "x": {
+     "CAPACITOR_0": 6.049444157783583e-11,
+     "CAPACITOR_1": 8.62784295802647e-12,
+     "CURRENT_0_BIAS": 7.660042893851217e-06,
+     "MOSFET_0_8_L_BIASCM_PMOS": 1.3284164491583417,
+     "MOSFET_0_8_M_BIASCM_PMOS": 16,
+     "MOSFET_0_8_W_BIASCM_PMOS": 1.1163470024198978,
+     "MOSFET_11_1_L_gm2_PMOS": 1.1651902087662123,
+     "MOSFET_11_1_M_gm2_PMOS": 2,
+     "MOSFET_11_1_W_gm2_PMOS": 2.168386373083135,
+     "MOSFET_12_1_L_gmf2_PMOS": 0.9840103888567412,
+     "MOSFET_12_1_M_gmf2_PMOS": 48,
+     "MOSFET_12_1_W_gmf2_PMOS": 0.6012906248796291,
+     "MOSFET_17_7_L_BIASCM_NMOS": 1.4665238450186742,
+     "MOSFET_17_7_M_BIASCM_NMOS": 4,
+     "MOSFET_17_7_W_BIASCM_NMOS": 0.7423738746784697,
+     "MOSFET_18_7_L_BIASCM_NMOS": 3.3479651077812735,
+     "MOSFET_18_7_M_BIASCM_NMOS": 21,
+     "MOSFET_18_7_W_BIASCM_NMOS": 0.6107827722934803,
+     "MOSFET_22_2_L_LOAD2_NMOS": 0.7548665063345015,
+     "MOSFET_22_2_M_LOAD2_NMOS": 2,
+     "MOSFET_22_2_W_LOAD2_NMOS": 0.5589438568580081,
+     "MOSFET_25_1_L_gm3_NMOS": 0.7575139174478736,
+     "MOSFET_25_1_M_gm3_NMOS": 28,
+     "MOSFET_25_1_W_gm3_NMOS": 9.966710151505229,
+     "MOSFET_59_2_L_HSBCM_PMOS": 1.5072311874069668,
+     "MOSFET_59_2_M_HSBCM_PMOS": 3,
+     "MOSFET_59_2_W_HSBCM_PMOS": 1.4487561993524192,
+     "MOSFET_60_2_L_gma_NMOS": 3.030728200036992,
+     "MOSFET_60_2_M_gma_NMOS": 7,
+     "MOSFET_60_2_W_gma_NMOS": 2.780816189309992,
+     "MOSFET_9_2_L_gm1_PMOS": 0.7424632279065584,
+     "MOSFET_9_2_M_gm1_PMOS": 49,
+     "MOSFET_9_2_W_gm1_PMOS": 3.094806231886976
+    }
+   },
+   "relaxed": [
+    {
+     "certificate_value": 0.00042161526,
+     "from": 0.0003,
+     "metric": "power",
+     "op": "<=",
+     "to": 0.00047
+    },
+    {
+     "certificate_value": 45.12975592403032,
+     "from": 68.0,
+     "metric": "cmrr_db",
+     "op": ">=",
+     "to": 44.0
+    }
+   ],
+   "search": {
+    "attempts": [
+     {
+      "dropped": null,
+      "nominal": true,
+      "robust": true,
+      "seed": 0
+     }
+    ],
+    "pvt_condition_evals": 318,
+    "seed": 0,
+    "tt_evals": 603
+   },
+   "targets_yaml": "circuit_configs/amp_affc.yaml",
+   "template": "ag_affc",
+   "topology": "HoiLee_AFFC_Pin_3",
+   "worst_metrics": {
+    "cmrr_db": 45.12975592403032,
+    "gain_db": 106.70194192313531,
+    "pm": 97.38801378906379,
+    "power": 0.00042161526,
+    "settle": 1.3372904999999989e-06,
+    "ugbw": 1136512.991930667
+   }
+  },
+  "ag-az": {
+   "certificate": {
+    "conditions": 1,
+    "x": {
+     "CAPACITOR_0": 6.371885881473625e-13,
+     "CAPACITOR_1": 1.2493564951002703e-11,
+     "CURRENT_1_BIAS": 1.9652394525945114e-05,
+     "MOSFET_0_14_L_BIASCM_PMOS": 0.5240640872612051,
+     "MOSFET_0_14_M_BIASCM_PMOS": 2,
+     "MOSFET_0_14_W_BIASCM_PMOS": 6.014772380485602,
+     "MOSFET_11_1_L_gm2_PMOS": 0.7674823132853433,
+     "MOSFET_11_1_M_gm2_PMOS": 5,
+     "MOSFET_11_1_W_gm2_PMOS": 5.759851875580753,
+     "MOSFET_13_1_L_gmf2_PMOS": 0.5466455487779074,
+     "MOSFET_13_1_M_gmf2_PMOS": 8,
+     "MOSFET_13_1_W_gmf2_PMOS": 7.9331354079768746,
+     "MOSFET_14_4_L_gm8_NMOS": 0.7374959210888358,
+     "MOSFET_14_4_M_gm8_NMOS": 2,
+     "MOSFET_14_4_W_gm8_NMOS": 0.5664924074967587,
+     "MOSFET_16_4_L_gm5_NMOS": 4.26967361981502,
+     "MOSFET_16_4_M_gm5_NMOS": 3,
+     "MOSFET_16_4_W_gm5_NMOS": 0.5658637303967982,
+     "MOSFET_18_1_L_gm3_NMOS": 0.5189784739068681,
+     "MOSFET_18_1_M_gm3_NMOS": 6,
+     "MOSFET_18_1_W_gm3_NMOS": 1.4850529683956366,
+     "MOSFET_19_16_L_BIASCM_NMOS": 1.1111892814037256,
+     "MOSFET_19_16_M_BIASCM_NMOS": 11,
+     "MOSFET_19_16_W_BIASCM_NMOS": 7.605272119386767,
+     "MOSFET_22_1_L_gmb1_NMOS": 1.281293722403343,
+     "MOSFET_22_1_M_gmb1_NMOS": 2,
+     "MOSFET_22_1_W_gmb1_NMOS": 4.766729713881919,
+     "MOSFET_23_1_L_gmb2_NMOS": 2.35173380310597,
+     "MOSFET_23_1_M_gmb2_NMOS": 2,
+     "MOSFET_23_1_W_gmb2_NMOS": 4.9119965598255995,
+     "MOSFET_9_2_L_gm1_PMOS": 0.6211545826136855,
+     "MOSFET_9_2_M_gm1_PMOS": 24,
+     "MOSFET_9_2_W_gm1_PMOS": 1.7989094465395394,
+     "RESISTOR_0": 511221.5459105401,
+     "RESISTOR_1": 1568.8567865028526,
+     "RESISTOR_2": 9185.414043596356
+    }
+   },
+   "relaxed": [
+    {
+     "certificate_value": 56.971224735107725,
+     "from": 60.0,
+     "metric": "pm",
+     "op": ">=",
+     "to": 51.0
+    },
+    {
+     "certificate_value": 6.564720000000078e-06,
+     "from": 1e-06,
+     "metric": "settle",
+     "op": "<=",
+     "to": 7.3e-06
+    }
+   ],
+   "search": {
+    "attempts": [
+     {
+      "dropped": "robust certificate does not pass the relaxed specs",
+      "nominal": true,
+      "robust": false,
+      "seed": 0
+     },
+     {
+      "dropped": "robust: settle undefined at some condition",
+      "nominal": true,
+      "robust": false,
+      "seed": 10
+     }
+    ],
+    "pvt_condition_evals": null,
+    "seed": 0,
+    "tt_evals": 603
+   },
+   "targets_yaml": "circuit_configs/amp_az.yaml",
+   "template": "ag_az",
+   "topology": "Yan_AZ_Pin_3",
+   "tt_metrics": {
+    "_settle_err": 0.07589450000003439,
+    "cmrr_db": 87.78190552469523,
+    "f3db": 6.1300932534257075,
+    "fom_l": 7597.714486326739,
+    "fom_s": 186125.40831968558,
+    "gain_db": 113.27506149503664,
+    "gm_db": 6.346561002053117,
+    "pm": 56.971224735107725,
+    "polarity_ok": 1.0,
+    "power": 0.00018482039999999998,
+    "psrr_db": 67.75981122854618,
+    "psrr_gnd_db": 68.62152831793135,
+    "settle": 6.564720000000078e-06,
+    "slew": 93614.17536324683,
+    "stable": 1.0,
+    "ugbw": 2293318.1610538405,
+    "vos": -0.00014700000000000824,
+    "vout_dc": 0.449853
+   }
+  },
+  "ag-azc": {
+   "certificate": {
+    "conditions": 1,
+    "x": {
+     "CAPACITOR_0": 2.7968983727839724e-12,
+     "CAPACITOR_1": 8.08373919596071e-11,
+     "CAPACITOR_2": 1.919964622843796e-11,
+     "CURRENT_0_BIAS": 3.003684599426256e-06,
+     "MOSFET_0_14_L_BIASCM_PMOS": 1.537282569895313,
+     "MOSFET_0_14_M_BIASCM_PMOS": 8,
+     "MOSFET_0_14_W_BIASCM_PMOS": 1.5655203289748274,
+     "MOSFET_11_1_L_gm2_PMOS": 1.077985883178163,
+     "MOSFET_11_1_M_gm2_PMOS": 6,
+     "MOSFET_11_1_W_gm2_PMOS": 6.92781676670641,
+     "MOSFET_12_1_L_AZC1_NMOS": 2.1858176916197376,
+     "MOSFET_12_1_M_AZC1_NMOS": 5,
+     "MOSFET_12_1_W_AZC1_NMOS": 8.905106736213588,
+     "MOSFET_13_1_L_gmf2_PMOS": 1.8964190219005708,
+     "MOSFET_13_1_M_gmf2_PMOS": 12,
+     "MOSFET_13_1_W_gmf2_PMOS": 1.3958150644744214,
+     "MOSFET_14_4_L_LOAD1_NMOS": 2.0682647828952576,
+     "MOSFET_14_4_M_LOAD1_NMOS": 41,
+     "MOSFET_14_4_W_LOAD1_NMOS": 0.8065686638478656,
+     "MOSFET_18_1_L_gm3_NMOS": 4.865768809076403,
+     "MOSFET_18_1_M_gm3_NMOS": 5,
+     "MOSFET_18_1_W_gm3_NMOS": 0.7257975353396208,
+     "MOSFET_19_16_L_BIASCM_NMOS": 0.5423278410824729,
+     "MOSFET_19_16_M_BIASCM_NMOS": 4,
+     "MOSFET_19_16_W_BIASCM_NMOS": 3.050685877676113,
+     "MOSFET_24_8_L_AZC3_NMOS": 2.9260804666139832,
+     "MOSFET_24_8_M_AZC3_NMOS": 47,
+     "MOSFET_24_8_W_AZC3_NMOS": 1.0434298289407034,
+     "MOSFET_6_3_L_AZC2_PMOS": 1.7038876009110047,
+     "MOSFET_6_3_M_AZC2_PMOS": 13,
+     "MOSFET_6_3_W_AZC2_PMOS": 0.8341706888977525,
+     "MOSFET_9_2_L_gm1_PMOS": 0.6840390959955464,
+     "MOSFET_9_2_M_gm1_PMOS": 7,
+     "MOSFET_9_2_W_gm1_PMOS": 2.1634987939325314,
+     "RESISTOR_0": 5804.616742356059,
+     "RESISTOR_1": 1282.985198504566,
+     "RESISTOR_2": 67948.73534042753,
+     "RESISTOR_3": 165891.7460034995
+    }
+   },
+   "relaxed": [
+    {
+     "certificate_value": 5.41261611e-06,
+     "from": 1e-06,
+     "metric": "settle",
+     "op": "<=",
+     "to": 6.1e-06
+    }
+   ],
+   "search": {
+    "attempts": [
+     {
+      "dropped": null,
+      "nominal": true,
+      "robust": true,
+      "seed": null
+     }
+    ],
+    "pvt_condition_evals": null,
+    "seed": 0,
+    "tt_evals": 603
+   },
+   "targets_yaml": "circuit_configs/amp_azc.yaml",
+   "template": "ag_azc",
+   "topology": "Qu2017_AZC_Pin_3",
+   "tt_metrics": {
+    "_settle_err": 0.7597112680365337,
+    "cmrr_db": 83.51316815954374,
+    "f3db": 6.258490955060205,
+    "fom_l": 317.33563097275214,
+    "fom_s": 14675.973681433097,
+    "gain_db": 111.96510705212147,
+    "gm_db": 66.05760811366257,
+    "pm": 91.44616760241355,
+    "polarity_ok": 1.0,
+    "power": 0.0002068506,
+    "psrr_db": 36.64655772528025,
+    "psrr_gnd_db": 36.68455059182445,
+    "settle": 5.41261611e-06,
+    "slew": 43760.71044539491,
+    "stable": 1.0,
+    "ugbw": 2023822.6410590967,
+    "vos": 0.0021660000000000013,
+    "vout_dc": 0.452166
+   }
+  },
+  "ag-azc-pvt": {
+   "certificate": {
+    "conditions": 45,
+    "x": {
+     "CAPACITOR_0": 1.6348424710257378e-13,
+     "CAPACITOR_1": 9.936413268260138e-11,
+     "CAPACITOR_2": 4.4825817312018664e-11,
+     "CURRENT_0_BIAS": 2.9133849309411583e-06,
+     "MOSFET_0_14_L_BIASCM_PMOS": 1.2105791518683018,
+     "MOSFET_0_14_M_BIASCM_PMOS": 2,
+     "MOSFET_0_14_W_BIASCM_PMOS": 1.8030186978426976,
+     "MOSFET_11_1_L_gm2_PMOS": 0.598295863059494,
+     "MOSFET_11_1_M_gm2_PMOS": 9,
+     "MOSFET_11_1_W_gm2_PMOS": 3.518381841267851,
+     "MOSFET_12_1_L_AZC1_NMOS": 3.338019242072066,
+     "MOSFET_12_1_M_AZC1_NMOS": 2,
+     "MOSFET_12_1_W_AZC1_NMOS": 8.213018995874947,
+     "MOSFET_13_1_L_gmf2_PMOS": 2.3557970569826625,
+     "MOSFET_13_1_M_gmf2_PMOS": 5,
+     "MOSFET_13_1_W_gmf2_PMOS": 1.9680669244209,
+     "MOSFET_14_4_L_LOAD1_NMOS": 1.7450179501233918,
+     "MOSFET_14_4_M_LOAD1_NMOS": 16,
+     "MOSFET_14_4_W_LOAD1_NMOS": 0.5008695714841207,
+     "MOSFET_18_1_L_gm3_NMOS": 4.999783264189128,
+     "MOSFET_18_1_M_gm3_NMOS": 3,
+     "MOSFET_18_1_W_gm3_NMOS": 1.5118120373393444,
+     "MOSFET_19_16_L_BIASCM_NMOS": 0.8795215565208675,
+     "MOSFET_19_16_M_BIASCM_NMOS": 18,
+     "MOSFET_19_16_W_BIASCM_NMOS": 1.1105512265155404,
+     "MOSFET_24_8_L_AZC3_NMOS": 3.7584290547421797,
+     "MOSFET_24_8_M_AZC3_NMOS": 50,
+     "MOSFET_24_8_W_AZC3_NMOS": 0.7288533806880989,
+     "MOSFET_6_3_L_AZC2_PMOS": 1.3242919382756757,
+     "MOSFET_6_3_M_AZC2_PMOS": 14,
+     "MOSFET_6_3_W_AZC2_PMOS": 1.469241397589187,
+     "MOSFET_9_2_L_gm1_PMOS": 0.6197741288654045,
+     "MOSFET_9_2_M_gm1_PMOS": 6,
+     "MOSFET_9_2_W_gm1_PMOS": 2.680931618675052,
+     "RESISTOR_0": 4422.712010421384,
+     "RESISTOR_1": 1022.494273425635,
+     "RESISTOR_2": 52404.64540724729,
+     "RESISTOR_3": 51854.38208520508
+    }
+   },
+   "relaxed": [
+    {
+     "certificate_value": 25.589927017564023,
+     "from": 80.0,
+     "metric": "cmrr_db",
+     "op": ">=",
+     "to": 24.0
+    },
+    {
+     "certificate_value": 1.28790201e-05,
+     "from": 6.1e-06,
+     "metric": "settle",
+     "op": "<=",
+     "to": 1.5e-05
+    }
+   ],
+   "search": {
+    "attempts": [
+     {
+      "dropped": null,
+      "nominal": true,
+      "robust": true,
+      "seed": null
+     }
+    ],
+    "pvt_condition_evals": 318,
+    "seed": 0,
+    "tt_evals": 603
+   },
+   "targets_yaml": "circuit_configs/amp_azc.yaml",
+   "template": "ag_azc",
+   "topology": "Qu2017_AZC_Pin_3",
+   "worst_metrics": {
+    "cmrr_db": 25.589927017564023,
+    "gain_db": 114.96831823091178,
+    "pm": 119.51733812370122,
+    "power": 0.00021094128,
+    "settle": 1.28790201e-05,
+    "ugbw": 4452654.358083116
+   }
+  },
+  "ag-cfcc": {
+   "certificate": {
+    "conditions": 1,
+    "x": {
+     "CAPACITOR_0": 1.3013782250444354e-11,
+     "CURRENT_0_BIAS": 2.017543653831376e-05,
+     "MOSFET_0_8_L_BIASCM_PMOS": 0.769125917080145,
+     "MOSFET_0_8_M_BIASCM_PMOS": 6,
+     "MOSFET_0_8_W_BIASCM_PMOS": 8.487049081546791,
+     "MOSFET_10_1_L_gm2_PMOS": 0.5821221085969105,
+     "MOSFET_10_1_M_gm2_PMOS": 1,
+     "MOSFET_10_1_W_gm2_PMOS": 8.1291320267653,
+     "MOSFET_11_1_L_gmf2_PMOS": 0.613775875124724,
+     "MOSFET_11_1_M_gmf2_PMOS": 1,
+     "MOSFET_11_1_W_gmf2_PMOS": 8.996393131356061,
+     "MOSFET_15_2_L_gmc_NMOS": 1.1697900948081212,
+     "MOSFET_15_2_M_gmc_NMOS": 2,
+     "MOSFET_15_2_W_gmc_NMOS": 4.677827875929282,
+     "MOSFET_17_7_L_BIASCM_NMOS": 0.5000695009856684,
+     "MOSFET_17_7_M_BIASCM_NMOS": 1,
+     "MOSFET_17_7_W_BIASCM_NMOS": 4.689063843073558,
+     "MOSFET_21_2_L_LOAD2_NMOS": 2.0067933674236347,
+     "MOSFET_21_2_M_LOAD2_NMOS": 1,
+     "MOSFET_21_2_W_LOAD2_NMOS": 0.7164800343037336,
+     "MOSFET_23_1_L_gm3_NMOS": 1.2227028473102555,
+     "MOSFET_23_1_M_gm3_NMOS": 1,
+     "MOSFET_23_1_W_gm3_NMOS": 6.177072873046883,
+     "MOSFET_7_1_L_gmf1_PMOS": 0.5130568526728659,
+     "MOSFET_7_1_M_gmf1_PMOS": 6,
+     "MOSFET_7_1_W_gmf1_PMOS": 0.5676836310920611,
+     "MOSFET_8_2_L_gm1_PMOS": 0.6572662140012719,
+     "MOSFET_8_2_M_gm1_PMOS": 17,
+     "MOSFET_8_2_W_gm1_PMOS": 9.919370525689033
+    }
+   },
+   "relaxed": [],
+   "search": {
+    "attempts": [
+     {
+      "dropped": null,
+      "nominal": true,
+      "robust": true,
+      "seed": null
+     }
+    ],
+    "pvt_condition_evals": null,
+    "seed": 0,
+    "tt_evals": 463
+   },
+   "targets_yaml": "circuit_configs/amp_cfcc.yaml",
+   "template": "ag_cfcc",
+   "topology": "Sau_CFCC_Pin_3",
+   "tt_metrics": {
+    "_settle_err": 0.3123141919770811,
+    "cmrr_db": 84.27953821383613,
+    "f3db": 3.9472883767712656,
+    "fom_l": 898.0269041322298,
+    "fom_s": 8136.940970641319,
+    "gain_db": 119.9194163480147,
+    "gm_db": 99.0,
+    "pm": 98.26366802995992,
+    "polarity_ok": 1.0,
+    "power": 0.0002834208,
+    "psrr_db": 78.49933232377842,
+    "psrr_gnd_db": 84.61670431431374,
+    "settle": 4.850816999999991e-07,
+    "slew": 509039.0071813597,
+    "stable": 1.0,
+    "ugbw": 4612356.638903878,
+    "vos": 0.00034400000000001096,
+    "vout_dc": 0.450344
+   }
+  },
+  "ag-cfcc-pvt": {
+   "certificate": {
+    "conditions": 45,
+    "x": {
+     "CAPACITOR_0": 1.3013782250444354e-11,
+     "CURRENT_0_BIAS": 2.017543653831376e-05,
+     "MOSFET_0_8_L_BIASCM_PMOS": 0.769125917080145,
+     "MOSFET_0_8_M_BIASCM_PMOS": 6,
+     "MOSFET_0_8_W_BIASCM_PMOS": 8.487049081546791,
+     "MOSFET_10_1_L_gm2_PMOS": 0.5821221085969105,
+     "MOSFET_10_1_M_gm2_PMOS": 1,
+     "MOSFET_10_1_W_gm2_PMOS": 8.1291320267653,
+     "MOSFET_11_1_L_gmf2_PMOS": 0.613775875124724,
+     "MOSFET_11_1_M_gmf2_PMOS": 1,
+     "MOSFET_11_1_W_gmf2_PMOS": 8.996393131356061,
+     "MOSFET_15_2_L_gmc_NMOS": 1.1697900948081212,
+     "MOSFET_15_2_M_gmc_NMOS": 2,
+     "MOSFET_15_2_W_gmc_NMOS": 4.677827875929282,
+     "MOSFET_17_7_L_BIASCM_NMOS": 0.5000695009856684,
+     "MOSFET_17_7_M_BIASCM_NMOS": 1,
+     "MOSFET_17_7_W_BIASCM_NMOS": 4.689063843073558,
+     "MOSFET_21_2_L_LOAD2_NMOS": 2.0067933674236347,
+     "MOSFET_21_2_M_LOAD2_NMOS": 1,
+     "MOSFET_21_2_W_LOAD2_NMOS": 0.7164800343037336,
+     "MOSFET_23_1_L_gm3_NMOS": 1.2227028473102555,
+     "MOSFET_23_1_M_gm3_NMOS": 1,
+     "MOSFET_23_1_W_gm3_NMOS": 6.177072873046883,
+     "MOSFET_7_1_L_gmf1_PMOS": 0.5130568526728659,
+     "MOSFET_7_1_M_gmf1_PMOS": 6,
+     "MOSFET_7_1_W_gmf1_PMOS": 0.5676836310920611,
+     "MOSFET_8_2_L_gm1_PMOS": 0.6572662140012719,
+     "MOSFET_8_2_M_gm1_PMOS": 17,
+     "MOSFET_8_2_W_gm1_PMOS": 9.919370525689033
+    }
+   },
+   "relaxed": [
+    {
+     "certificate_value": 0.00033173118,
+     "from": 0.0003,
+     "metric": "power",
+     "op": "<=",
+     "to": 0.00037
+    },
+    {
+     "certificate_value": 54.86118220499342,
+     "from": 80.0,
+     "metric": "cmrr_db",
+     "op": ">=",
+     "to": 53.0
+    },
+    {
+     "certificate_value": 6.9862842999999955e-06,
+     "from": 1e-06,
+     "metric": "settle",
+     "op": "<=",
+     "to": 7.8e-06
+    }
+   ],
+   "search": {
+    "attempts": [
+     {
+      "dropped": null,
+      "nominal": true,
+      "robust": true,
+      "seed": null
+     }
+    ],
+    "pvt_condition_evals": 318,
+    "seed": 0,
+    "tt_evals": 463
+   },
+   "targets_yaml": "circuit_configs/amp_cfcc.yaml",
+   "template": "ag_cfcc",
+   "topology": "Sau_CFCC_Pin_3",
+   "worst_metrics": {
+    "cmrr_db": 54.86118220499342,
+    "gain_db": 113.38191843259906,
+    "pm": 95.31871746276003,
+    "power": 0.00033173118,
+    "settle": 6.9862842999999955e-06,
+    "ugbw": 3480199.715323381
+   }
+  },
+  "ag-clia": {
+   "certificate": {
+    "conditions": 1,
+    "x": {
+     "CAPACITOR_0": 2.6999186225380902e-11,
+     "CAPACITOR_1": 1.2850404665911535e-11,
+     "CURRENT_0_BIAS": 7.4756928663730625e-06,
+     "MOSFET_0_8_L_BIASCM_PMOS": 1.3662130275089877,
+     "MOSFET_0_8_M_BIASCM_PMOS": 96,
+     "MOSFET_0_8_W_BIASCM_PMOS": 0.5371060573682466,
+     "MOSFET_17_7_L_BIASCM_NMOS": 0.8867099217018289,
+     "MOSFET_17_7_M_BIASCM_NMOS": 36,
+     "MOSFET_17_7_W_BIASCM_NMOS": 0.9129087303610058,
+     "MOSFET_5_2_L_LOAD1_PMOS": 0.5305372586339739,
+     "MOSFET_5_2_M_LOAD1_PMOS": 50,
+     "MOSFET_5_2_W_LOAD1_PMOS": 1.7421924376888418,
+     "MOSFET_68_1_L_gmf_PMOS": 0.5000025002999549,
+     "MOSFET_68_1_M_gmf_PMOS": 17,
+     "MOSFET_68_1_W_gmf_PMOS": 0.5005068228864343,
+     "MOSFET_69_1_L_gm3_NMOS": 0.723620867528657,
+     "MOSFET_69_1_M_gm3_NMOS": 2,
+     "MOSFET_69_1_W_gm3_NMOS": 1.8401131533854391,
+     "MOSFET_70_1_L_gm21_PMOS": 0.49742784022407904,
+     "MOSFET_70_1_M_gm21_PMOS": 11,
+     "MOSFET_70_1_W_gm21_PMOS": 6.540487930129994,
+     "MOSFET_71_1_L_gm23_NMOS": 0.7891621200862279,
+     "MOSFET_71_1_M_gm23_NMOS": 47,
+     "MOSFET_71_1_W_gm23_NMOS": 0.5351821847755468,
+     "MOSFET_8_2_L_gm1_PMOS": 1.682941518973909,
+     "MOSFET_8_2_M_gm1_PMOS": 172,
+     "MOSFET_8_2_W_gm1_PMOS": 1.0516126526437777,
+     "RESISTOR_0": 17025.765434445504
+    }
+   },
+   "relaxed": [
+    {
+     "certificate_value": 1.0424841800000002e-06,
+     "from": 1e-06,
+     "metric": "settle",
+     "op": "<=",
+     "to": 1.2e-06
+    }
+   ],
+   "search": {
+    "attempts": [
+     {
+      "dropped": null,
+      "nominal": true,
+      "robust": true,
+      "seed": null
+     }
+    ],
+    "pvt_condition_evals": null,
+    "seed": 0,
+    "tt_evals": 612
+   },
+   "targets_yaml": "circuit_configs/amp_clia.yaml",
+   "template": "ag_clia",
+   "topology": "Tan_CLIA_Pin_3",
+   "tt_metrics": {
+    "_settle_err": 5.551115123125783e-14,
+    "cmrr_db": 83.53282342464402,
+    "f3db": 2.4221947865736735,
+    "fom_l": 955.2800962820266,
+    "fom_s": 3675.8755435295448,
+    "gain_db": 116.08291969489501,
+    "gm_db": 9.544991175476978,
+    "pm": 88.00318788265012,
+    "polarity_ok": 1.0,
+    "power": 0.0002396196,
+    "psrr_db": 65.64289543028275,
+    "psrr_gnd_db": 66.85754467432653,
+    "settle": 1.0424841800000002e-06,
+    "slew": 408756.8474268942,
+    "stable": 1.0,
+    "ugbw": 1572878.2631970218,
+    "vos": -0.001381000000000021,
+    "vout_dc": 0.448619
+   }
+  },
+  "ag-clia-pvt": {
+   "certificate": {
+    "conditions": 45,
+    "x": {
+     "CAPACITOR_0": 2.6999186225380902e-11,
+     "CAPACITOR_1": 1.2850404665911535e-11,
+     "CURRENT_0_BIAS": 7.4756928663730625e-06,
+     "MOSFET_0_8_L_BIASCM_PMOS": 1.3662130275089877,
+     "MOSFET_0_8_M_BIASCM_PMOS": 96,
+     "MOSFET_0_8_W_BIASCM_PMOS": 0.5371060573682466,
+     "MOSFET_17_7_L_BIASCM_NMOS": 0.8867099217018289,
+     "MOSFET_17_7_M_BIASCM_NMOS": 36,
+     "MOSFET_17_7_W_BIASCM_NMOS": 0.9129087303610058,
+     "MOSFET_5_2_L_LOAD1_PMOS": 0.5305372586339739,
+     "MOSFET_5_2_M_LOAD1_PMOS": 50,
+     "MOSFET_5_2_W_LOAD1_PMOS": 1.7421924376888418,
+     "MOSFET_68_1_L_gmf_PMOS": 0.5000025002999549,
+     "MOSFET_68_1_M_gmf_PMOS": 17,
+     "MOSFET_68_1_W_gmf_PMOS": 0.5005068228864343,
+     "MOSFET_69_1_L_gm3_NMOS": 0.723620867528657,
+     "MOSFET_69_1_M_gm3_NMOS": 2,
+     "MOSFET_69_1_W_gm3_NMOS": 1.8401131533854391,
+     "MOSFET_70_1_L_gm21_PMOS": 0.49742784022407904,
+     "MOSFET_70_1_M_gm21_PMOS": 11,
+     "MOSFET_70_1_W_gm21_PMOS": 6.540487930129994,
+     "MOSFET_71_1_L_gm23_NMOS": 0.7891621200862279,
+     "MOSFET_71_1_M_gm23_NMOS": 47,
+     "MOSFET_71_1_W_gm23_NMOS": 0.5351821847755468,
+     "MOSFET_8_2_L_gm1_PMOS": 1.682941518973909,
+     "MOSFET_8_2_M_gm1_PMOS": 172,
+     "MOSFET_8_2_W_gm1_PMOS": 1.0516126526437777,
+     "RESISTOR_0": 17025.765434445504
+    }
+   },
+   "relaxed": [
+    {
+     "certificate_value": 68.47550607166517,
+     "from": 80.0,
+     "metric": "cmrr_db",
+     "op": ">=",
+     "to": 67.0
+    },
+    {
+     "certificate_value": 1.6474845700000003e-06,
+     "from": 1.2e-06,
+     "metric": "settle",
+     "op": "<=",
+     "to": 1.9e-06
+    }
+   ],
+   "search": {
+    "attempts": [
+     {
+      "dropped": null,
+      "nominal": true,
+      "robust": true,
+      "seed": null
+     }
+    ],
+    "pvt_condition_evals": 302,
+    "seed": 0,
+    "tt_evals": 612
+   },
+   "targets_yaml": "circuit_configs/amp_clia.yaml",
+   "template": "ag_clia",
+   "topology": "Tan_CLIA_Pin_3",
+   "worst_metrics": {
+    "cmrr_db": 68.47550607166517,
+    "gain_db": 109.00906066781103,
+    "pm": 80.59885784365994,
+    "power": 0.00028564272,
+    "settle": 1.6474845700000003e-06,
+    "ugbw": 1238614.3173562703
+   }
+  },
+  "ag-dacfc": {
+   "certificate": {
+    "conditions": 1,
+    "x": {
+     "CAPACITOR_0": 2.764961957660222e-13,
+     "CAPACITOR_1": 1.2913286499657986e-11,
+     "CURRENT_0_BIAS": 7.899364019922983e-06,
+     "MOSFET_0_8_L_BIASCM_PMOS": 3.7834907298719664,
+     "MOSFET_0_8_M_BIASCM_PMOS": 6,
+     "MOSFET_0_8_W_BIASCM_PMOS": 1.5689295188818917,
+     "MOSFET_10_1_L_gm2_PMOS": 1.3324376595885212,
+     "MOSFET_10_1_M_gm2_PMOS": 11,
+     "MOSFET_10_1_W_gm2_PMOS": 0.7237002789359105,
+     "MOSFET_11_1_L_gmf2_PMOS": 0.5085065359507341,
+     "MOSFET_11_1_M_gmf2_PMOS": 21,
+     "MOSFET_11_1_W_gmf2_PMOS": 1.3154583598692469,
+     "MOSFET_17_7_L_BIASCM_NMOS": 3.341583609590502,
+     "MOSFET_17_7_M_BIASCM_NMOS": 1,
+     "MOSFET_17_7_W_BIASCM_NMOS": 6.054875309801473,
+     "MOSFET_21_2_L_LOAD2_NMOS": 0.8863735838305874,
+     "MOSFET_21_2_M_LOAD2_NMOS": 8,
+     "MOSFET_21_2_W_LOAD2_NMOS": 0.7990044922339992,
+     "MOSFET_23_1_L_gm3_NMOS": 0.7018905167538412,
+     "MOSFET_23_1_M_gm3_NMOS": 6,
+     "MOSFET_23_1_W_gm3_NMOS": 0.6030066632589014,
+     "MOSFET_58_2_L_gmf1_PMOS": 1.9317161566902652,
+     "MOSFET_58_2_M_gmf1_PMOS": 3,
+     "MOSFET_58_2_W_gmf1_PMOS": 3.207924979099104,
+     "MOSFET_5_2_L_gma1_PMOS": 1.2263091608508503,
+     "MOSFET_5_2_M_gma1_PMOS": 7,
+     "MOSFET_5_2_W_gma1_PMOS": 8.917853444951815,
+     "MOSFET_7_1_L_gma2_PMOS": 0.6077925558972571,
+     "MOSFET_7_1_M_gma2_PMOS": 2,
+     "MOSFET_7_1_W_gma2_PMOS": 5.201939148404252,
+     "MOSFET_8_2_L_gm1_PMOS": 0.683159617996629,
+     "MOSFET_8_2_M_gm1_PMOS": 9,
+     "MOSFET_8_2_W_gm1_PMOS": 3.039474121642876
+    }
+   },
+   "relaxed": [
+    {
+     "certificate_value": 96.03995766704446,
+     "from": 100.0,
+     "metric": "gain_db",
+     "op": ">=",
+     "to": 95.0
+    },
+    {
+     "certificate_value": 0.0003124224,
+     "from": 0.0003,
+     "metric": "power",
+     "op": "<=",
+     "to": 0.00035
+    },
+    {
+     "certificate_value": 2.24845626e-06,
+     "from": 1e-06,
+     "metric": "settle",
+     "op": "<=",
+     "to": 2.5e-06
+    }
+   ],
+   "search": {
+    "attempts": [
+     {
+      "dropped": null,
+      "nominal": true,
+      "robust": true,
+      "seed": null
+     }
+    ],
+    "pvt_condition_evals": null,
+    "seed": 0,
+    "tt_evals": 603
+   },
+   "targets_yaml": "circuit_configs/amp_dacfc.yaml",
+   "template": "ag_dacfc",
+   "topology": "Song_DACFC_Pin_3",
+   "tt_metrics": {
+    "_settle_err": 5.551115123125783e-14,
+    "cmrr_db": 81.51122238300604,
+    "f3db": 181.3654480660133,
+    "fom_l": 397.14505013687335,
+    "fom_s": 3839.14636110285,
+    "gain_db": 96.03995766704446,
+    "gm_db": 24.729898413170815,
+    "pm": 67.44836850167208,
+    "polarity_ok": 1.0,
+    "power": 0.0003124224,
+    "psrr_db": 54.27958288747345,
+    "psrr_gnd_db": 54.74028627432236,
+    "settle": 2.24845626e-06,
+    "slew": 248154.01942376455,
+    "stable": 1.0,
+    "ugbw": 2398870.6401740373,
+    "vos": -0.0030689999999999884,
+    "vout_dc": 0.446931
+   }
+  },
+  "ag-dacfc-pvt": {
+   "certificate": {
+    "conditions": 45,
+    "x": {
+     "CAPACITOR_0": 1.0327738525773892e-12,
+     "CAPACITOR_1": 7.394626669112835e-12,
+     "CURRENT_0_BIAS": 5.210399676577373e-06,
+     "MOSFET_0_8_L_BIASCM_PMOS": 4.414411854138899,
+     "MOSFET_0_8_M_BIASCM_PMOS": 13,
+     "MOSFET_0_8_W_BIASCM_PMOS": 1.0095036538623572,
+     "MOSFET_10_1_L_gm2_PMOS": 4.089192339096271,
+     "MOSFET_10_1_M_gm2_PMOS": 22,
+     "MOSFET_10_1_W_gm2_PMOS": 1.73492943892563,
+     "MOSFET_11_1_L_gmf2_PMOS": 0.7387903496428231,
+     "MOSFET_11_1_M_gmf2_PMOS": 18,
+     "MOSFET_11_1_W_gmf2_PMOS": 1.2998907932215724,
+     "MOSFET_17_7_L_BIASCM_NMOS": 2.705421006790862,
+     "MOSFET_17_7_M_BIASCM_NMOS": 1,
+     "MOSFET_17_7_W_BIASCM_NMOS": 5.928001737792428,
+     "MOSFET_21_2_L_LOAD2_NMOS": 0.7242601474814447,
+     "MOSFET_21_2_M_LOAD2_NMOS": 8,
+     "MOSFET_21_2_W_LOAD2_NMOS": 1.1080566551391233,
+     "MOSFET_23_1_L_gm3_NMOS": 0.5681212189729508,
+     "MOSFET_23_1_M_gm3_NMOS": 4,
+     "MOSFET_23_1_W_gm3_NMOS": 0.9046043396345742,
+     "MOSFET_58_2_L_gmf1_PMOS": 1.7161707176744823,
+     "MOSFET_58_2_M_gmf1_PMOS": 2,
+     "MOSFET_58_2_W_gmf1_PMOS": 4.087931100355224,
+     "MOSFET_5_2_L_gma1_PMOS": 1.190419538860423,
+     "MOSFET_5_2_M_gma1_PMOS": 7,
+     "MOSFET_5_2_W_gma1_PMOS": 8.598442813231243,
+     "MOSFET_7_1_L_gma2_PMOS": 0.5127342203032712,
+     "MOSFET_7_1_M_gma2_PMOS": 2,
+     "MOSFET_7_1_W_gma2_PMOS": 9.65840214254224,
+     "MOSFET_8_2_L_gm1_PMOS": 0.5007090224892405,
+     "MOSFET_8_2_M_gm1_PMOS": 21,
+     "MOSFET_8_2_W_gm1_PMOS": 4.182788415895998
+    }
+   },
+   "relaxed": [
+    {
+     "certificate_value": 82.35051391461171,
+     "from": 95.0,
+     "metric": "gain_db",
+     "op": ">=",
+     "to": 81.0
+    },
+    {
+     "certificate_value": 64.00115169749412,
+     "from": 80.0,
+     "metric": "cmrr_db",
+     "op": ">=",
+     "to": 63.0
+    },
+    {
+     "certificate_value": 3.092009399999998e-06,
+     "from": 2.5e-06,
+     "metric": "settle",
+     "op": "<=",
+     "to": 3.5e-06
+    }
+   ],
+   "search": {
+    "attempts": [
+     {
+      "dropped": null,
+      "nominal": true,
+      "robust": true,
+      "seed": null
+     }
+    ],
+    "pvt_condition_evals": 318,
+    "seed": 0,
+    "tt_evals": 603
+   },
+   "targets_yaml": "circuit_configs/amp_dacfc.yaml",
+   "template": "ag_dacfc",
+   "topology": "Song_DACFC_Pin_3",
+   "worst_metrics": {
+    "cmrr_db": 64.00115169749412,
+    "gain_db": 82.35051391461171,
+    "pm": 68.19847801504979,
+    "power": 0.00032444874000000005,
+    "settle": 3.092009399999998e-06,
+    "ugbw": 1003620.0906263036
+   }
+  },
+  "ag-dfcfc1": {
+   "certificate": {
+    "conditions": 1,
+    "x": {
+     "CAPACITOR_0": 4.922867844271907e-12,
+     "CAPACITOR_1": 7.992592437221832e-12,
+     "CURRENT_0_BIAS": 2.2154523616873982e-06,
+     "MOSFET_0_8_L_BIASCM_PMOS": 1.6010956612389893,
+     "MOSFET_0_8_M_BIASCM_PMOS": 50,
+     "MOSFET_0_8_W_BIASCM_PMOS": 6.295562696852497,
+     "MOSFET_11_1_L_gm2_PMOS": 2.54096798169057,
+     "MOSFET_11_1_M_gm2_PMOS": 45,
+     "MOSFET_11_1_W_gm2_PMOS": 0.7947641001785039,
+     "MOSFET_12_1_L_gmf2_PMOS": 0.5910352285501692,
+     "MOSFET_12_1_M_gmf2_PMOS": 220,
+     "MOSFET_12_1_W_gmf2_PMOS": 3.799084055737889,
+     "MOSFET_17_7_L_BIASCM_NMOS": 0.8429743475630236,
+     "MOSFET_17_7_M_BIASCM_NMOS": 8,
+     "MOSFET_17_7_W_BIASCM_NMOS": 5.501302493456888,
+     "MOSFET_18_7_L_BIASCM_NMOS": 4.718912205054186,
+     "MOSFET_18_7_M_BIASCM_NMOS": 4,
+     "MOSFET_18_7_W_BIASCM_NMOS": 1.0630121323360933,
+     "MOSFET_22_2_L_LOAD2_NMOS": 0.5547641384352748,
+     "MOSFET_22_2_M_LOAD2_NMOS": 7,
+     "MOSFET_22_2_W_LOAD2_NMOS": 3.581603957546659,
+     "MOSFET_24_1_L_gm4_NMOS": 1.0326994266170673,
+     "MOSFET_24_1_M_gm4_NMOS": 9,
+     "MOSFET_24_1_W_gm4_NMOS": 0.503884265003242,
+     "MOSFET_25_1_L_gm3_NMOS": 0.5246904425969747,
+     "MOSFET_25_1_M_gm3_NMOS": 47,
+     "MOSFET_25_1_W_gm3_NMOS": 4.259309512680808,
+     "MOSFET_9_2_L_gm1_PMOS": 1.0591294246538474,
+     "MOSFET_9_2_M_gm1_PMOS": 21,
+     "MOSFET_9_2_W_gm1_PMOS": 1.2866149271844527
+    }
+   },
+   "relaxed": [],
+   "search": {
+    "attempts": [
+     {
+      "dropped": null,
+      "nominal": true,
+      "robust": true,
+      "seed": null
+     }
+    ],
+    "pvt_condition_evals": null,
+    "seed": 0,
+    "tt_evals": 449
+   },
+   "targets_yaml": "circuit_configs/amp_dfcfc1.yaml",
+   "template": "ag_dfcfc1",
+   "topology": "Leung_DFCFC1_Pin_3",
+   "tt_metrics": {
+    "_settle_err": 0.0004995049751044256,
+    "cmrr_db": 107.18836243431687,
+    "f3db": 0.357690428984845,
+    "fom_l": 195.0494953571918,
+    "fom_s": 364.9866336528716,
+    "gain_db": 130.17039192246824,
+    "gm_db": 16.044170685372542,
+    "pm": 62.77030593630529,
+    "polarity_ok": 1.0,
+    "power": 0.00029780640000000004,
+    "psrr_db": 101.29511520505324,
+    "psrr_gnd_db": 108.10469889982919,
+    "settle": 7.060400000000001e-07,
+    "slew": 580869.8803414201,
+    "stable": 1.0,
+    "ugbw": 1086953.5541628054,
+    "vos": -0.000126000000000015,
+    "vout_dc": 0.449874
+   }
+  },
+  "ag-dfcfc1-pvt": {
+   "certificate": {
+    "conditions": 45,
+    "x": {
+     "CAPACITOR_0": 4.922867844271907e-12,
+     "CAPACITOR_1": 7.992592437221832e-12,
+     "CURRENT_0_BIAS": 2.2154523616873982e-06,
+     "MOSFET_0_8_L_BIASCM_PMOS": 1.6010956612389893,
+     "MOSFET_0_8_M_BIASCM_PMOS": 50,
+     "MOSFET_0_8_W_BIASCM_PMOS": 6.295562696852497,
+     "MOSFET_11_1_L_gm2_PMOS": 2.54096798169057,
+     "MOSFET_11_1_M_gm2_PMOS": 45,
+     "MOSFET_11_1_W_gm2_PMOS": 0.7947641001785039,
+     "MOSFET_12_1_L_gmf2_PMOS": 0.5910352285501692,
+     "MOSFET_12_1_M_gmf2_PMOS": 220,
+     "MOSFET_12_1_W_gmf2_PMOS": 3.799084055737889,
+     "MOSFET_17_7_L_BIASCM_NMOS": 0.8429743475630236,
+     "MOSFET_17_7_M_BIASCM_NMOS": 8,
+     "MOSFET_17_7_W_BIASCM_NMOS": 5.501302493456888,
+     "MOSFET_18_7_L_BIASCM_NMOS": 4.718912205054186,
+     "MOSFET_18_7_M_BIASCM_NMOS": 4,
+     "MOSFET_18_7_W_BIASCM_NMOS": 1.0630121323360933,
+     "MOSFET_22_2_L_LOAD2_NMOS": 0.5547641384352748,
+     "MOSFET_22_2_M_LOAD2_NMOS": 7,
+     "MOSFET_22_2_W_LOAD2_NMOS": 3.581603957546659,
+     "MOSFET_24_1_L_gm4_NMOS": 1.0326994266170673,
+     "MOSFET_24_1_M_gm4_NMOS": 9,
+     "MOSFET_24_1_W_gm4_NMOS": 0.503884265003242,
+     "MOSFET_25_1_L_gm3_NMOS": 0.5246904425969747,
+     "MOSFET_25_1_M_gm3_NMOS": 47,
+     "MOSFET_25_1_W_gm3_NMOS": 4.259309512680808,
+     "MOSFET_9_2_L_gm1_PMOS": 1.0591294246538474,
+     "MOSFET_9_2_M_gm1_PMOS": 21,
+     "MOSFET_9_2_W_gm1_PMOS": 1.2866149271844527
+    }
+   },
+   "relaxed": [
+    {
+     "certificate_value": 124.7782203819782,
+     "from": 130.0,
+     "metric": "gain_db",
+     "op": ">=",
+     "to": 123.0
+    },
+    {
+     "certificate_value": 877300.7614587166,
+     "from": 1050000.0,
+     "metric": "ugbw",
+     "op": ">=",
+     "to": 780000.0
+    },
+    {
+     "certificate_value": 49.854434256749585,
+     "from": 60.0,
+     "metric": "pm",
+     "op": ">=",
+     "to": 44.0
+    },
+    {
+     "certificate_value": 0.00041822352,
+     "from": 0.0003,
+     "metric": "power",
+     "op": "<=",
+     "to": 0.00047
+    },
+    {
+     "certificate_value": 1.0160400000000001e-06,
+     "from": 1e-06,
+     "metric": "settle",
+     "op": "<=",
+     "to": 1.2e-06
+    }
+   ],
+   "search": {
+    "attempts": [
+     {
+      "dropped": null,
+      "nominal": true,
+      "robust": true,
+      "seed": null
+     }
+    ],
+    "pvt_condition_evals": 318,
+    "seed": 0,
+    "tt_evals": 449
+   },
+   "targets_yaml": "circuit_configs/amp_dfcfc1.yaml",
+   "template": "ag_dfcfc1",
+   "topology": "Leung_DFCFC1_Pin_3",
+   "worst_metrics": {
+    "cmrr_db": 101.66195187588706,
+    "gain_db": 124.7782203819782,
+    "pm": 49.854434256749585,
+    "power": 0.00041822352,
+    "settle": 1.0160400000000001e-06,
+    "ugbw": 877300.7614587166
+   }
+  },
+  "ag-dfcfc2": {
+   "certificate": {
+    "conditions": 1,
+    "x": {
+     "CAPACITOR_0": 1.0013008928743495e-13,
+     "CAPACITOR_1": 1.428685413046948e-11,
+     "CURRENT_0_BIAS": 9.633347973072968e-06,
+     "MOSFET_0_8_L_BIASCM_PMOS": 1.2729657459183763,
+     "MOSFET_0_8_M_BIASCM_PMOS": 28,
+     "MOSFET_0_8_W_BIASCM_PMOS": 0.5027120075510038,
+     "MOSFET_10_1_L_gm4_PMOS": 4.726665024702533,
+     "MOSFET_10_1_M_gm4_PMOS": 2,
+     "MOSFET_10_1_W_gm4_PMOS": 1.7782413937963997,
+     "MOSFET_11_1_L_gm2_PMOS": 4.372034267194795,
+     "MOSFET_11_1_M_gm2_PMOS": 1,
+     "MOSFET_11_1_W_gm2_PMOS": 2.2397055905332435,
+     "MOSFET_12_1_L_gmf2_PMOS": 0.5989724211278404,
+     "MOSFET_12_1_M_gmf2_PMOS": 132,
+     "MOSFET_12_1_W_gmf2_PMOS": 1.5676472724387884,
+     "MOSFET_18_7_L_BIASCM_NMOS": 2.5551369525578873,
+     "MOSFET_18_7_M_BIASCM_NMOS": 1,
+     "MOSFET_18_7_W_BIASCM_NMOS": 0.6311322577427538,
+     "MOSFET_23_2_L_LOAD2_NMOS": 1.8481401275025333,
+     "MOSFET_23_2_M_LOAD2_NMOS": 32,
+     "MOSFET_23_2_W_LOAD2_NMOS": 4.510662686573433,
+     "MOSFET_25_1_L_gm3_NMOS": 3.0811035647909466,
+     "MOSFET_25_1_M_gm3_NMOS": 3,
+     "MOSFET_25_1_W_gm3_NMOS": 1.104657535027653,
+     "MOSFET_8_2_L_gm1_PMOS": 0.711094791248929,
+     "MOSFET_8_2_M_gm1_PMOS": 28,
+     "MOSFET_8_2_W_gm1_PMOS": 3.055176237164006
+    }
+   },
+   "relaxed": [
+    {
+     "certificate_value": 69.06829916586398,
+     "from": 130.0,
+     "metric": "gain_db",
+     "op": ">=",
+     "to": 68.0
+    },
+    {
+     "certificate_value": 3876025.783913942,
+     "from": 4000000.0,
+     "metric": "ugbw",
+     "op": ">=",
+     "to": 3400000.0
+    },
+    {
+     "certificate_value": 0.0003135168,
+     "from": 0.00025,
+     "metric": "power",
+     "op": "<=",
+     "to": 0.00035
+    }
+   ],
+   "search": {
+    "attempts": [
+     {
+      "dropped": null,
+      "nominal": true,
+      "robust": true,
+      "seed": null
+     }
+    ],
+    "pvt_condition_evals": null,
+    "seed": 0,
+    "tt_evals": 612
+   },
+   "targets_yaml": "circuit_configs/amp_dfcfc2.yaml",
+   "template": "ag_dfcfc2",
+   "topology": "Leung_DFCFC2_Pin_3",
+   "tt_metrics": {
+    "_settle_err": 4.129352693116317e-07,
+    "cmrr_db": 88.09643707891736,
+    "f3db": 3877.259640075965,
+    "fom_l": 304.6192565316491,
+    "fom_s": 1236.3056091137516,
+    "gain_db": 69.06829916586398,
+    "gm_db": 24.962609203571144,
+    "pm": 64.76996572859628,
+    "polarity_ok": 1.0,
+    "power": 0.0003135168,
+    "psrr_db": 67.30044367157474,
+    "psrr_gnd_db": 62.566670912823724,
+    "settle": 8.605753999999979e-07,
+    "slew": 955032.5452618173,
+    "stable": 1.0,
+    "ugbw": 3876025.783913942,
+    "vos": 0.00015799999999999148,
+    "vout_dc": 0.450158
+   }
+  },
+  "ag-dfcfc2-pvt": {
+   "certificate": {
+    "conditions": 45,
+    "x": {
+     "CAPACITOR_0": 2.024605319772651e-13,
+     "CAPACITOR_1": 3.347889765781876e-11,
+     "CURRENT_0_BIAS": 4.4370649446822505e-06,
+     "MOSFET_0_8_L_BIASCM_PMOS": 1.207652498988974,
+     "MOSFET_0_8_M_BIASCM_PMOS": 29,
+     "MOSFET_0_8_W_BIASCM_PMOS": 1.2614046942713162,
+     "MOSFET_10_1_L_gm4_PMOS": 4.977040500722647,
+     "MOSFET_10_1_M_gm4_PMOS": 1,
+     "MOSFET_10_1_W_gm4_PMOS": 1.3702890988595118,
+     "MOSFET_11_1_L_gm2_PMOS": 4.830314335952744,
+     "MOSFET_11_1_M_gm2_PMOS": 1,
+     "MOSFET_11_1_W_gm2_PMOS": 2.7206273100909417,
+     "MOSFET_12_1_L_gmf2_PMOS": 0.5339842520757943,
+     "MOSFET_12_1_M_gmf2_PMOS": 128,
+     "MOSFET_12_1_W_gmf2_PMOS": 2.760037307023063,
+     "MOSFET_18_7_L_BIASCM_NMOS": 4.263060992339049,
+     "MOSFET_18_7_M_BIASCM_NMOS": 1,
+     "MOSFET_18_7_W_BIASCM_NMOS": 0.968262342806926,
+     "MOSFET_23_2_L_LOAD2_NMOS": 2.757678490477334,
+     "MOSFET_23_2_M_LOAD2_NMOS": 28,
+     "MOSFET_23_2_W_LOAD2_NMOS": 7.413165236996677,
+     "MOSFET_25_1_L_gm3_NMOS": 3.6191648182581098,
+     "MOSFET_25_1_M_gm3_NMOS": 3,
+     "MOSFET_25_1_W_gm3_NMOS": 1.9220827697432634,
+     "MOSFET_8_2_L_gm1_PMOS": 0.57222513260035,
+     "MOSFET_8_2_M_gm1_PMOS": 27,
+     "MOSFET_8_2_W_gm1_PMOS": 2.319806360453979
+    }
+   },
+   "relaxed": [
+    {
+     "certificate_value": 66.46707240857512,
+     "from": 68.0,
+     "metric": "gain_db",
+     "op": ">=",
+     "to": 65.0
+    },
+    {
+     "certificate_value": 1703852.4061139866,
+     "from": 3400000.0,
+     "metric": "ugbw",
+     "op": ">=",
+     "to": 1500000.0
+    },
+    {
+     "certificate_value": 42.603578659802594,
+     "from": 60.0,
+     "metric": "pm",
+     "op": ">=",
+     "to": 38.0
+    },
+    {
+     "certificate_value": 0.00064409598,
+     "from": 0.00035,
+     "metric": "power",
+     "op": "<=",
+     "to": 0.00072
+    },
+    {
+     "certificate_value": 1.8293958799999999e-06,
+     "from": 1e-06,
+     "metric": "settle",
+     "op": "<=",
+     "to": 2.1e-06
+    }
+   ],
+   "search": {
+    "attempts": [
+     {
+      "dropped": null,
+      "nominal": true,
+      "robust": true,
+      "seed": null
+     }
+    ],
+    "pvt_condition_evals": 302,
+    "seed": 0,
+    "tt_evals": 612
+   },
+   "targets_yaml": "circuit_configs/amp_dfcfc2.yaml",
+   "template": "ag_dfcfc2",
+   "topology": "Leung_DFCFC2_Pin_3",
+   "worst_metrics": {
+    "cmrr_db": 86.05680607484632,
+    "gain_db": 66.46707240857512,
+    "pm": 42.603578659802594,
+    "power": 0.00064409598,
+    "settle": 1.8293958799999999e-06,
+    "ugbw": 1703852.4061139866
+   }
+  },
+  "ag-iac": {
+   "certificate": {
+    "conditions": 1,
+    "x": {
+     "CAPACITOR_0": 4.782029551387992e-12,
+     "CAPACITOR_1": 1.2766648003938081e-12,
+     "CURRENT_0_BIAS": 3.350829646606837e-06,
+     "MOSFET_0_8_L_BIASCM_PMOS": 3.838683663580129,
+     "MOSFET_0_8_M_BIASCM_PMOS": 26,
+     "MOSFET_0_8_W_BIASCM_PMOS": 0.9899220066647285,
+     "MOSFET_10_1_L_gm2_PMOS": 2.6768933204668377,
+     "MOSFET_10_1_M_gm2_PMOS": 37,
+     "MOSFET_10_1_W_gm2_PMOS": 2.055351996785227,
+     "MOSFET_11_1_L_gmf_PMOS": 2.2009530339426133,
+     "MOSFET_11_1_M_gmf_PMOS": 50,
+     "MOSFET_11_1_W_gmf_PMOS": 3.836200416664222,
+     "MOSFET_17_7_L_BIASCM_NMOS": 3.329793956908663,
+     "MOSFET_17_7_M_BIASCM_NMOS": 5,
+     "MOSFET_17_7_W_BIASCM_NMOS": 0.5585729407979968,
+     "MOSFET_23_1_L_gm3_NMOS": 0.6768163027326339,
+     "MOSFET_23_1_M_gm3_NMOS": 3,
+     "MOSFET_23_1_W_gm3_NMOS": 0.5200376135114031,
+     "MOSFET_66_1_L_gmt_PMOS": 1.1307947446333855,
+     "MOSFET_66_1_M_gmt_PMOS": 2,
+     "MOSFET_66_1_W_gmt_PMOS": 9.946219895670835,
+     "MOSFET_68_1_L_BIASCM_NMOS": 0.7050551645846134,
+     "MOSFET_68_1_M_BIASCM_NMOS": 9,
+     "MOSFET_68_1_W_BIASCM_NMOS": 2.0890457250147803,
+     "MOSFET_70_3_L_BIASCM_NMOS": 1.6075690489009449,
+     "MOSFET_70_3_M_BIASCM_NMOS": 5,
+     "MOSFET_70_3_W_BIASCM_NMOS": 5.113776633713154,
+     "MOSFET_8_2_L_gm1_PMOS": 4.532832889686979,
+     "MOSFET_8_2_M_gm1_PMOS": 10,
+     "MOSFET_8_2_W_gm1_PMOS": 1.5493950863227097,
+     "RESISTOR_0": 462771.8496720001
+    }
+   },
+   "relaxed": [],
+   "search": {
+    "attempts": [
+     {
+      "dropped": null,
+      "nominal": true,
+      "robust": true,
+      "seed": null
+     }
+    ],
+    "pvt_condition_evals": null,
+    "seed": 0,
+    "tt_evals": 449
+   },
+   "targets_yaml": "circuit_configs/amp_iac.yaml",
+   "template": "ag_iac",
+   "topology": "Peng_IAC_Pin_3",
+   "tt_metrics": {
+    "_settle_err": 5.224999988229229e-06,
+    "cmrr_db": 82.5189520305718,
+    "f3db": 0.7063765651479526,
+    "fom_l": 459.6667205440231,
+    "fom_s": 912.7505045071733,
+    "gain_db": 123.44000998874174,
+    "gm_db": 19.111616803954593,
+    "pm": 71.69608793955601,
+    "polarity_ok": 1.0,
+    "power": 0.00017095176,
+    "psrr_db": 74.05996210453155,
+    "psrr_gnd_db": 78.2263191110817,
+    "settle": 8.8104702e-07,
+    "slew": 523872.2326028593,
+    "stable": 1.0,
+    "ugbw": 1040242.0345759281,
+    "vos": -0.0006220000000000114,
+    "vout_dc": 0.449378
+   }
+  },
+  "ag-iac-pvt": {
+   "certificate": {
+    "conditions": 45,
+    "x": {
+     "CAPACITOR_0": 8.800826395695939e-12,
+     "CAPACITOR_1": 9.674320424593846e-12,
+     "CURRENT_0_BIAS": 5.657712889624761e-06,
+     "MOSFET_0_8_L_BIASCM_PMOS": 4.8037207772863075,
+     "MOSFET_0_8_M_BIASCM_PMOS": 11,
+     "MOSFET_0_8_W_BIASCM_PMOS": 1.0132514193970195,
+     "MOSFET_10_1_L_gm2_PMOS": 2.344659896594758,
+     "MOSFET_10_1_M_gm2_PMOS": 22,
+     "MOSFET_10_1_W_gm2_PMOS": 1.837887641176489,
+     "MOSFET_11_1_L_gmf_PMOS": 2.229359534478173,
+     "MOSFET_11_1_M_gmf_PMOS": 8,
+     "MOSFET_11_1_W_gmf_PMOS": 4.661024255206496,
+     "MOSFET_17_7_L_BIASCM_NMOS": 2.433309714352361,
+     "MOSFET_17_7_M_BIASCM_NMOS": 2,
+     "MOSFET_17_7_W_BIASCM_NMOS": 0.5659493316392905,
+     "MOSFET_23_1_L_gm3_NMOS": 0.45328924543246835,
+     "MOSFET_23_1_M_gm3_NMOS": 8,
+     "MOSFET_23_1_W_gm3_NMOS": 0.5340341901586233,
+     "MOSFET_66_1_L_gmt_PMOS": 1.383460272650956,
+     "MOSFET_66_1_M_gmt_PMOS": 6,
+     "MOSFET_66_1_W_gmt_PMOS": 9.855905729527747,
+     "MOSFET_68_1_L_BIASCM_NMOS": 1.1343283933428234,
+     "MOSFET_68_1_M_BIASCM_NMOS": 4,
+     "MOSFET_68_1_W_BIASCM_NMOS": 1.320066805609987,
+     "MOSFET_70_3_L_BIASCM_NMOS": 3.14272505448492,
+     "MOSFET_70_3_M_BIASCM_NMOS": 2,
+     "MOSFET_70_3_W_BIASCM_NMOS": 4.9968263738795455,
+     "MOSFET_8_2_L_gm1_PMOS": 2.395507733685873,
+     "MOSFET_8_2_M_gm1_PMOS": 47,
+     "MOSFET_8_2_W_gm1_PMOS": 2.2651903576527133,
+     "RESISTOR_0": 1638493.4422088836
+    }
+   },
+   "relaxed": [
+    {
+     "certificate_value": 48.88941611475371,
+     "from": 80.0,
+     "metric": "cmrr_db",
+     "op": ">=",
+     "to": 47.0
+    },
+    {
+     "certificate_value": 2.4525247e-06,
+     "from": 1e-06,
+     "metric": "settle",
+     "op": "<=",
+     "to": 2.8e-06
+    }
+   ],
+   "search": {
+    "attempts": [
+     {
+      "dropped": null,
+      "nominal": true,
+      "robust": true,
+      "seed": null
+     }
+    ],
+    "pvt_condition_evals": 318,
+    "seed": 0,
+    "tt_evals": 449
+   },
+   "targets_yaml": "circuit_configs/amp_iac.yaml",
+   "template": "ag_iac",
+   "topology": "Peng_IAC_Pin_3",
+   "worst_metrics": {
+    "cmrr_db": 48.88941611475371,
+    "gain_db": 120.90759832873594,
+    "pm": 76.09286939382311,
+    "power": 0.0002662407,
+    "settle": 2.4525247e-06,
+    "ugbw": 1218943.3042426242
+   }
+  },
+  "ag-nmcf": {
+   "certificate": {
+    "conditions": 1,
+    "x": {
+     "CAPACITOR_0": 1.2897831986944913e-12,
+     "CAPACITOR_1": 7.749558995712997e-11,
+     "CURRENT_0_BIAS": 1.0158858048236883e-06,
+     "MOSFET_0_8_L_BIASCM_PMOS": 2.463359957815165,
+     "MOSFET_0_8_M_BIASCM_PMOS": 3,
+     "MOSFET_0_8_W_BIASCM_PMOS": 1.3361451173609593,
+     "MOSFET_10_1_L_gm2_PMOS": 2.3703675602767786,
+     "MOSFET_10_1_M_gm2_PMOS": 10,
+     "MOSFET_10_1_W_gm2_PMOS": 1.5884182327761072,
+     "MOSFET_11_1_L_gmf2_PMOS": 0.6751952699117914,
+     "MOSFET_11_1_M_gmf2_PMOS": 267,
+     "MOSFET_11_1_W_gmf2_PMOS": 1.9443977644107207,
+     "MOSFET_17_7_L_BIASCM_NMOS": 0.5471266870234119,
+     "MOSFET_17_7_M_BIASCM_NMOS": 2,
+     "MOSFET_17_7_W_BIASCM_NMOS": 0.6262780993260731,
+     "MOSFET_21_2_L_LOAD2_NMOS": 4.995575099273089,
+     "MOSFET_21_2_M_LOAD2_NMOS": 18,
+     "MOSFET_21_2_W_LOAD2_NMOS": 4.650678528960888,
+     "MOSFET_23_1_L_gm3_NMOS": 0.6842695148722973,
+     "MOSFET_23_1_M_gm3_NMOS": 1,
+     "MOSFET_23_1_W_gm3_NMOS": 7.743486544625334,
+     "MOSFET_8_2_L_gm1_PMOS": 4.827296977763305,
+     "MOSFET_8_2_M_gm1_PMOS": 37,
+     "MOSFET_8_2_W_gm1_PMOS": 0.5841598239095191
+    }
+   },
+   "relaxed": [
+    {
+     "certificate_value": 0.0003244536,
+     "from": 0.0003,
+     "metric": "power",
+     "op": "<=",
+     "to": 0.00037
+    },
+    {
+     "certificate_value": 99.98116803654354,
+     "from": 100.0,
+     "metric": "cmrr_db",
+     "op": ">=",
+     "to": 99.0
+    }
+   ],
+   "search": {
+    "attempts": [
+     {
+      "dropped": null,
+      "nominal": true,
+      "robust": true,
+      "seed": null
+     }
+    ],
+    "pvt_condition_evals": null,
+    "seed": 0,
+    "tt_evals": 612
+   },
+   "targets_yaml": "circuit_configs/amp_nmcf.yaml",
+   "template": "ag_nmcf",
+   "topology": "Leung_NMCF_Pin_3",
+   "tt_metrics": {
+    "_settle_err": 0.020914014999984243,
+    "cmrr_db": 99.98116803654354,
+    "f3db": 0.5613883235180546,
+    "fom_l": 103.6694400089217,
+    "fom_s": 375.9354263354244,
+    "gain_db": 132.04496373063387,
+    "gm_db": 18.368229368148594,
+    "pm": 62.22535920172109,
+    "polarity_ok": 1.0,
+    "power": 0.0003244536,
+    "psrr_db": 105.0424366626322,
+    "psrr_gnd_db": 107.58477763285,
+    "settle": 9.961880999999978e-07,
+    "slew": 336359.2302087867,
+    "stable": 1.0,
+    "ugbw": 1219736.0244206323,
+    "vos": 0.0,
+    "vout_dc": 0.45
+   }
+  },
+  "ag-nmcf-pvt": {
+   "certificate": {
+    "conditions": 45,
+    "x": {
+     "CAPACITOR_0": 1.2897831986944913e-12,
+     "CAPACITOR_1": 7.749558995712997e-11,
+     "CURRENT_0_BIAS": 1.0158858048236883e-06,
+     "MOSFET_0_8_L_BIASCM_PMOS": 2.463359957815165,
+     "MOSFET_0_8_M_BIASCM_PMOS": 3,
+     "MOSFET_0_8_W_BIASCM_PMOS": 1.3361451173609593,
+     "MOSFET_10_1_L_gm2_PMOS": 2.3703675602767786,
+     "MOSFET_10_1_M_gm2_PMOS": 10,
+     "MOSFET_10_1_W_gm2_PMOS": 1.5884182327761072,
+     "MOSFET_11_1_L_gmf2_PMOS": 0.6751952699117914,
+     "MOSFET_11_1_M_gmf2_PMOS": 267,
+     "MOSFET_11_1_W_gmf2_PMOS": 1.9443977644107207,
+     "MOSFET_17_7_L_BIASCM_NMOS": 0.5471266870234119,
+     "MOSFET_17_7_M_BIASCM_NMOS": 2,
+     "MOSFET_17_7_W_BIASCM_NMOS": 0.6262780993260731,
+     "MOSFET_21_2_L_LOAD2_NMOS": 4.995575099273089,
+     "MOSFET_21_2_M_LOAD2_NMOS": 18,
+     "MOSFET_21_2_W_LOAD2_NMOS": 4.650678528960888,
+     "MOSFET_23_1_L_gm3_NMOS": 0.6842695148722973,
+     "MOSFET_23_1_M_gm3_NMOS": 1,
+     "MOSFET_23_1_W_gm3_NMOS": 7.743486544625334,
+     "MOSFET_8_2_L_gm1_PMOS": 4.827296977763305,
+     "MOSFET_8_2_M_gm1_PMOS": 37,
+     "MOSFET_8_2_W_gm1_PMOS": 0.5841598239095191
+    }
+   },
+   "relaxed": [
+    {
+     "certificate_value": 121.46522267690015,
+     "from": 130.0,
+     "metric": "gain_db",
+     "op": ">=",
+     "to": 120.0
+    },
+    {
+     "certificate_value": 1029168.1946723298,
+     "from": 1200000.0,
+     "metric": "ugbw",
+     "op": ">=",
+     "to": 920000.0
+    },
+    {
+     "certificate_value": 59.03503892900129,
+     "from": 60.0,
+     "metric": "pm",
+     "op": ">=",
+     "to": 53.0
+    },
+    {
+     "certificate_value": 0.00039573666,
+     "from": 0.00037,
+     "metric": "power",
+     "op": "<=",
+     "to": 0.00044
+    },
+    {
+     "certificate_value": 55.6151162948352,
+     "from": 99.0,
+     "metric": "cmrr_db",
+     "op": ">=",
+     "to": 54.0
+    },
+    {
+     "certificate_value": 1.0962536999999993e-06,
+     "from": 1e-06,
+     "metric": "settle",
+     "op": "<=",
+     "to": 1.3e-06
+    }
+   ],
+   "search": {
+    "attempts": [
+     {
+      "dropped": null,
+      "nominal": true,
+      "robust": true,
+      "seed": null
+     }
+    ],
+    "pvt_condition_evals": 302,
+    "seed": 0,
+    "tt_evals": 612
+   },
+   "targets_yaml": "circuit_configs/amp_nmcf.yaml",
+   "template": "ag_nmcf",
+   "topology": "Leung_NMCF_Pin_3",
+   "worst_metrics": {
+    "cmrr_db": 55.6151162948352,
+    "gain_db": 121.46522267690015,
+    "pm": 59.03503892900129,
+    "power": 0.00039573666,
+    "settle": 1.0962536999999993e-06,
+    "ugbw": 1029168.1946723298
+   }
+  },
+  "ag-nmcnr": {
+   "certificate": {
+    "conditions": 1,
+    "x": {
+     "CAPACITOR_0": 4.545516326210123e-11,
+     "CAPACITOR_1": 3.2603486182241908e-12,
+     "CURRENT_0_BIAS": 5.381456157905537e-06,
+     "MOSFET_0_8_L_BIASCM_PMOS": 3.342719465528515,
+     "MOSFET_0_8_M_BIASCM_PMOS": 13,
+     "MOSFET_0_8_W_BIASCM_PMOS": 1.186047289873094,
+     "MOSFET_10_1_L_gm2_PMOS": 0.5040225407698871,
+     "MOSFET_10_1_M_gm2_PMOS": 3,
+     "MOSFET_10_1_W_gm2_PMOS": 0.5075923909310761,
+     "MOSFET_17_7_L_BIASCM_NMOS": 0.6893742687335926,
+     "MOSFET_17_7_M_BIASCM_NMOS": 2,
+     "MOSFET_17_7_W_BIASCM_NMOS": 0.7147187092709114,
+     "MOSFET_21_2_L_LOAD2_NMOS": 2.6779889493712496,
+     "MOSFET_21_2_M_LOAD2_NMOS": 2,
+     "MOSFET_21_2_W_LOAD2_NMOS": 1.5048066624133467,
+     "MOSFET_23_1_L_gm3_NMOS": 1.666505167793728,
+     "MOSFET_23_1_M_gm3_NMOS": 12,
+     "MOSFET_23_1_W_gm3_NMOS": 8.852469215534137,
+     "MOSFET_8_2_L_gm1_PMOS": 0.7937215116415274,
+     "MOSFET_8_2_M_gm1_PMOS": 28,
+     "MOSFET_8_2_W_gm1_PMOS": 1.7606163360657148,
+     "RESISTOR_0": 13935.546491826128
+    }
+   },
+   "relaxed": [
+    {
+     "certificate_value": 3.8171338200000006e-06,
+     "from": 1e-06,
+     "metric": "settle",
+     "op": "<=",
+     "to": 4.3e-06
+    }
+   ],
+   "search": {
+    "attempts": [
+     {
+      "dropped": null,
+      "nominal": true,
+      "robust": true,
+      "seed": null
+     }
+    ],
+    "pvt_condition_evals": null,
+    "seed": 0,
+    "tt_evals": 612
+   },
+   "targets_yaml": "circuit_configs/amp_nmcnr.yaml",
+   "template": "ag_nmcnr",
+   "topology": "Leung_NMCNR_Pin_3",
+   "tt_metrics": {
+    "_settle_err": 0.01003286250000901,
+    "cmrr_db": 109.88298906592851,
+    "f3db": 0.022115795145756127,
+    "fom_l": 51.11873547940746,
+    "fom_s": 2259.1593266209743,
+    "gain_db": 147.0228133564873,
+    "gm_db": 44.36883411394788,
+    "pm": 64.74489704106348,
+    "polarity_ok": 1.0,
+    "power": 0.0001996074,
+    "psrr_db": 90.4806936416613,
+    "psrr_gnd_db": 89.60708169333941,
+    "settle": 3.8171338200000006e-06,
+    "slew": 102036.77880332277,
+    "stable": 1.0,
+    "ugbw": 4509449.193725634,
+    "vos": -3.700000000000925e-05,
+    "vout_dc": 0.449963
+   }
+  },
+  "ag-nmcnr-pvt": {
+   "certificate": {
+    "conditions": 45,
+    "x": {
+     "CAPACITOR_0": 4.545516326210123e-11,
+     "CAPACITOR_1": 3.2603486182241908e-12,
+     "CURRENT_0_BIAS": 5.381456157905537e-06,
+     "MOSFET_0_8_L_BIASCM_PMOS": 3.342719465528515,
+     "MOSFET_0_8_M_BIASCM_PMOS": 13,
+     "MOSFET_0_8_W_BIASCM_PMOS": 1.186047289873094,
+     "MOSFET_10_1_L_gm2_PMOS": 0.5040225407698871,
+     "MOSFET_10_1_M_gm2_PMOS": 3,
+     "MOSFET_10_1_W_gm2_PMOS": 0.5075923909310761,
+     "MOSFET_17_7_L_BIASCM_NMOS": 0.6893742687335926,
+     "MOSFET_17_7_M_BIASCM_NMOS": 2,
+     "MOSFET_17_7_W_BIASCM_NMOS": 0.7147187092709114,
+     "MOSFET_21_2_L_LOAD2_NMOS": 2.6779889493712496,
+     "MOSFET_21_2_M_LOAD2_NMOS": 2,
+     "MOSFET_21_2_W_LOAD2_NMOS": 1.5048066624133467,
+     "MOSFET_23_1_L_gm3_NMOS": 1.666505167793728,
+     "MOSFET_23_1_M_gm3_NMOS": 12,
+     "MOSFET_23_1_W_gm3_NMOS": 8.852469215534137,
+     "MOSFET_8_2_L_gm1_PMOS": 0.7937215116415274,
+     "MOSFET_8_2_M_gm1_PMOS": 28,
+     "MOSFET_8_2_W_gm1_PMOS": 1.7606163360657148,
+     "RESISTOR_0": 13935.546491826128
+    }
+   },
+   "relaxed": [
+    {
+     "certificate_value": 33.79690618755717,
+     "from": 60.0,
+     "metric": "pm",
+     "op": ">=",
+     "to": 30.0
+    },
+    {
+     "certificate_value": 53.55276817792295,
+     "from": 90.0,
+     "metric": "cmrr_db",
+     "op": ">=",
+     "to": 52.0
+    },
+    {
+     "certificate_value": 6.4864830600000005e-06,
+     "from": 4.3e-06,
+     "metric": "settle",
+     "op": "<=",
+     "to": 7.3e-06
+    }
+   ],
+   "search": {
+    "attempts": [
+     {
+      "dropped": null,
+      "nominal": true,
+      "robust": true,
+      "seed": null
+     }
+    ],
+    "pvt_condition_evals": 302,
+    "seed": 0,
+    "tt_evals": 612
+   },
+   "targets_yaml": "circuit_configs/amp_nmcnr.yaml",
+   "template": "ag_nmcnr",
+   "topology": "Leung_NMCNR_Pin_3",
+   "worst_metrics": {
+    "cmrr_db": 53.55276817792295,
+    "gain_db": 134.65776025156362,
+    "pm": 33.79690618755717,
+    "power": 0.00022092839999999998,
+    "settle": 6.4864830600000005e-06,
+    "ugbw": 2848241.704586606
+   }
+  },
+  "ag-pfc": {
+   "certificate": {
+    "conditions": 1,
+    "x": {
+     "CAPACITOR_0": 9.059104487035983e-12,
+     "CAPACITOR_1": 7.522109850488963e-13,
+     "CURRENT_0_BIAS": 2.085415173867385e-06,
+     "MOSFET_0_8_L_BIASCM_PMOS": 0.9657877803477765,
+     "MOSFET_0_8_M_BIASCM_PMOS": 4,
+     "MOSFET_0_8_W_BIASCM_PMOS": 1.284056518171519,
+     "MOSFET_10_1_L_gm2_PMOS": 0.6330987768267483,
+     "MOSFET_10_1_M_gm2_PMOS": 8,
+     "MOSFET_10_1_W_gm2_PMOS": 2.0290622529757645,
+     "MOSFET_11_1_L_gmf1_PMOS": 0.5462741901035267,
+     "MOSFET_11_1_M_gmf1_PMOS": 269,
+     "MOSFET_11_1_W_gmf1_PMOS": 2.559856171374742,
+     "MOSFET_17_7_L_BIASCM_NMOS": 0.5035577982504695,
+     "MOSFET_17_7_M_BIASCM_NMOS": 17,
+     "MOSFET_17_7_W_BIASCM_NMOS": 1.9285089889516038,
+     "MOSFET_21_2_L_LOAD2_NMOS": 0.7027421101501581,
+     "MOSFET_21_2_M_LOAD2_NMOS": 2,
+     "MOSFET_21_2_W_LOAD2_NMOS": 1.2978358442421245,
+     "MOSFET_23_1_L_gm3_NMOS": 1.4801541219983576,
+     "MOSFET_23_1_M_gm3_NMOS": 29,
+     "MOSFET_23_1_W_gm3_NMOS": 1.10856992736012,
+     "MOSFET_8_2_L_gm1_PMOS": 1.1797104026127543,
+     "MOSFET_8_2_M_gm1_PMOS": 11,
+     "MOSFET_8_2_W_gm1_PMOS": 3.5227223699371946
+    }
+   },
+   "relaxed": [
+    {
+     "certificate_value": 92.8933547308536,
+     "from": 100.0,
+     "metric": "cmrr_db",
+     "op": ">=",
+     "to": 91.0
+    }
+   ],
+   "search": {
+    "attempts": [
+     {
+      "dropped": null,
+      "nominal": true,
+      "robust": true,
+      "seed": null
+     }
+    ],
+    "pvt_condition_evals": null,
+    "seed": 0,
+    "tt_evals": 612
+   },
+   "targets_yaml": "circuit_configs/amp_pfc.yaml",
+   "template": "ag_pfc",
+   "topology": "Ramos_PFC_Pin_3",
+   "tt_metrics": {
+    "_settle_err": 5.551115123125783e-14,
+    "cmrr_db": 92.8933547308536,
+    "f3db": 0.15141391515810682,
+    "fom_l": 142.62237247602937,
+    "fom_s": 627.029852749553,
+    "gain_db": 135.53339750342187,
+    "gm_db": 10.426228950275563,
+    "pm": 81.45550559900067,
+    "polarity_ok": 1.0,
+    "power": 0.0002402226,
+    "psrr_db": 95.36656507510956,
+    "psrr_gnd_db": 105.27302258143416,
+    "settle": 9.720627999999993e-07,
+    "slew": 263547.05487969395,
+    "stable": 1.0,
+    "ugbw": 1158667.2423470365,
+    "vos": 1.4000000000014001e-05,
+    "vout_dc": 0.450014
+   }
+  },
+  "ag-pfc-pvt": {
+   "certificate": {
+    "conditions": 45,
+    "x": {
+     "CAPACITOR_0": 5.923071698082187e-12,
+     "CAPACITOR_1": 3.5376829278867935e-13,
+     "CURRENT_0_BIAS": 1.0013961458965422e-06,
+     "MOSFET_0_8_L_BIASCM_PMOS": 1.127133408856149,
+     "MOSFET_0_8_M_BIASCM_PMOS": 6,
+     "MOSFET_0_8_W_BIASCM_PMOS": 0.8818656756895058,
+     "MOSFET_10_1_L_gm2_PMOS": 0.591194473542753,
+     "MOSFET_10_1_M_gm2_PMOS": 3,
+     "MOSFET_10_1_W_gm2_PMOS": 1.5543971642354653,
+     "MOSFET_11_1_L_gmf1_PMOS": 0.8424950750735187,
+     "MOSFET_11_1_M_gmf1_PMOS": 353,
+     "MOSFET_11_1_W_gmf1_PMOS": 3.5321580283139418,
+     "MOSFET_17_7_L_BIASCM_NMOS": 0.6047191644368527,
+     "MOSFET_17_7_M_BIASCM_NMOS": 8,
+     "MOSFET_17_7_W_BIASCM_NMOS": 1.5546459192678488,
+     "MOSFET_21_2_L_LOAD2_NMOS": 0.7709572728585509,
+     "MOSFET_21_2_M_LOAD2_NMOS": 2,
+     "MOSFET_21_2_W_LOAD2_NMOS": 0.6986441973155072,
+     "MOSFET_23_1_L_gm3_NMOS": 1.0988027818583799,
+     "MOSFET_23_1_M_gm3_NMOS": 44,
+     "MOSFET_23_1_W_gm3_NMOS": 1.9480575767604813,
+     "MOSFET_8_2_L_gm1_PMOS": 0.8527042675937023,
+     "MOSFET_8_2_M_gm1_PMOS": 11,
+     "MOSFET_8_2_W_gm1_PMOS": 3.197972198900773
+    }
+   },
+   "relaxed": [
+    {
+     "certificate_value": 678906.6763246099,
+     "from": 1000000.0,
+     "metric": "ugbw",
+     "op": ">=",
+     "to": 610000.0
+    },
+    {
+     "certificate_value": 2.1648781800000003e-06,
+     "from": 1e-06,
+     "metric": "settle",
+     "op": "<=",
+     "to": 2.5e-06
+    }
+   ],
+   "search": {
+    "attempts": [
+     {
+      "dropped": null,
+      "nominal": true,
+      "robust": true,
+      "seed": null
+     }
+    ],
+    "pvt_condition_evals": 302,
+    "seed": 0,
+    "tt_evals": 612
+   },
+   "targets_yaml": "circuit_configs/amp_pfc.yaml",
+   "template": "ag_pfc",
+   "topology": "Ramos_PFC_Pin_3",
+   "worst_metrics": {
+    "cmrr_db": 107.03847385237384,
+    "gain_db": 138.195932650873,
+    "pm": 83.79497949900598,
+    "power": 0.0002140281,
+    "settle": 2.1648781800000003e-06,
+    "ugbw": 678906.6763246099
+   }
+  },
+  "ag-raffc": {
+   "certificate": {
+    "conditions": 1,
+    "x": {
+     "CAPACITOR_0": 5.59534153279661e-12,
+     "CAPACITOR_1": 5.78514199189191e-13,
+     "CURRENT_0_BIAS": 3.2365023989011036e-06,
+     "MOSFET_0_8_L_BIASCM_PMOS": 1.4831252916383328,
+     "MOSFET_0_8_M_BIASCM_PMOS": 2,
+     "MOSFET_0_8_W_BIASCM_PMOS": 1.1410660937721668,
+     "MOSFET_10_1_L_gm2_PMOS": 1.9427686261194987,
+     "MOSFET_10_1_M_gm2_PMOS": 5,
+     "MOSFET_10_1_W_gm2_PMOS": 3.0260056550140084,
+     "MOSFET_11_1_L_gmf_PMOS": 1.1199821156407195,
+     "MOSFET_11_1_M_gmf_PMOS": 6,
+     "MOSFET_11_1_W_gmf_PMOS": 9.991117522527281,
+     "MOSFET_15_2_L_gmb_NMOS": 1.8213513848639848,
+     "MOSFET_15_2_M_gmb_NMOS": 30,
+     "MOSFET_15_2_W_gmb_NMOS": 3.1410585650857645,
+     "MOSFET_17_7_L_BIASCM_NMOS": 2.538394684815642,
+     "MOSFET_17_7_M_BIASCM_NMOS": 3,
+     "MOSFET_17_7_W_BIASCM_NMOS": 1.8265644507741392,
+     "MOSFET_21_2_L_LOAD2_NMOS": 3.9294742681789714,
+     "MOSFET_21_2_M_LOAD2_NMOS": 25,
+     "MOSFET_21_2_W_LOAD2_NMOS": 2.444111430302291,
+     "MOSFET_7_1_L_gm3_PMOS": 2.6818192940736307,
+     "MOSFET_7_1_M_gm3_PMOS": 30,
+     "MOSFET_7_1_W_gm3_PMOS": 0.8523386309220177,
+     "MOSFET_8_2_L_gm1_PMOS": 1.1529307482632893,
+     "MOSFET_8_2_M_gm1_PMOS": 8,
+     "MOSFET_8_2_W_gm1_PMOS": 0.7339320524367126
+    }
+   },
+   "relaxed": [],
+   "search": {
+    "attempts": [
+     {
+      "dropped": null,
+      "nominal": true,
+      "robust": true,
+      "seed": null
+     }
+    ],
+    "pvt_condition_evals": null,
+    "seed": 0,
+    "tt_evals": 156
+   },
+   "targets_yaml": "circuit_configs/amp_raffc.yaml",
+   "template": "ag_raffc",
+   "topology": "Alfio_RAFFC_Pin_3",
+   "tt_metrics": {
+    "_settle_err": 5.551115123125783e-14,
+    "cmrr_db": 83.43086356345032,
+    "f3db": 0.48395418735933726,
+    "fom_l": 218.10111589785518,
+    "fom_s": 481.7624931781155,
+    "gain_db": 127.07325633856081,
+    "gm_db": 11.053179739372897,
+    "pm": 77.72585012455055,
+    "polarity_ok": 1.0,
+    "power": 0.0002461104,
+    "psrr_db": 79.09477393834868,
+    "psrr_gnd_db": 87.29575475109895,
+    "settle": 9.2445588e-07,
+    "slew": 536769.528740675,
+    "stable": 1.0,
+    "ugbw": 1185667.5990106326,
+    "vos": -0.00034000000000000696,
+    "vout_dc": 0.44966
+   }
+  },
+  "ag-raffc-pvt": {
+   "certificate": {
+    "conditions": 45,
+    "x": {
+     "CAPACITOR_0": 5.59534153279661e-12,
+     "CAPACITOR_1": 5.78514199189191e-13,
+     "CURRENT_0_BIAS": 3.2365023989011036e-06,
+     "MOSFET_0_8_L_BIASCM_PMOS": 1.4831252916383328,
+     "MOSFET_0_8_M_BIASCM_PMOS": 2,
+     "MOSFET_0_8_W_BIASCM_PMOS": 1.1410660937721668,
+     "MOSFET_10_1_L_gm2_PMOS": 1.9427686261194987,
+     "MOSFET_10_1_M_gm2_PMOS": 5,
+     "MOSFET_10_1_W_gm2_PMOS": 3.0260056550140084,
+     "MOSFET_11_1_L_gmf_PMOS": 1.1199821156407195,
+     "MOSFET_11_1_M_gmf_PMOS": 6,
+     "MOSFET_11_1_W_gmf_PMOS": 9.991117522527281,
+     "MOSFET_15_2_L_gmb_NMOS": 1.8213513848639848,
+     "MOSFET_15_2_M_gmb_NMOS": 30,
+     "MOSFET_15_2_W_gmb_NMOS": 3.1410585650857645,
+     "MOSFET_17_7_L_BIASCM_NMOS": 2.538394684815642,
+     "MOSFET_17_7_M_BIASCM_NMOS": 3,
+     "MOSFET_17_7_W_BIASCM_NMOS": 1.8265644507741392,
+     "MOSFET_21_2_L_LOAD2_NMOS": 3.9294742681789714,
+     "MOSFET_21_2_M_LOAD2_NMOS": 25,
+     "MOSFET_21_2_W_LOAD2_NMOS": 2.444111430302291,
+     "MOSFET_7_1_L_gm3_PMOS": 2.6818192940736307,
+     "MOSFET_7_1_M_gm3_PMOS": 30,
+     "MOSFET_7_1_W_gm3_PMOS": 0.8523386309220177,
+     "MOSFET_8_2_L_gm1_PMOS": 1.1529307482632893,
+     "MOSFET_8_2_M_gm1_PMOS": 8,
+     "MOSFET_8_2_W_gm1_PMOS": 0.7339320524367126
+    }
+   },
+   "relaxed": [
+    {
+     "certificate_value": 732753.8666039298,
+     "from": 1000000.0,
+     "metric": "ugbw",
+     "op": ">=",
+     "to": 650000.0
+    },
+    {
+     "certificate_value": 49.438297766040044,
+     "from": 80.0,
+     "metric": "cmrr_db",
+     "op": ">=",
+     "to": 48.0
+    },
+    {
+     "certificate_value": 1.67452213e-06,
+     "from": 1e-06,
+     "metric": "settle",
+     "op": "<=",
+     "to": 1.9e-06
+    }
+   ],
+   "search": {
+    "attempts": [
+     {
+      "dropped": null,
+      "nominal": true,
+      "robust": true,
+      "seed": null
+     }
+    ],
+    "pvt_condition_evals": 302,
+    "seed": 0,
+    "tt_evals": 156
+   },
+   "targets_yaml": "circuit_configs/amp_raffc.yaml",
+   "template": "ag_raffc",
+   "topology": "Alfio_RAFFC_Pin_3",
+   "worst_metrics": {
+    "cmrr_db": 49.438297766040044,
+    "gain_db": 110.597743076313,
+    "pm": 76.40820913427727,
+    "power": 0.0002796651,
+    "settle": 1.67452213e-06,
+    "ugbw": 732753.8666039298
+   }
+  },
+  "ag-smc": {
+   "certificate": {
+    "conditions": 1,
+    "x": {
+     "CAPACITOR_0": 8.815621118591466e-12,
+     "CURRENT_0_BIAS": 4.573211496679621e-06,
+     "MOSFET_0_8_L_BIASCM_PMOS": 0.696161139886956,
+     "MOSFET_0_8_M_BIASCM_PMOS": 3,
+     "MOSFET_0_8_W_BIASCM_PMOS": 0.5163878803279691,
+     "MOSFET_10_1_L_gm2_PMOS": 0.8114179704975232,
+     "MOSFET_10_1_M_gm2_PMOS": 1,
+     "MOSFET_10_1_W_gm2_PMOS": 6.029971884670478,
+     "MOSFET_11_1_L_gmf2_PMOS": 0.5959302119554469,
+     "MOSFET_11_1_M_gmf2_PMOS": 21,
+     "MOSFET_11_1_W_gmf2_PMOS": 1.2544642329137896,
+     "MOSFET_17_7_L_BIASCM_NMOS": 1.5650522578254829,
+     "MOSFET_17_7_M_BIASCM_NMOS": 2,
+     "MOSFET_17_7_W_BIASCM_NMOS": 2.5482266281151023,
+     "MOSFET_21_2_L_LOAD2_NMOS": 0.9788672822569036,
+     "MOSFET_21_2_M_LOAD2_NMOS": 10,
+     "MOSFET_21_2_W_LOAD2_NMOS": 1.83782165924566,
+     "MOSFET_23_1_L_gm3_NMOS": 4.265005979281008,
+     "MOSFET_23_1_M_gm3_NMOS": 7,
+     "MOSFET_23_1_W_gm3_NMOS": 1.033615572263804,
+     "MOSFET_8_2_L_gm1_PMOS": 1.9073424601541609,
+     "MOSFET_8_2_M_gm1_PMOS": 12,
+     "MOSFET_8_2_W_gm1_PMOS": 4.0165235434870565
+    }
+   },
+   "relaxed": [],
+   "search": {
+    "attempts": [
+     {
+      "dropped": null,
+      "nominal": true,
+      "robust": true,
+      "seed": null
+     }
+    ],
+    "pvt_condition_evals": null,
+    "seed": 0,
+    "tt_evals": 143
+   },
+   "targets_yaml": "circuit_configs/amp_smc.yaml",
+   "template": "ag_smc",
+   "topology": "Fan_SMC_Pin_3",
+   "tt_metrics": {
+    "_settle_err": 1.7562189480457846e-06,
+    "cmrr_db": 97.35967646161012,
+    "f3db": 6.2921582763180375,
+    "fom_l": 29.573292993475775,
+    "fom_s": 96.20053350649796,
+    "gain_db": 108.20874326728361,
+    "gm_db": 7.1052748835629,
+    "pm": 84.72786325659202,
+    "polarity_ok": 1.0,
+    "power": 0.0001766934,
+    "psrr_db": 91.82745597847489,
+    "psrr_gnd_db": 89.0473041656336,
+    "settle": 5.946063300000001e-07,
+    "slew": 522540.56882134126,
+    "stable": 1.0,
+    "ugbw": 1699799.9347077047,
+    "vos": -0.000128000000000017,
+    "vout_dc": 0.449872
+   }
+  },
+  "ag-smc-pvt": {
+   "certificate": {
+    "conditions": 45,
+    "x": {
+     "CAPACITOR_0": 3.75883422499582e-12,
+     "CURRENT_0_BIAS": 1.52176207084119e-06,
+     "MOSFET_0_8_L_BIASCM_PMOS": 0.7834086870092218,
+     "MOSFET_0_8_M_BIASCM_PMOS": 2,
+     "MOSFET_0_8_W_BIASCM_PMOS": 0.546764414618131,
+     "MOSFET_10_1_L_gm2_PMOS": 0.8236587035025648,
+     "MOSFET_10_1_M_gm2_PMOS": 1,
+     "MOSFET_10_1_W_gm2_PMOS": 5.426110873338756,
+     "MOSFET_11_1_L_gmf2_PMOS": 0.6028455181747224,
+     "MOSFET_11_1_M_gmf2_PMOS": 34,
+     "MOSFET_11_1_W_gmf2_PMOS": 1.087216849310804,
+     "MOSFET_17_7_L_BIASCM_NMOS": 0.9400675453969317,
+     "MOSFET_17_7_M_BIASCM_NMOS": 3,
+     "MOSFET_17_7_W_BIASCM_NMOS": 2.1161429940364247,
+     "MOSFET_21_2_L_LOAD2_NMOS": 1.136251290009153,
+     "MOSFET_21_2_M_LOAD2_NMOS": 3,
+     "MOSFET_21_2_W_LOAD2_NMOS": 1.4750541663870755,
+     "MOSFET_23_1_L_gm3_NMOS": 3.5266961469380385,
+     "MOSFET_23_1_M_gm3_NMOS": 3,
+     "MOSFET_23_1_W_gm3_NMOS": 1.2143261240625296,
+     "MOSFET_8_2_L_gm1_PMOS": 1.6604971410328917,
+     "MOSFET_8_2_M_gm1_PMOS": 27,
+     "MOSFET_8_2_W_gm1_PMOS": 3.055238624751416
+    }
+   },
+   "relaxed": [
+    {
+     "certificate_value": 85.02546450662166,
+     "from": 100.0,
+     "metric": "gain_db",
+     "op": ">=",
+     "to": 84.0
+    },
+    {
+     "certificate_value": 56.78345832282004,
+     "from": 80.0,
+     "metric": "cmrr_db",
+     "op": ">=",
+     "to": 55.0
+    },
+    {
+     "certificate_value": 1.0988417699999999e-06,
+     "from": 1e-06,
+     "metric": "settle",
+     "op": "<=",
+     "to": 1.3e-06
+    }
+   ],
+   "search": {
+    "attempts": [
+     {
+      "dropped": null,
+      "nominal": true,
+      "robust": true,
+      "seed": null
+     }
+    ],
+    "pvt_condition_evals": 302,
+    "seed": 0,
+    "tt_evals": 143
+   },
+   "targets_yaml": "circuit_configs/amp_smc.yaml",
+   "template": "ag_smc",
+   "topology": "Fan_SMC_Pin_3",
+   "worst_metrics": {
+    "cmrr_db": 56.78345832282004,
+    "gain_db": 85.02546450662166,
+    "pm": 75.95195199045985,
+    "power": 0.000116077104,
+    "settle": 1.0988417699999999e-06,
+    "ugbw": 1280984.748210901
+   }
+  },
+  "ag-tcfc": {
+   "certificate": {
+    "conditions": 1,
+    "x": {
+     "CAPACITOR_0": 1.4311947446455813e-12,
+     "CAPACITOR_1": 6.910360485412757e-13,
+     "CURRENT_0_BIAS": 1.8279541726948987e-06,
+     "MOSFET_0_8_L_BIASCM_PMOS": 1.708653542917823,
+     "MOSFET_0_8_M_BIASCM_PMOS": 3,
+     "MOSFET_0_8_W_BIASCM_PMOS": 4.958267684734885,
+     "MOSFET_10_1_L_gm2_PMOS": 1.885326932981828,
+     "MOSFET_10_1_M_gm2_PMOS": 10,
+     "MOSFET_10_1_W_gm2_PMOS": 3.7053710036460483,
+     "MOSFET_11_1_L_gmf_PMOS": 1.3407799313868327,
+     "MOSFET_11_1_M_gmf_PMOS": 20,
+     "MOSFET_11_1_W_gmf_PMOS": 4.581563800658131,
+     "MOSFET_17_7_L_BIASCM_NMOS": 1.8916352711186664,
+     "MOSFET_17_7_M_BIASCM_NMOS": 1,
+     "MOSFET_17_7_W_BIASCM_NMOS": 1.5402018031353364,
+     "MOSFET_23_1_L_gm3_NMOS": 0.9212508323318563,
+     "MOSFET_23_1_M_gm3_NMOS": 4,
+     "MOSFET_23_1_W_gm3_NMOS": 3.036514211411293,
+     "MOSFET_70_3_L_BIASCM_NMOS": 0.8222855330335356,
+     "MOSFET_70_3_M_BIASCM_NMOS": 6,
+     "MOSFET_70_3_W_BIASCM_NMOS": 2.097125920521345,
+     "MOSFET_8_2_L_gm1_PMOS": 2.8179818231108396,
+     "MOSFET_8_2_M_gm1_PMOS": 5,
+     "MOSFET_8_2_W_gm1_PMOS": 2.4058386036972497
+    }
+   },
+   "relaxed": [],
+   "search": {
+    "attempts": [
+     {
+      "dropped": null,
+      "nominal": true,
+      "robust": true,
+      "seed": null
+     }
+    ],
+    "pvt_condition_evals": null,
+    "seed": 0,
+    "tt_evals": 169
+   },
+   "targets_yaml": "circuit_configs/amp_tcfc.yaml",
+   "template": "ag_tcfc",
+   "topology": "Peng_TCFC_Pin_3",
+   "tt_metrics": {
+    "_settle_err": 0.0,
+    "cmrr_db": 81.24726192367122,
+    "f3db": 1.9745319299192128,
+    "fom_l": 586.2346283317828,
+    "fom_s": 1604.9457969635614,
+    "gain_db": 122.03791805986852,
+    "gm_db": 4.558251861774956,
+    "pm": 65.16627137385464,
+    "polarity_ok": 1.0,
+    "power": 0.0002514942,
+    "psrr_db": 71.23085096136576,
+    "psrr_gnd_db": 74.5616932769874,
+    "settle": 9.385462700000001e-07,
+    "slew": 982897.3924306604,
+    "stable": 1.0,
+    "ugbw": 2690897.0616714223,
+    "vos": -0.0007840000000000069,
+    "vout_dc": 0.449216
+   }
+  },
+  "ag-tcfc-pvt": {
+   "certificate": {
+    "conditions": 45,
+    "x": {
+     "CAPACITOR_0": 2.8084313013196196e-12,
+     "CAPACITOR_1": 1.220156635772041e-12,
+     "CURRENT_0_BIAS": 2.2618733560907585e-06,
+     "MOSFET_0_8_L_BIASCM_PMOS": 0.9801528675185684,
+     "MOSFET_0_8_M_BIASCM_PMOS": 4,
+     "MOSFET_0_8_W_BIASCM_PMOS": 4.714140117171132,
+     "MOSFET_10_1_L_gm2_PMOS": 1.9844571328256166,
+     "MOSFET_10_1_M_gm2_PMOS": 11,
+     "MOSFET_10_1_W_gm2_PMOS": 3.4557093296915053,
+     "MOSFET_11_1_L_gmf_PMOS": 0.8327711137397198,
+     "MOSFET_11_1_M_gmf_PMOS": 15,
+     "MOSFET_11_1_W_gmf_PMOS": 3.0936500410440395,
+     "MOSFET_17_7_L_BIASCM_NMOS": 3.0985739555862795,
+     "MOSFET_17_7_M_BIASCM_NMOS": 1,
+     "MOSFET_17_7_W_BIASCM_NMOS": 1.5540878564394547,
+     "MOSFET_23_1_L_gm3_NMOS": 0.7992509242305726,
+     "MOSFET_23_1_M_gm3_NMOS": 3,
+     "MOSFET_23_1_W_gm3_NMOS": 5.77550041488782,
+     "MOSFET_70_3_L_BIASCM_NMOS": 0.8022376608123011,
+     "MOSFET_70_3_M_BIASCM_NMOS": 2,
+     "MOSFET_70_3_W_BIASCM_NMOS": 2.4310603828536093,
+     "MOSFET_8_2_L_gm1_PMOS": 3.224429215659795,
+     "MOSFET_8_2_M_gm1_PMOS": 17,
+     "MOSFET_8_2_W_gm1_PMOS": 2.4774674566906243
+    }
+   },
+   "relaxed": [
+    {
+     "certificate_value": 0.00036269046,
+     "from": 0.0003,
+     "metric": "power",
+     "op": "<=",
+     "to": 0.00041
+    },
+    {
+     "certificate_value": 40.173934697653806,
+     "from": 80.0,
+     "metric": "cmrr_db",
+     "op": ">=",
+     "to": 39.0
+    },
+    {
+     "certificate_value": 1.0089212699999999e-06,
+     "from": 1e-06,
+     "metric": "settle",
+     "op": "<=",
+     "to": 1.2e-06
+    }
+   ],
+   "search": {
+    "attempts": [
+     {
+      "dropped": null,
+      "nominal": true,
+      "robust": true,
+      "seed": null
+     }
+    ],
+    "pvt_condition_evals": 302,
+    "seed": 0,
+    "tt_evals": 169
+   },
+   "targets_yaml": "circuit_configs/amp_tcfc.yaml",
+   "template": "ag_tcfc",
+   "topology": "Peng_TCFC_Pin_3",
+   "worst_metrics": {
+    "cmrr_db": 40.173934697653806,
+    "gain_db": 118.85584901314039,
+    "pm": 71.61538787019843,
+    "power": 0.00036269046,
+    "settle": 1.0089212699999999e-06,
+    "ugbw": 1541207.8574778305
+   }
+  }
+ },
+ "upstream": {
+  "commit": "0a9d1390ade361e2b4a2d33181e22367edbb8afc",
+  "license": "BSD-3-Clause",
+  "path": "AnalogGym/Amplifier",
+  "repo": "https://github.com/CODA-Team/AnalogGym"
+ }
+}

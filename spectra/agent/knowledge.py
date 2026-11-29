@@ -65,6 +65,17 @@ Non-inverting unless stated (vout HIGH for high vin).""",
 AND the feedback network). vcm is an ideal 0.9 V reference node you may use as signal ground. vin1/vin2 are driven at DC = 0.9 V
 plus AC. IREF flows from VDD INTO `ibias`. Load CL. Measured: low-frequency signed gains a1 = dvout/dvin1, a2 = dvout/dvin2,
 closed-loop bandwidth, output DC offset from 0.9 V, power; for integrators the unity-gain frequency and slope.""",
+    "analoggym_amp": """Interface (.subckt <AnalogGym topology> gnda vdda vinn vinp vout): FROZEN AnalogGym three-stage
+op-amp (single-ended output). The bias comes from an INTERNAL ideal current source (CURRENT_*_BIAS, a sizing variable)
+into a diode-connected mirror; compensation capacitors/resistors are ideal elements sized by CAPACITOR_*/RESISTOR_*.
+Only the listed parameters change (W/L in um per finger, M = integer multiplier, so total width = W * M * the fixed
+factor written in the netlist). Testbench per condition: VDD on vdda, gnda = 0 V, inputs at VCM = 0.25*VDD (low common
+mode: every AnalogGym input pair is PMOS), load CL on vout. Open-loop gain (at 0.01 Hz), UGBW and phase margin of
+the unity-feedback loop are measured by breaking the loop for AC with a 1 TH inductor / 1 TF capacitor (AC drive into
+vinn). CMRR and PSRR (psrr_db from VDD, psrr_gnd_db from ground) are the 0.1 Hz ratios |Adm|/|Acm| and |Adm|/|Asupply|
+in positive dB. Power = VDD * supply current (includes the bias branch). Slew rate (10-90 % slope) and 1 % settling time
+come from a unity-gain follower driven by a +-step/2 pulse around VCM (worst of rising and falling edges); settling is
+undefined if the output does not follow the step, and pm is undefined (stable = 0) if the follower keeps oscillating.""",
 }
 
 # Topology knowledge cards (shared by ALL LLM methods: SPECTRA and baselines; design intent, trade-offs, analytic models)
@@ -112,6 +123,22 @@ vth_hi increases with Wnf/Wn; vth_lo decreases with Wpf/Wp. Add an output invert
 non-inverting 1+Rf/Rg, summing -Rf/Ri per input, difference Rf/R1 with matched R3/R4. Closed-loop BW ~ GBW*beta.
 Integrator: f_unity = 1/(2 pi R C); add a large resistor across C for a DC operating point. Resistors load the op-amp output:
 keep them >= ~10 kOhm or provide output drive.""",
+    "analoggym_amp": """Topology cards for three-stage amplifiers driving large CL (first-order models; gm, gds per stage):
+[Gain] A0 = gm1/go1 * gm2/go2 * gm3/go3 (100-140 dB possible): raise L (0.5-5 um) on the gain devices and loads of
+ the first two stages; the output stage (gm3) is usually wide/short-ish and carries most of the current.
+[Nested Miller (NMC/NMCNR/NMCF)] GBW = gm1/(2 pi Cm1). Butterworth placement for PM ~60 deg: Cm1 ~ 4*(gm1/gm3)*CL,
+ Cm2 ~ 2*(gm2/gm3)*CL, i.e. gm3 >~ 4*gm1*CL/Cm1. Feedforward (NMCF) or a nulling resistor (NMCNR, Rn ~ 1/gm3)
+ removes the right-half-plane zeros. [SMC] one Miller capacitor across the last two stages plus a feedforward stage.
+[Active-feedback / damping-factor control (AFFC, RAFFC, DFCFC), AC boosting / impedance adapting (ACBC, IAC),
+ transconductance-capacitance feedback (TCFC), RC networks (AZ/AZC/CLIA/DACFC)] small compensation capacitors;
+ the extra gm stage or RC network sets the damping of the non-dominant complex poles: too little damping -> peaking,
+ low PM, long ringing (bad settling) although gain and GBW pass.
+[Slew / settling] SR ~ min(I1/Cm1, I3/CL); settling ~ 4.6/(2 pi GBW) for a well-damped loop, much longer with low PM.
+[Power] total = VDD * (bias branch + all mirrored branches): the netlist multipliers (e.g. m='M*8') scale branch
+ currents from CURRENT_*_BIAS; the output stage current dominates with large CL.
+sky130 tips: pfet |Vth| ~ 1 V and VCM = 0.25*VDD favour PMOS input pairs (keep their tail in saturation at VDD=1.62 V);
+mirrors/current sources gm/Id 6-10 with long L; input pair gm/Id 12-18; CMRR/PSRR improve with high tail/output
+resistance (longer L on tail and loads) and well-matched mirrors.""",
 }
 
 
@@ -178,6 +205,12 @@ _CARD_RULES = {
         ("closed_loop_gain", ("a1", "a2"), (), "closed-loop gain follows resistor ratios", "match the feedback ratio to the requested signed gain"),
         ("closed_loop_bw", ("bw", "f_unity"), (), "closed-loop bandwidth≈GBW·β", "increase op-amp gm or feedback bandwidth"),
         ("offset", ("vout_offset",), (), "input mismatch and bias imbalance shift the DC output", "rebalance matched branches and bias currents"),
+    ],
+    "analoggym_amp": [
+        ("phase_damping", ("pm", "ugbw", "settle"), ("edge-of-saturation",), "PM≈60° needs gm3≳4·gm1·CL/Cm1 (nested Miller); the damping stage sets the complex-pole Q", "raise output-stage gm or Cm1, or retune the damping/feedforward stage"),
+        ("gain_ro", ("gain_db",), (), "A0≈Π(gm_i/go_i) over three stages", "increase L on first- and second-stage gain devices and loads"),
+        ("rejection", ("cmrr_db", "psrr_db", "psrr_gnd_db"), ("triode",), "rejection rises with tail and load output resistance", "lengthen tail/load devices and keep their Vds−Vdsat margin"),
+        ("slew_power", ("slew", "power"), (), "SR≈min(I1/Cm1, I3/CL); power=VDD·Σ branch currents", "trade bias current and mirror multipliers between stages"),
     ],
 }
 

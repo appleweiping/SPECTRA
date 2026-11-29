@@ -288,7 +288,7 @@ class FixedSpectra:
     def _plan_intent(self):
         tpl = T[self.task["sizing"]["template"]]
         try:
-            source = inspect.getsource(tpl["build"])
+            source = tpl.get("source_text") or inspect.getsource(tpl["build"])
         except (OSError, TypeError):
             source = "(builder source unavailable)"
         t = task_texts(self.task)

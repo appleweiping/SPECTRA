@@ -1,0 +1,61 @@
+{
+ "copied": "verbatim, unmodified copies of AnalogGym/Amplifier/{spice_netlist,design_variables}/<topology> for the 16 non-empty netlists and AnalogGym/Amplifier/amp_spice_testbench/TB_Amplifier_{ACDC,Tran}.cir (reference only; spectra/sim/analoggym.py generates its own decks from them with the REPO_ANALYSIS 1.6 caveats fixed)",
+ "excluded": {
+  "Amplifier/perf_extraction_amp.py, RGNN_RL/*": "code is not used (measurements are re-implemented in spectra/sim/analoggym.py)",
+  "PDK/sky130_pdk.zip": "not needed: the repository's own Apache-2.0 SKY130 subset (pdk/sky130) defines the same sky130_fd_pr__{n,p}fet_01v8 subcircuits and corners",
+  "design_variables/{Cascode_Miller_Pin_2,Cascode_Null_Pin_1,Davide_ASMIHF_Pin_3,TwoSt_SMCNR_Pin_2,Qu_LEC_Pin_3}": "no matching non-empty netlist",
+  "spice_netlist/Qu_LEC_Pin_3": "empty upstream file (0 bytes)"
+ },
+ "files": {
+  "LICENSE": "26df535d2169e286f42e66fe216c4d583de613ab1092c7e7672641f5a8ebc99f",
+  "amp_spice_testbench/TB_Amplifier_ACDC.cir": "615ab66f4f19719542323a89bba1520088e8b202693d91768f3f22c49109f804",
+  "amp_spice_testbench/TB_Amplifier_Tran.cir": "b2090da16dae015f99b03c52244446f3ce6bc9e693269f8565a534ddbcd95b3a",
+  "design_variables/Alfio_RAFFC_Pin_3": "59d2673d2e9f8a61dff4cbdb4cddcacfaae91420257dad8741efe13a4cecb8ba",
+  "design_variables/Fan_SMC_Pin_3": "7fd9ddc06c2de4aad44e62e406587ebb4778acfabe4d298624efbafac5b03247",
+  "design_variables/HoiLee_AFFC_Pin_3": "a05db27bea2139a8891eb61e814a9843b14f6a8d0c5f474b435c379f9bdb6d84",
+  "design_variables/Leung_DFCFC1_Pin_3": "270582534c9fae1f362db7544466e3089ae5588f357399a243fb35ca2231ed63",
+  "design_variables/Leung_DFCFC2_Pin_3": "dabbf9e339bcb9398b794c0691d6c416db1ac3e635ebf988ec48bcc2c29229dc",
+  "design_variables/Leung_NMCF_Pin_3": "7f8b3f52dbc831d5a1d0f3b95a44919ddb727422efa811a4c5d00574d653bb93",
+  "design_variables/Leung_NMCNR_Pin_3": "491fe11a6ee684a531dfaa5d4afd1a203ad4bfdf2324fc5365b5f2a3f5ae4453",
+  "design_variables/Peng_ACBC_Pin_3": "8672dda2154e241a34580bf8ef977aacedeeef7a548f32c8864c0439199a2abd",
+  "design_variables/Peng_IAC_Pin_3": "672b25019a750c8ce10d4083fef834d81248a9d4ad626239ec7d08bb5703d25a",
+  "design_variables/Peng_TCFC_Pin_3": "eba4a841cfd2beba3aa50dd2e22759d6bb80315067af35bfc8d7cfbb8af0fb45",
+  "design_variables/Qu2017_AZC_Pin_3": "ba165169285e888ea96ee1744e45eb1bcf249f99c30ee94c5f54a32d3f29482a",
+  "design_variables/Ramos_PFC_Pin_3": "aa3d99fa1ff54e2a7a4c027e662d848c9e286bd7f0d9809a9946162e1351a865",
+  "design_variables/Sau_CFCC_Pin_3": "354e564b449a2a6355503c8a0deef526a2166c4790ca530de088fd6ee75cc341",
+  "design_variables/Song_DACFC_Pin_3": "01405ecd4b0d5a76acf9eaaff12482902481179bbca1a8c4341bc8659bae34c7",
+  "design_variables/Tan_CLIA_Pin_3": "776a53053c8eda0ac0834e824ff76301dd1e66354f0dabf26a749f843b919c5c",
+  "design_variables/Yan_AZ_Pin_3": "d2b603a7ae48f7a822967ee7efca83253645ac8c52938bd349a8181da7bf96f4",
+  "spice_netlist/Alfio_RAFFC_Pin_3": "ee129516fbf882a109ced734c5ace8d55812359e09457d2014bf03f3463e063e",
+  "spice_netlist/Fan_SMC_Pin_3": "1d1558e1cbbc003d83780a46884df1c01ebb4540315875dbec3e4d16d4a13aec",
+  "spice_netlist/HoiLee_AFFC_Pin_3": "1f8dabf2ee2c04f7edd6d45d6fb5fa9ce9d773dc0a82d56a133211586df0ee28",
+  "spice_netlist/Leung_DFCFC1_Pin_3": "a0b7bc59e610611a259f0d18e29f4ad86b5eb11025dd711fb1843bb15dd90892",
+  "spice_netlist/Leung_DFCFC2_Pin_3": "4fbe2f49cac15cfce0f1ac06ac31868d5675d7537309debb658265de4247e73c",
+  "spice_netlist/Leung_NMCF_Pin_3": "491db2935527afdcd7475f58e693733e55a5ae846f06bdb958149049ef351dcc",
+  "spice_netlist/Leung_NMCNR_Pin_3": "fa98dc34a1620368bcc51f754d23513f76cb034eeae6b07f8947fa9d6c13d193",
+  "spice_netlist/Peng_ACBC_Pin_3": "e46b3ffdf2a15de1b1446f08e638184e490fa09b2f9493235183efeb290de503",
+  "spice_netlist/Peng_IAC_Pin_3": "355d7da6d7fe29e2af9fdd5c379b53a09a41d35f2a310dc226365b1983c100e8",
+  "spice_netlist/Peng_TCFC_Pin_3": "1eb808c60917c426e6afa9f69a17322eef4eed604b6a01fb05941af546f78725",
+  "spice_netlist/Qu2017_AZC_Pin_3": "364c7b453ebd9d9f23324d17a60315b980e39f6e4bb7e4cde452badfbfaf98d7",
+  "spice_netlist/Ramos_PFC_Pin_3": "f8eeee71b125c76d4d28597b09bff763a7b0bd6b85b2c4885513137723bad982",
+  "spice_netlist/Sau_CFCC_Pin_3": "00a0d2f63a1cb4a0c89c8f3d05e4bd31bac1adf179fd66071cfd10b81f2dcbdc",
+  "spice_netlist/Song_DACFC_Pin_3": "6bf8535244e8b74276541ec403a6432b8709c581973e03182f1c084479da582a",
+  "spice_netlist/Tan_CLIA_Pin_3": "3a88aaff4d3817e83f94a8a29c5591f13e0cf240431572565312f0d6d75507c4",
+  "spice_netlist/Yan_AZ_Pin_3": "06f2ecc6accdcd5af231b8935a50afce016716de4b7905a41625dffb96de1919"
+ },
+ "name": "AnalogGym amplifier suite (sky130, ngspice)",
+ "schema": "spectra-external-source/v1",
+ "targets_and_ranges": {
+  "commit": "10093e3496ef2c7d06494d91d131b0cc5de6c25b",
+  "files": "circuit_configs/amp_<short>.yaml (PARAM_CLOAD, device ranges, Ib range, performance targets)",
+  "license": "MIT",
+  "repo": "https://github.com/Computing-Intelligent-Decision-Team/AnalogGym-Opt",
+  "use": "numbers transcribed into spectra/sim/analoggym.py::TOPOLOGIES; no file copied"
+ },
+ "upstream": {
+  "commit": "0a9d1390ade361e2b4a2d33181e22367edbb8afc",
+  "license": "BSD-3-Clause (Copyright (c) 2024, CODA-Team); see LICENSE in this directory",
+  "paper": "AnalogGym, ICCAD 2024 (arXiv:2409.08534)",
+  "repo": "https://github.com/CODA-Team/AnalogGym"
+ }
+}

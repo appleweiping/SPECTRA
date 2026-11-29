@@ -6,9 +6,59 @@ optimizer baseline. Units: W, L in um; R in ohm; C in F; ratios dimensionless.
 """
 from __future__ import annotations
 
+import threading
+
 from ..opt.sizing import Var
 
-T = {}
+
+class _TemplateTable(dict):
+    """Template registry.
+
+    The parametric templates of this module are ordinary entries.  External fixed-topology templates
+    (the AnalogGym amplifiers, family ``analoggym_amp``) resolve by name only -- ``T[name]``,
+    ``name in T`` and ``T.get(name)`` -- so iteration and ``len(T)`` keep their historical meaning for
+    scripts that enumerate the native templates (e.g. the paper's template count).
+    """
+
+    def __missing__(self, key):
+        ext = external_templates()
+        if key in ext:
+            return ext[key]
+        raise KeyError(key)
+
+    def __contains__(self, key):
+        return dict.__contains__(self, key) or key in external_templates()
+
+    def get(self, key, default=None):
+        try:
+            return self[key]
+        except KeyError:
+            return default
+
+
+T = _TemplateTable()
+_EXTERNAL = None
+_EXTERNAL_LOCK = threading.Lock()
+
+
+def external_templates():
+    """AnalogGym amplifier templates: {name: {family, vars, build, doc, source_text, external}} (built lazily)."""
+    global _EXTERNAL
+    if _EXTERNAL is not None:
+        return _EXTERNAL
+    with _EXTERNAL_LOCK:
+        if _EXTERNAL is None:
+            from ..sim import analoggym as ag
+            built = {}
+            for topo, cfg in ag.TOPOLOGIES.items():
+                vars_ = [Var(v["name"], v["lo"], v["hi"], v["log"], v["integer"]) for v in ag.variables(topo)]
+                built[ag.template_name(topo)] = {
+                    "family": ag.FAMILY, "vars": vars_, "build": (lambda x, topo=topo: ag.artefact(topo, x)),
+                    "doc": f"AnalogGym three-stage amplifier `{topo}`: {cfg['doc']}; internal ideal bias current, "
+                           f"ideal compensation elements, load {cfg['cl'] * 1e12:g} pF",
+                    "source_text": ag.source_text(topo), "external": {"kind": "analoggym", "topology": topo}}
+            _EXTERNAL = built
+    return _EXTERNAL
 
 
 def reg(name, family, vars_, doc=""):

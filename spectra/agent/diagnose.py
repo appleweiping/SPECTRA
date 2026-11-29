@@ -130,7 +130,7 @@ def root_causes(task, ev, flags, cond=None):
                        f"below threshold, or missing current path).")
         elif r["region"].startswith("subthreshold"):
             hyp.append(f"{d} operates in weak inversion (Vgs<Vth): slow, current-starved; acceptable only if intended.")
-    if fam in ("opamp", "opamp_app", "filter"):
+    if fam in ("opamp", "opamp_app", "filter", "analoggym_amp"):
         vo = m.get("vout_dc")
         if vo is not None and (vo < 0.25 or vo > 1.55):
             hyp.append(f"Output DC level {vo:.3f} V is near a rail: the output stage current sources are unbalanced "

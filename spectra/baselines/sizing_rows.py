@@ -67,7 +67,7 @@ def circuit_context(task, analysis=None):
     name = task["sizing"]["template"]
     tpl = T[name]
     try:
-        source = inspect.getsource(tpl["build"])
+        source = tpl.get("source_text") or inspect.getsource(tpl["build"])
     except (OSError, TypeError):
         source = "(builder source unavailable)"
     t = task_texts(task)
