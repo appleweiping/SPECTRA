@@ -55,3 +55,10 @@
   the worker's checked-out copies after its session moved HEAD mid-run; the worker push now only
   stages its own result directory, its log and the LLM cache, and the lost lines are restored. No
   result cell or code file was affected.
+- 2026-11-29 09:00: interim AnalogGym cells: SPECTRA closed 4 of 25 against 22 of 36 for the AutoSizer-style
+  row. Cause: 17 of the 25 SPECTRA cells fell back to raw search because the sandbox regex rejects the word
+  `input` (an AnalogGym node name) anywhere in a program, comments and strings included; the lifting step
+  failed three times and the intent program was never used. In the held-out matrices this hit 4 of about 450
+  SPECTRA-family cells. Fix: syntax-tree check behind `--sandbox-check ast` (default unchanged, so the
+  pre-registered matrices are unaffected); AnalogGym SPECTRA row re-run as AG_FIX_AST, frozen row kept for
+  the appendix, affected held-out cells re-run as a secondary analysis (PREREGISTRATION.md Addendum B).

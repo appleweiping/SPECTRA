@@ -315,7 +315,12 @@ def main():
                     help="Deliberately run tasks that carry a 'sizing' field without --strict-sizing (end-to-end "
                          "routing and budgets)")
     ap.add_argument("--shard", default="", help="i/n: run only jobs whose index modulo n equals i")
+    ap.add_argument("--sandbox-check", choices=("regex", "ast"), default="regex",
+                    help="how the design-program sandbox finds forbidden constructs (spectra/agent/sandbox_worker.py): "
+                         "'regex' (default; the pre-registered matrices) or 'ast' (syntax tree; no false positives on "
+                         "strings and comments)")
     a = ap.parse_args()
+    os.environ["SPECTRA_SANDBOX_CHECK"] = a.sandbox_check     # inherited by every cell and sandbox subprocess
     tasks = [json.loads(l) for l in open(a.tasks)]
     if a.filter:
         tasks = [t for t in tasks if re.search(a.filter, t["id"])]
@@ -363,6 +368,8 @@ def main():
     run_info = {"code_commit": _git("rev-parse", "HEAD"), "code_dirty": None if dirty is None else bool(dirty),
                 "code_sha256": _code_sha256(), "strict_sizing": a.strict_sizing,
                 "cell_timeout_s": CELL_TIMEOUT_S, "cell_max_rss_mb": CELL_MAX_RSS_MB}
+    if a.sandbox_check != "regex":        # recorded only when it differs from the pre-registered default
+        run_info["sandbox_check"] = a.sandbox_check
 
     def do(job):
         m, tag, t, s, out = job

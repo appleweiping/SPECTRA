@@ -45,6 +45,14 @@ MATRICES = {
     "bb_e2e_opus": dict(exp="H27_BB_E2E", tasks=E2E, seeds="0", model=OPUS, methods="spectra,direct"),
     "bb_ft_sonnet": dict(exp="H27_FIX", tasks=SIZ, seeds="0", model=SONNET, methods="spectra,anaflow,autosizer"),
     "bb_e2e_sonnet": dict(exp="H27_E2E", tasks=E2E, seeds="0", model=SONNET, methods="spectra,direct"),
+    # Third-party transfer suite (AnalogGym testbenches and topologies, added after the freeze); summarized with the
+    # same procedure but kept out of the held-out compute totals, which cover the pre-registered matrices only.
+    # The table's SPECTRA row runs with the syntax-tree sandbox check (AG_FIX_AST, PREREGISTRATION.md Addendum B);
+    # ag_fix_regex is the same comparison with the default-check SPECTRA cells of AG_FIX, for the appendix.
+    "ag_fix": dict(exp="AG_FIX", tasks=str(B / "analoggym_sizing_tasks.jsonl"), seeds="0,1,2", model=SONNET,
+                   methods="spectra:AG_FIX_AST," + FT_ROWS.split(",", 1)[1], transfer=True),
+    "ag_fix_regex": dict(exp="AG_FIX", tasks=str(B / "analoggym_sizing_tasks.jsonl"), methods=FT_ROWS, seeds="0,1,2",
+                         model=SONNET, transfer=True),
 }
 
 
@@ -57,8 +65,9 @@ def verify_units(r):
     return 1 + (len(PVT) if "pvt_pass" in v else 0)
 
 
-def compute_totals():
-    exps = sorted({m["exp"] for m in MATRICES.values()})
+def compute_totals(transfer=False):
+    sel = [m for m in MATRICES.values() if bool(m.get("transfer")) == transfer]
+    exps = sorted({m["exp"] for m in sel} | {x.split(":", 1)[1] for m in sel for x in m["methods"].split(",") if ":" in x})
     cells = calls = tokens = sims = vsims = vjobs = 0
     wall = 0.0
     for exp in exps:
@@ -76,8 +85,9 @@ def compute_totals():
             wall += r.get("wall_seconds") or 0.0
     return dict(experiments=exps, cells=cells, calls=calls, tokens=tokens, sims=sims + vsims, sims_search=sims,
                 sims_verify=vsims, verify_tt_ngspice_jobs=vjobs, wall_hours=wall / 3600,
-                note=f"cells of results/raw/{{{','.join(exps)}}} only (no dev, pilot, Monte Carlo or transfer runs); "
-                     "sims = budget-charged condition units (sims_search) + verifier condition units (sims_verify: "
+                note=f"cells of results/raw/{{{','.join(exps)}}} only ("
+                     + ("the AnalogGym transfer suite; " if transfer else "no dev, pilot, Monte Carlo or transfer runs; ")
+                     + "sims = budget-charged condition units (sims_search) + verifier condition units (sims_verify: "
                      f"1 TT + {len(PVT)} PVT per robust cell, from verify.n_sims); verify_tt_ngspice_jobs = sum of "
                      "verify.n_sims (TT testbench runs; PVT runs are not recorded per job); wall_hours = per-cell "
                      "wall-clock (SPECTRA and its variants batch 4 simulations in parallel, baseline rows simulate one "
@@ -107,6 +117,7 @@ def main():
         print(name, {k: f"{v[0]} cells, closure {v[1]}" for k, v in out[name].items()})
     tot = compute_totals()
     (OUT / "h27_compute_totals.json").write_text(json.dumps(tot, indent=1))
+    (OUT / "ag_compute_totals.json").write_text(json.dumps(compute_totals(transfer=True), indent=1))
     print("totals", tot)
     if incomplete:
         bar = "!" * 100

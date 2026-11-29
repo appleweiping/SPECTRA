@@ -228,6 +228,12 @@ def main():
         main_table(fix, cols, "main_fix.tex", allow_incomplete=inc)
     if e2e:
         main_table(e2e, cols, "main_e2e.tex", allow_incomplete=inc)
+    ag = load("ag_fix")
+    if ag:
+        main_table(ag, cols, "main_gym.tex", allow_incomplete=inc)
+    agr = load("ag_fix_regex")
+    if agr:
+        main_table(agr, cols, "main_gym_regex.tex", allow_incomplete=inc)
     a = load("fixabl_a")
     if a:
         delta_table(a, "ablation.tex", [("closure", "Closure (\\%)"), ("pvt_success", "PVT (\\%)"),
