@@ -360,3 +360,8 @@ amsgen@claude-sonnet-5-5 H-vco-00                           s0 success          
 spectra_min@claude-sonnet-5-5 H-vco-01                           s1 budget_exhausted   tt=True pvt=False calls=1 sims=110 $0.04 758s
 genbo@claude-sonnet-5-5 H-vco-00                           s2 budget_exhausted   tt=True pvt=False calls=12 sims=42 $0.50 1164s
 direct@claude-sonnet-5-5 H-vco-01                           s1 success            tt=True pvt=True calls=5 sims=185 $0.18 1456s
+spectra@claude-sonnet-5-5 H-vco-02                           s0 success            tt=True pvt=True calls=4 sims=66 $0.18 807s
+/usr/local/lib/python3.13/site-packages/cma/s.py:17: UserWarning: Could not import matplotlib.pyplot, therefore ``cma.plot()`` etc. is not available
+  _warnings.warn('Could not import matplotlib.pyplot, therefore'
+spectra@claude-sonnet-5-5 H-vco-01                           s0 budget_exhausted   tt=True pvt=False calls=8 sims=599 $0.28 2623s
+direct@claude-sonnet-5-5 H-vco-02                           s1 success            tt=True pvt=True calls=7 sims=187 $0.26 1780s
