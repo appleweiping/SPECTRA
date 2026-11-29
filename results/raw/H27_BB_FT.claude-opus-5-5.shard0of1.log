@@ -1,0 +1,13 @@
+177 runs to do
+/usr/local/lib/python3.13/site-packages/cma/s.py:17: UserWarning: Could not import matplotlib.pyplot, therefore ``cma.plot()`` etc. is not available
+  _warnings.warn('Could not import matplotlib.pyplot, therefore'
+/usr/local/lib/python3.13/site-packages/cma/s.py:17: UserWarning: Could not import matplotlib.pyplot, therefore ``cma.plot()`` etc. is not available
+  _warnings.warn('Could not import matplotlib.pyplot, therefore'
+spectra@claude-opus-5-5 H-opamp-00                         s0 budget_exhausted   tt=True pvt=False calls=5 sims=297 $0.54 1013s
+/usr/local/lib/python3.13/site-packages/cma/s.py:17: UserWarning: Could not import matplotlib.pyplot, therefore ``cma.plot()`` etc. is not available
+  _warnings.warn('Could not import matplotlib.pyplot, therefore'
+spectra@claude-opus-5-5 H-opamp-01                         s0 budget_exhausted   tt=True pvt=False calls=6 sims=295 $0.70 1476s
+spectra@claude-opus-5-5 H-opamp-02                         s0 success            tt=True pvt=True calls=3 sims=227 $0.24 621s
+anaflow@claude-opus-5-5 H-opamp-02                         s0 success            tt=True pvt=True calls=1 sims=70 $0.09 303s
+anaflow@claude-opus-5-5 H-opamp-00                         s0 budget_exhausted   tt=True pvt=False calls=4 sims=298 $0.30 1792s
+anaflow@claude-opus-5-5 H-opamp-01                         s0 budget_exhausted   tt=True pvt=False calls=3 sims=298 $0.28 1796s
