@@ -12,3 +12,5 @@ artisan@claude-sonnet-5-5 H-opamp-00                         s0 budget_exhausted
 artisan@claude-sonnet-5-5 H-opamp-02                         s0 success            tt=True pvt=True calls=1 sims=199 $0.03 218s
 classical_tpe@claude-sonnet-5-5 H-opamp-02                         s0 budget_exhausted   tt=True pvt=False calls=0 sims=298 $0.00 335s
 glova@claude-sonnet-5-5 H-opamp-02                         s1 success            tt=True pvt=True calls=1 sims=91 $0.03 63s
+classical_cmaes@claude-sonnet-5-5 H-opamp-01                         s1 budget_exhausted   tt=False pvt=False calls=0 sims=300 $0.00 850s
+atlas@claude-sonnet-5-5 H-amp-00                           s0 budget_exhausted   tt=True pvt=False calls=0 sims=298 $0.00 54s
