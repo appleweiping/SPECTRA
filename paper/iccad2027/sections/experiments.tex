@@ -20,7 +20,7 @@ This comparison tests, track by track, whether \sys closes more held-out tasks t
 
 \subsection{Ablation Study}
 \label{sec:ablation}
-The ablations remove or replace one mechanism at a time to measure what each contributes on the held-out suite (Table~\ref{tab:ablation}). On the fixed-topology track (seeds 0 and 1) the arms are: no intent (the model proposes raw values and the same search runs in the raw box), no diagnosis (shortfall table only), no knowledge cards, no trust-region refinement (model revisions with random local probes) and no raw polish. On the \NHeldRobust{} robust tasks, with the same seeds, the corner arms are: no guard band, random verification order, no forecast (no guard band and prior order), three fixed corners (TT, SS/$125^\circ$C and FF/$-40^\circ$C at 1.8\,V, never promoted) with oracle acceptance, and the full grid for every candidate. End-to-end arms (seed 0) remove intent, diagnosis, refinement or cards, or replace corner exchange with our earlier adaptive loop that verifies on the full grid and adds the two worst conditions per round. Each arm is paired with the same seeds of the main-matrix \sys cells.
+The ablations remove or replace one mechanism at a time to measure what each contributes on the held-out suite (Table~\ref{tab:ablation}). On the fixed-topology track (seeds 0 and 1 as pre-registered, extended to seed 2 in Addendum~D) the arms are: no intent (the model proposes raw values and the same search runs in the raw box), no diagnosis (shortfall table only), no knowledge cards, no trust-region refinement (model revisions with random local probes) and no raw polish. On the \NHeldRobust{} robust tasks, with the same seeds, the corner arms are: no guard band, random verification order, no forecast (no guard band and prior order), three fixed corners (TT, SS/$125^\circ$C and FF/$-40^\circ$C at 1.8\,V, never promoted) with oracle acceptance, and the full grid for every candidate. End-to-end arms (seed 0) remove intent, diagnosis, refinement or cards, or replace corner exchange with our earlier adaptive loop that verifies on the full grid and adds the two worst conditions per round. Each arm is paired with the same seeds of the main-matrix \sys cells.
 
 \begin{table}[t]
 \centering
@@ -58,10 +58,10 @@ The ablations remove or replace one mechanism at a time to measure what each con
 \textbf{Backbone.} To see whether the result depends on the language model (Table~\ref{tab:transfer}), we re-run \sys, the AnaFlow-style and AutoSizer-style rows (fixed topology) and \sys and the AnalogCoder-style generator (end to end) with \texttt{claude-haiku-5-5} and \texttt{claude-opus-5-5} on seed 0.
 \resultsnote{backbone text (macros \texttt{\textbackslash Bb*})}
 
-\textbf{AnalogGym transfer.} Third-party topologies and testbenches, turned into tasks only after the method freeze, test transfer (Table~\ref{tab:transfer}). All ten fixed-topology rows run the AnalogGym suite with seeds 0--2 under the same budget and corner protocol.
+\textbf{AnalogGym transfer.} Third-party topologies, turned into tasks with derived testbenches and certified targets only after the method freeze, test transfer (Table~\ref{tab:transfer}). All ten fixed-topology rows run the AnalogGym suite with seeds 0--2 under the same budget and corner protocol; \sys runs with the syntax-tree sandbox check, next to its default-check row.
 \resultsnote{AnalogGym transfer text}
 
 \subsection{Qualitative Example and Limitations}
 \label{sec:qual}
-A traced run shows how diagnosis, repair and corner exchange interact on one robust task, and the failure cases show where the method stops working; all unfavourable results are in \appref{app:results} and the limitations in \appref{app:limitations}.
-\resultsnote{qualitative trace of one robust held-out run and the dominant failure modes; unfavourable results are reported in full in the appendix}
+A traced run shows how diagnosis, repair and corner exchange interact on one robust task, and the failure cases show where the method stops working. Every pre-registered endpoint is reported in this section whatever its outcome; per-family breakdowns and secondary unfavourable results are collected in \appref{app:results}, and \appref{app:limitations} states the limitations.
+\resultsnote{qualitative trace of one robust held-out run and the dominant failure modes; secondary unfavourable results are collected in the appendix}

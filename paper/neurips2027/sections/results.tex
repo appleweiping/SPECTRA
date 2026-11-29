@@ -2,9 +2,10 @@
 \label{sec:results}
 % SKELETON ONLY. Results text is written after the held-out matrices finish (H27_FIX, H27_E2E, H27_FIXABL_A,
 % H27_FIXABL_P, H27_E2EABL, H27_BB, AG_FIX) from the pre-registered tests in scripts/aggregate_c27.py.
-% Every number must be a macro from paper/shared/c27_numbers.tex; unfavourable results go to the appendix.
+% Every number must be a macro from paper/shared/c27_numbers.tex. Every pre-registered endpoint is reported in the
+% main text whatever its outcome; per-family breakdowns and secondary unfavourable results go to the appendix.
 
-This section reports the pre-registered study of Section~\ref{sec:harness} on \benchH and the AnalogGym suite.
+This section reports the pre-registered study of Section~\ref{sec:harness} on \benchH and the AnalogGym suite. Every pre-registered endpoint is reported here whatever its outcome; per-family breakdowns and secondary unfavourable results are collected in the appendix.
 
 \subsection{Main comparison}
 \label{sec:res-main}
@@ -30,5 +31,6 @@ These runs test whether the benchmark separates the components of the reference 
 
 \subsection{Transfer to AnalogGym}
 \label{sec:res-transfer}
-This experiment tests whether the conclusions hold on third-party topologies and testbenches that did not exist when the reference agent was frozen.
-% PENDING: closure and PVT success of the ten fixed-topology rows on the AnalogGym suite (AG_FIX).
+This experiment tests whether the conclusions hold on third-party topologies, with tasks, targets and certificates built after the reference agent was frozen; development-time pilots had used \NGymPilotTopologies{} of these topologies (Section~\ref{sec:gym}).
+% PENDING: closure and PVT success of the ten fixed-topology rows on the AnalogGym suite (AG_FIX; the reference agent's row
+% from AG_FIX_AST with the syntax-tree sandbox check, its default-check AG_FIX row next to it in the same table).

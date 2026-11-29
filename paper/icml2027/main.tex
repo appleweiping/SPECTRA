@@ -63,7 +63,7 @@
 \input{sections/conclusion}
 
 \section*{AI Use Statement}
-Language models are part of the method studied in this paper. Every language-model row in the experiments, ours included, calls \texttt{claude-sonnet-5-5} under the budgets of Section~\ref{sec:setup}; the ATLAS-style, TPE and CMA-ES rows make no model calls, and the backbone study also uses \texttt{claude-haiku-5-5} and \texttt{claude-opus-5-5}. The authors also used LLM-based coding and writing assistants to implement experiment scripts and to edit the manuscript. The authors checked all code, results and text and take full responsibility for the content.
+Language models are part of the method studied in this paper. Every language-model row in the experiments, ours included, calls \texttt{claude-sonnet-5-5} under the budgets of Section~\ref{sec:setup}; the ATLAS-style, TPE and CMA-ES rows make no model calls, and the backbone study also uses \texttt{claude-haiku-5-5} and \texttt{claude-opus-5-5}. LLM coding agents also implemented much of the code, including the task generator, the evaluation harness and the baseline re-implementations, and were used to review the study design and to edit the manuscript, under the authors' supervision. The authors checked all code, results and text and take full responsibility for the content.
 
 \section*{Impact Statement}
 This paper presents work whose goal is to advance machine learning for engineering design automation. Cheaper analog design exploration could make custom circuits accessible to small groups and to teaching. All results are pre-layout simulations on an open process. Designs produced by such agents still need foundry sign-off before fabrication, and presenting a simulation-only closure as silicon-ready would be a misuse of the results.
