@@ -37,3 +37,4 @@ ado_llm@claude-sonnet-5-5 H-filter-04                        s0 budget_exhausted
 ado_llm@claude-sonnet-5-5 H-opamp_app-04                     s0 success            tt=True pvt=None calls=3 sims=122 $0.06 156s
 atlas@claude-sonnet-5-5 H-opamp_app-04                     s2 budget_exhausted   tt=False pvt=None calls=0 sims=300 $0.00 161s
 artisan@claude-sonnet-5-5 H-opamp_app-04                     s1 budget_exhausted   tt=False pvt=None calls=5 sims=300 $0.10 216s
+run_bench pass 1 exited with code 0
