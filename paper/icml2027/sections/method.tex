@@ -1,49 +1,107 @@
 \section{Method}
 \label{sec:method}
 
-\subsection{Problem: budgeted robust design with program actions}
+\subsection{Task Definition and Overview}
 \label{sec:problem}
-A task specifies constraints $\mathcal{S}=\{(s,\circ_s,\tau_s)\}$ on simulated metrics and a finite scenario set $\mathcal{C}$ (here 45 process--temperature--supply conditions, or the single typical condition for nominal tasks). A simulator maps a netlist $N$ and a scenario $c$ to metrics $m_{s,c}(N)$; each call costs one unit, and an agent may spend at most $B_{\mathrm{sim}}$ units and $B_{\mathrm{LLM}}$ language-model calls. With normalized shortfalls $v_s\ge 0$ (decade gap for scale quantities, relative gap otherwise, capped at 2), the goal is
+\textbf{Task.} A task gives a natural-language specification with a port interface and testbench constants, a constraint set $\mathcal{S}=\{(s,\circ_s,\tau_s)\}$ with $\circ_s\in\{\ge,\le,\text{range}\}$, and a finite scenario set $\mathcal{C}$: the typical condition (TT process, $27^\circ$C, 1.8\,V) for nominal tasks, or the 45 conditions $\{\mathrm{TT,FF,SS,SF,FS}\}\times\{-40,27,125^\circ\mathrm{C}\}\times\{1.62,1.80,1.98\,\mathrm{V}\}$ for robust tasks. In the fixed-topology view the task also supplies a parametric netlist $N(\mathbf{w})$ whose raw variables $\mathbf{w}$ (widths, lengths, passives, mirror ratios) lie in a box $\mathcal{W}$. The agent returns a SKY130 netlist $N$. A deterministic simulator returns metrics $m_{s,c}(N)$; simulating one candidate's testbench suite at one scenario costs one unit, and a run may spend $B_{\mathrm{sim}}$ units and $B_{\mathrm{LLM}}$ model calls. The normalized shortfall $v_s(m)\ge 0$ is the decade gap $\log_{10}(\tau_s/m)$ for scale quantities such as bandwidth or power, the gap relative to $|\tau_s|$ for linear and decibel quantities, and the distance relative to the window width for range targets, each capped at 2. The violation on a subset $C\subseteq\mathcal{C}$ is
 \begin{equation}
-\text{find } N \text{ such that } V_{\mathcal{C}}(N)=\max_{c\in\mathcal{C}}\sum_{s}v_s\big(m_{s,c}(N)\big)=0 .
+V_{C}(N)=\max_{c\in C}\;\sum_{s\in\mathcal{S}} v_s\big(m_{s,c}(N)\big),
 \label{eq:goal}
 \end{equation}
-Equation~\eqref{eq:goal} is a robust constraint-satisfaction problem with an expensive black-box oracle and a finite scenario index. Two design choices decide how hard it is in practice: \emph{what the agent outputs} and \emph{which scenarios it pays to simulate}.
+and the goal is a netlist with $V_{\mathcal{C}}(N)=0$ found within both budgets. An independent verifier re-simulates the returned netlist on $\mathcal{C}$ outside the budget, and only its verdict counts.
 
-\textbf{Program actions.} Instead of a netlist or a vector of device widths, the agent outputs a program $P=(\Theta,f_P)$: a box $\Theta\subset\mathbb{R}^d$ of interpretable intent variables (inversion level $g_m/I_D$, channel length, branch currents, compensation ratios) with $d$ typically 3--12, and a deterministic map $f_P:\Theta\to\mathcal{N}$ that builds a netlist by querying device lookup tables. $f_P$ also returns predicted metrics $\hat m(\theta)$. The search then runs over $\theta\in\Theta$, and every candidate is produced by re-executing $f_P$, so structural relations written in the program (matched pairs, current mirrors whose ratios equal the current budget, compensation resistors that track a transconductance) hold for every point the optimizer visits. On a frozen schematic $N(\mathbf{w})$ with raw variables $\mathbf{w}\in\mathcal{W}$, the program is a lifting $f_P:\Theta\to\mathcal{W}$ instead.
+\textbf{Program actions.} The agent outputs neither $N$ nor $\mathbf{w}$ but a program $P=(\Theta_P,f_P)$: a box $\Theta_P\subset\mathbb{R}^d$ of interpretable intent variables and a deterministic map
+\begin{equation}
+f_P:\ \theta\in\Theta_P\ \longmapsto\ \big(N_\theta,\ \hat m(\theta)\big)
+\label{eq:program}
+\end{equation}
+that builds a netlist through device lookup tables and predicts every specified metric. In the fixed-topology view $f_P$ returns raw values $\mathbf{w}(\theta)\in\mathcal{W}$ and $N_\theta=N(\mathbf{w}(\theta))$. The problem thus has two levels: the language model chooses the search space $(\Theta_P,f_P)$, and a numerical optimizer searches $\theta$ inside it. Because every candidate comes from re-executing $f_P$, relations written in the program hold at every point the optimizer visits.
 
-\subsection{The agent loop}
-\label{sec:loop}
-\textsc{SPECTRA} alternates two kinds of steps. A \emph{model step} (one LLM call) receives the task, the current program and a structured diagnosis, and returns either a new program (\textsc{Edit}) or a revised parameter box and incumbent (\textsc{Refine}). A \emph{search step} (no LLM call) spends simulation units on $\theta$: a global Tree-structured Parzen Estimator stage when the incumbent is far from feasibility, otherwise trust-region CMA-ES around the incumbent. An \textsc{Edit} is kept only if a short global trial of the new program beats the old incumbent, which makes structural moves monotone in the search objective. The diagnosis has four deterministic channels: per-constraint shortfalls, operating-region margins of every transistor, discrepancies between $\hat m$ and simulation, and an attribution of the objective to intent variables obtained by least squares over the candidates already simulated (no extra cost).
+\textbf{Overview.} A run alternates \emph{model steps} (one call each), which write or revise the program, and \emph{search steps} (no call), which spend simulation units on $\theta$ (\cref{fig:framework,alg:spectra}). \Cref{sec:intent,sec:lut,sec:eval,sec:diag,sec:repair,sec:cx} follow the modules of \cref{fig:framework}; \cref{sec:budget} states what is fixed, searched and charged.
 
-\subsection{Risk-ordered corner exchange}
+\subsection{Design-Intent Program}
+\label{sec:intent}
+The model writes a short Python program with a dictionary \texttt{PARAMS} of intent variables, each with an initial value and bounds, and one function. End to end, \texttt{design(p, lut, spec)} emits a netlist, so one program encodes topology, bias network and sizing equations, and the prompt asks for 3--12 intent variables. On a frozen topology, \texttt{lift(p, lut, spec)} sets every template variable from 3--8 intent variables, for example an input-pair width from its $g_m/I_D$ and half the tail current, a mirror ratio from the ratio of branch currents, or filter capacitors from $(f_0,Q)$. Both forms return the predictions $\hat m(\theta)$ in the specification's metric names. The first call receives the specification, the interface or template source with its bounds, the testbench constants, a one-page process sheet and retrieved family knowledge cards. The optimizer searches the box rescaled to the unit cube, logarithmically for variables whose range spans more than a factor of four. A program that fails to execute is returned to the model with its error; on the fixed topology, a program that still fails after two fixes is replaced by search over the raw variables.
+
+\subsection{gm/Id LUT Sizing + ERC}
+\label{sec:lut}
+The call \texttt{lut.size}(type, $g_m/I_D$, $L$, $I_D$, $V_{DS}$, $V_{SB}$) interpolates BSIM4 tables of the SKY130 1.8\,V devices, characterized once for five process corners and three temperatures on a grid of 11 lengths, 10 drain--source, 5 source--bulk and 181 gate--source voltages. It solves $g_m/I_D(V_{GS})$ for the requested value on the branch above the $g_m/I_D$ peak and returns
+\begin{equation}
+W=W_{\mathrm{ref}}\,I_D\,\big/\,I_{D,\mathrm{ref}}\big(V_{GS}^{\star};L,V_{DS},V_{SB}\big)
+\label{eq:lut}
+\end{equation}
+together with $V_{GS}$, $V_{th}$, $V_{dsat}$, $g_m$, $g_{ds}$, the capacitances and $f_T$; \texttt{lut.at(corner, temp)} gives the same interface at another corner. Programs run in a separate process with whitelisted built-ins, no imports and a 60\,s timeout. A static electrical-rule check then rejects dangling nodes, nodes without a DC path, illegal bulk ties and out-of-range geometry; such failures go back to the model with the message and cost no simulation units.
+
+\subsection{SPICE Evaluation}
+\label{sec:eval}
+A legal candidate is compiled to a SKY130 subcircuit and simulated with ngspice on its family's testbench suite (for an op-amp: DC, AC, noise and transient analyses) at each scenario of the active set $A$ (\cref{sec:cx}), which for nominal tasks is the typical condition alone. Each scenario costs one unit and, on robust tasks, updates the scenario model.
+
+\begin{algorithm}[t]
+\caption{One \sys run, fixed-topology view}
+\label{alg:spectra}
+\small
+\begin{algorithmic}[1]
+\STATE $P\leftarrow$ model(specification, template, cards); $A\leftarrow\{c_{\mathrm{TT}}\}$
+\WHILE{simulation units remain}
+  \STATE run a tranche of TPE or trust-region CMA-ES on $J_A$ over $\Theta_P$; refit \eqref{eq:shift} after every simulation
+  \IF{a candidate $\theta$ has $V_A(\theta)=0$}
+    \STATE simulate $\mathcal{C}\setminus A$ in decreasing $\hat V_c(\theta)$, $b$ at a time, until a batch fails
+    \STATE \textbf{if} no batch failed \textbf{then return} $N_\theta$
+    \STATE add the failing scenarios to $A$; evict the lowest forecast if $|A|>6$
+  \ENDIF
+  \STATE $a\leftarrow$ model($P$, diagnosis of incumbent, cards, trace)
+  \STATE \textbf{if} $a=$\,\textsc{Edit}$(P')$ and a TPE trial of $P'$ beats the incumbent \textbf{then} $P\leftarrow P'$
+  \STATE \textbf{if} $a=$\,\textsc{Refine} \textbf{then} move the bounds or incumbent of $\Theta_P$
+\ENDWHILE
+\STATE \textbf{return} the best candidate (typical pass first, then score)
+\end{algorithmic}
+\end{algorithm}
+
+\subsection{Four-Channel Diagnosis}
+\label{sec:diag}
+A deterministic diagnosis turns the incumbent's simulation into four channels of evidence, with no model call. (i)~\emph{Shortfalls}: target, simulated value, prediction and $v_s$ for every constraint. (ii)~\emph{Operating regions}: each transistor at the typical operating point is classified as saturated, edge-of-saturation ($V_{DS}-V_{dsat}<50$\,mV), triode, subthreshold or off, with its margin, $g_m/I_D$ and $g_m/g_{ds}$. (iii)~\emph{Prediction error}: metrics where $\hat m$ deviates from simulation by more than 25\% (6\,dB for gains, $10^\circ$ for phase margin), which locates errors in the program's own circuit equations. (iv)~\emph{Knob attribution}: intent variables ranked by their effect on the objective. On the fixed topology this is a least-squares slope of the search objective over all candidates already simulated with the current program, at no extra cost; end to end it comes from charged one-sided finite differences ($+10\%$) of the failing constraints on up to eight variables. Seventeen rules link flagged devices to failing constraints, for example a rail-pinned output to unbalanced second-stage currents. Robust tasks add the failing active conditions; the fixed topology adds the template variables that the program pushed outside their bounds.
+
+\subsection{Hierarchical Repair}
+\label{sec:repair}
+\textbf{Model step.} After every search tranche the model reads the program, the diagnosis, retrieved knowledge cards, the last six trace lines and the remaining budget, and returns one action. \textsc{Edit} supplies a complete new program: another topology, bias network, current budget or parameterization. \textsc{Refine} keeps the program and may move its bounds or its incumbent. End to end, the model may also declare the task infeasible. On the fixed topology an \textsc{Edit} must execute and set every template variable; it then gets a TPE trial of at most $\min(8|A|,R/4)$ units, with $R$ the remaining units, and replaces the old program only if it improves on the incumbent. Otherwise program and incumbent are restored, so a structural step never discards a better design.
+
+\textbf{Search step.} On the fixed topology the first tranche, and any tranche after a stall far from feasibility, runs multivariate TPE~\cite{bergstra2011tpe,akiba2019optuna} over the whole box with the incumbent enqueued. Other tranches run CMA-ES~\cite{hansen2016cma} in a box trust region around the incumbent that grows after an improvement and shrinks after a stall (schedule in \cref{tab:app-hparams}). Far from feasibility the capped shortfalls are flat, so the search score adds $\tfrac14\max_c\sum_s\log(1+(\tilde v_{s,c}-2)_+)$, with $\tilde v$ the uncapped shortfall; pass and fail always use \eqref{eq:goal}. After two tranches without improvement, or when a quarter of the budget is left, search moves to the raw box $\mathcal{W}$ around the lifted incumbent, so that small asymmetric corrections stay reachable. End to end, \textsc{Refine} runs trust-region CMA-ES over the attributed variables (at most four; all when none is named), after axis probes along their attributed directions, and on nominal tasks a diagnosis-guided step on those variables is tried before each model call and kept only if the violation drops.
+
+\subsection{Risk-Ordered Corner Exchange}
 \label{sec:cx}
-Simulating all of $\mathcal{C}$ for each candidate multiplies the cost of search by $|\mathcal{C}|$. We instead maintain an active set $A\subseteq\mathcal{C}$, starting from the typical condition, and treat the remaining scenarios as lazily generated constraints.
+Simulating all of $\mathcal{C}$ for each candidate multiplies the cost of search by $|\mathcal{C}|$. We keep an active set $A\subseteq\mathcal{C}$, initialized to the typical condition and capped at six, and treat the other scenarios as lazily generated constraints. On the fixed topology the active set governs search from the first tranche; end to end, exchange starts once a design passes the typical condition.
 
-\textbf{Main-effects scenario model.} Write $g_s$ for the transform in which $v_s$ is linear. For scenario $c$ with process $p(c)$, temperature $t(c)$ and supply $u(c)$ we model the shift relative to the typical condition as
+\textbf{Main-effects scenario model.} Let $g_s$ be the transform in which $v_s$ is linear ($\log_{10}$ for scale quantities). For a scenario $c$ with process $p(c)$, temperature $t(c)$ and supply $u(c)$, we model the shift from the typical condition as
 \begin{equation}
 g_s(m_{s,c})-g_s(m_{s,\mathrm{TT}})=\alpha_{s,p(c)}+\beta_{s,t(c)}+\gamma_{s,u(c)}+\varepsilon ,
 \label{eq:shift}
 \end{equation}
-eight coefficients per constraint, fitted by ridge regression to every non-typical scenario simulated so far in the run. Given a typical-condition measurement, Eq.~\eqref{eq:shift} yields a forecast $\hat V_c$ for every scenario.
+with the typical levels as reference, which leaves eight coefficients per constraint. Ridge regression ($\lambda_{\mathrm{r}}=0.3$) fits them to every non-typical scenario simulated so far in the run, across all candidates, and is refitted after each new simulation. A candidate's typical-condition metrics and \eqref{eq:shift} give a forecast $\hat V_c(\theta)$ for every scenario.
 
-\textbf{Search objective.} A candidate is simulated on $A$ only and scored by $J_A(\theta)=\max\big(\max_{c\in A}V_{\{c\}}(\theta),\,\lambda\max_{c\notin A}\hat V_c(\theta)\big)$ with $\lambda=0.7$; the forecast term penalizes thin margins on scenarios that have not been simulated.
+\textbf{Restricted objective with guard band.} A candidate is simulated on $A$ only and scored by
+\begin{equation}
+J_A(\theta)=\max\Big\{\max_{c\in A}V_{\{c\}}(\theta),\ \lambda\max_{c\notin A}\hat V_c(\theta)\Big\}.
+\label{eq:restricted}
+\end{equation}
+The forecast term is a learned guard band: a candidate with a thin typical margin on a metric that degrades at low supply is penalized before that scenario is ever simulated. We use $\lambda=0.7$, so a simulated failure ranks above an equally large forecast one.
 
-\textbf{Separation oracle.} A candidate with $V_A=0$ is simulated on $\mathcal{C}\setminus A$ in decreasing order of $\hat V_c$, in batches of $b=4$, stopping at the first batch that contains a violation; the violated scenarios join $A$ (capacity 6, lowest-forecast member evicted).
+\textbf{Separation oracle.} A candidate with $V_A(\theta)=0$ is simulated on $\mathcal{C}\setminus A$ in decreasing order of $\hat V_c$, in batches of $b=4$, and the oracle stops at the first batch that contains a violation. Before the first fit the order is a fixed prior (low supply first, then slow and skewed process corners, then temperature extremes). Violated scenarios join $A$; when $A$ is full, the member with the lowest forecast leaves and the typical condition stays. Every verification simulation is charged and refits the model.
 
 \begin{proposition}[Oracle cost]
 \label{prop:cost}
-Let a candidate violate a nonempty set $F$ of the $n$ unsimulated scenarios and let $r_\pi=\min_{c\in F}\mathrm{rank}_\pi(c)$ under order $\pi$. The oracle simulates $b\lceil r_\pi/b\rceil\le r_\pi+b-1$ scenarios before rejecting it, and exactly $n$ before accepting a feasible candidate. If $\pi$ is a uniformly random order, $\mathbb{E}[r_\pi]=(n+1)/(|F|+1)$.
+Let a candidate violate a nonempty set $F$ of the $n$ scenarios it has not been simulated on, and let $r_\pi=\min_{c\in F}\mathrm{rank}_\pi(c)$ under the oracle's order $\pi$. The oracle simulates at most $b\lceil r_\pi/b\rceil\le r_\pi+b-1$ scenarios before rejecting the candidate and exactly $n$ before accepting a feasible one. If $\pi$ is a uniformly random order, $\mathbb{E}[r_\pi]=(n+1)/(|F|+1)$.
 \end{proposition}
 
-The proof is in Appendix~\ref{app:proofs}. A random order already cuts the expected cost of a rejection by about a factor $|F|+1$ relative to a full sweep; an order that places a violated scenario early does better, and Section~\ref{sec:analysis} measures $r_\pi$ for forecast, prior and random orders.
+The proof is in \cref{app:proofs}. A random order already divides the expected cost of a rejection by about $|F|+1$ relative to a full sweep; a forecast that ranks a violated scenario first makes it cost one batch. \Cref{sec:analysis} measures $r_\pi$ for forecast, prior and random orders.
 
 \begin{proposition}[Finite termination]
 \label{prop:term}
-Suppose the active set is uncapped and $\lambda=0$, and the inner search returns a $\theta$ with $V_A(\theta)=0$ whenever one exists in $\Theta$. Then after at most $|\mathcal{C}|-1$ rejections the loop either returns a $\theta$ with $V_{\mathcal{C}}(\theta)=0$ or certifies that no $\theta\in\Theta$ satisfies the current active set, hence none satisfies $\mathcal{C}$.
+Suppose the active set is uncapped, $\lambda=0$, and the inner search returns a $\theta$ with $V_A(\theta)=0$ whenever one exists in $\Theta_P$. Then after at most $|\mathcal{C}|-1$ rejections the loop either returns a $\theta$ with $V_{\mathcal{C}}(\theta)=0$ or certifies that no $\theta\in\Theta_P$ satisfies the current active set, hence none satisfies $\mathcal{C}$.
 \end{proposition}
 
-This is the classical exchange argument for semi-infinite programs~\cite{blankenship1976infinitely,hettich1993semi} restricted to a finite index set. The practical algorithm departs from its assumptions (capped $A$, $\lambda>0$, approximate inner search, a hard budget), so we use the proposition only as a sanity check of the design and evaluate the algorithm empirically.
+This is the classical exchange argument for semi-infinite programs~\cite{blankenship1976infinitely,hettich1993semi} on a finite index set. The practical loop relaxes each assumption (capped $A$, $\lambda>0$, approximate search, a hard budget); the proposition fixes what the loop does in the ideal case, and the experiments measure the practical one.
 
-\subsection{Budget accounting}
-No component is trained offline. Every simulated scenario, including finite differences and verification batches, is charged to $B_{\mathrm{sim}}$; every model request to $B_{\mathrm{LLM}}$. Lookup tables are characterized once per process and are not charged. The returned design is re-simulated by an independent verifier outside the budget.
+
+\subsection{Objective, Budget and Inference}
+\label{sec:budget}
+\sys is training-free. Fixed before any run: the language model, prompts, knowledge cards, lookup tables and all hyperparameters, frozen before the held-out suite was generated (\cref{tab:app-hparams}). Searched within a run: programs (by the model), their parameters (by TPE and CMA-ES under the score $J_A$ plus shaping) and the active set (by the oracle). The only fitted model is \eqref{eq:shift}, refitted online from the run's own simulations. Every simulated scenario, whether from search, an edit trial, a finite difference or a verification batch, is charged to $B_{\mathrm{sim}}$, and every model request to $B_{\mathrm{LLM}}$; parse and rule-check failures are refunded, and lookup-table queries cost nothing. The run returns the first candidate the oracle accepts (first typical pass on nominal tasks) as the \emph{Verified Netlist}; when the budget ends first, it returns the best candidate found, which the independent verifier then judges like any other.

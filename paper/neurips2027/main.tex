@@ -17,12 +17,24 @@
 \usepackage{multirow}
 \usepackage{enumitem}
 \usepackage{xspace}
+\usepackage{tikz}
+\usetikzlibrary{positioning,arrows.meta,fit,calc}
 
 \input{../shared/c27_numbers}
+% Macros that scripts/c27_numbers.py does not emit yet. Each renders as a visible placeholder until the
+% generated file defines it (\providecommand never overrides a macro defined in c27_numbers.tex).
+% TODO-MACRO: NGymTasks, number of AnalogGym transfer tasks (31)
+% TODO-MACRO: NGymTopologies, number of AnalogGym amplifier topologies (16)
+% TODO-MACRO: NGymRobust, number of robust AnalogGym transfer tasks (15)
+\providecommand{\NGymTasks}{\textbf{??}}
+\providecommand{\NGymTopologies}{\textbf{??}}
+\providecommand{\NGymRobust}{\textbf{??}}
+
 \newcommand{\sys}{\textsc{SPECTRA}\xspace}
 \newcommand{\bench}{\textsc{SPECTRA-Bench}\xspace}
+\newcommand{\benchH}{\textsc{SPECTRA-Bench-H}\xspace}
 
-\title{SPECTRA-Bench: Certified Natural-Language Benchmarks for\\PVT-Robust Transistor-Level Analog Synthesis}
+\title{SPECTRA-Bench: A Certified Benchmark for Specification-to-PVT-Closed Transistor-Level Analog Synthesis}
 
 \author{Anonymous Author(s)}
 
@@ -46,6 +58,7 @@
 \appendix
 \input{sections/appendix}
 
+\newpage
 \input{checklist_filled}
 
 \end{document}

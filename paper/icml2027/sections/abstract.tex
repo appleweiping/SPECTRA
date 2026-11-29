@@ -1,1 +1,6 @@
-% placeholder until results
+Language-model agents that design inside a simulator loop meet two hard limits in analog circuits: each candidate costs SPICE simulations under a fixed budget, and a robust design must meet every target on all 45 process, temperature and supply conditions.
+Current LLM sizing agents search raw device sizes, where moves break matching and bias relations, and either ignore these conditions or simulate all of them per candidate, while general program-search methods assume thousands of cheap evaluations.
+We present \sys, a training-free agent whose action is an executable $g_m/I_D$ design-intent program: lookup tables turn a few physical parameters into SKY130 geometry, and a numerical optimizer searches those parameters by re-executing the program.
+A four-channel diagnosis turns each failure into shortfalls, operating-region margins, prediction errors and knob attributions, from which the model rewrites the program or moves its search box.
+Risk-ordered corner exchange generates conditions lazily: a main-effects scenario model fitted during the run forecasts the unsimulated ones, penalizes thin forecast margins and orders an early-exit verification oracle.
+On \NHeld{} certified tasks generated after the method was frozen, with 12 model calls and 300 simulations per run (600 for robust end-to-end tasks), \sys closes \FixSpectraClosure{} of fixed-topology runs against \FixBestBaselineClosure{} for the strongest of nine baselines, and \EteSpectraClosure{} end to end against \EteBestBaselineClosure{}.
