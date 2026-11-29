@@ -177,3 +177,17 @@ anaflow@claude-sonnet-5-5 ag-azc-pvt                         s0 budget_exhausted
 /usr/local/lib/python3.13/site-packages/cma/s.py:17: UserWarning: Could not import matplotlib.pyplot, therefore ``cma.plot()`` etc. is not available
   _warnings.warn('Could not import matplotlib.pyplot, therefore'
 classical_cmaes@claude-sonnet-5-5 ag-cfcc                            s0 budget_exhausted   tt=False pvt=None calls=0 sims=300 $0.00 4332s
+glova@claude-sonnet-5-5 ag-cfcc                            s2 success            tt=True pvt=None calls=1 sims=219 $0.05 2849s
+analogcoder@claude-sonnet-5-5 ag-cfcc-pvt                        s2 success            tt=True pvt=True calls=1 sims=45 $0.06 183s
+anaflow@claude-sonnet-5-5 ag-cfcc                            s0 budget_exhausted   tt=False pvt=None calls=9 sims=300 $0.33 5473s
+glova@claude-sonnet-5-5 ag-azc-pvt                         s2 budget_exhausted   tt=True pvt=False calls=1 sims=300 $0.06 6903s
+/usr/local/lib/python3.13/site-packages/cma/s.py:17: UserWarning: Could not import matplotlib.pyplot, therefore ``cma.plot()`` etc. is not available
+  _warnings.warn('Could not import matplotlib.pyplot, therefore'
+glova@claude-sonnet-5-5 ag-cfcc-pvt                        s2 budget_exhausted   tt=True pvt=False calls=1 sims=297 $0.05 1368s
+anaflow@claude-sonnet-5-5 ag-dacfc                           s0 success            tt=True pvt=None calls=3 sims=98 $0.22 1210s
+autosizer@claude-sonnet-5-5 ag-cfcc-pvt                        s1 budget_exhausted   tt=True pvt=False calls=3 sims=295 $0.22 1665s
+anaflow@claude-sonnet-5-5 ag-cfcc-pvt                        s0 budget_exhausted   tt=False pvt=False calls=9 sims=300 $0.59 3879s
+classical_cmaes@claude-sonnet-5-5 ag-cfcc-pvt                        s0 budget_exhausted   tt=True pvt=False calls=0 sims=300 $0.00 1811s
+/usr/local/lib/python3.13/site-packages/cma/s.py:17: UserWarning: Could not import matplotlib.pyplot, therefore ``cma.plot()`` etc. is not available
+  _warnings.warn('Could not import matplotlib.pyplot, therefore'
+autosizer@claude-sonnet-5-5 ag-dacfc                           s1 success            tt=True pvt=None calls=1 sims=28 $0.07 147s
