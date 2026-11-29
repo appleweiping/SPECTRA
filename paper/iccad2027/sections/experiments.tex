@@ -7,20 +7,20 @@ The experiments ask whether \sys closes more held-out tasks than published frame
 
 \subsection{Main Comparison}
 \label{sec:main}
-This comparison tests, track by track, whether \sys closes more held-out tasks than each re-implemented framework and optimizer under identical budgets and identical information (Table~\ref{tab:main}).
+This comparison tests, track by track, whether \sys closes more held-out tasks than each re-implemented framework and optimizer under identical budgets and the shared context of \S\ref{sec:setup} (Table~\ref{tab:main}).
 
 \begin{table}[t]
 \centering
-\caption{Main comparison on \benchH (\NHeld{} tasks, three seeds). Closure with 95\% template-bootstrap interval, PVT success on the \NHeldRobust{} robust tasks, mean simulations and calls per cell, task-level wins/ties/losses of \sys and Holm-adjusted Wilcoxon $p$. $^\dagger$Privileged topology access.}
+\caption{Main comparison on \benchH (\NHeld{} tasks, three seeds). Closure with 95\% template-bootstrap interval, PVT success on the \NHeldRobust{} robust tasks, mean simulations and calls per cell, per-task better/tied/worse counts against \sys and Holm-adjusted Wilcoxon $p$. $^\dagger$Privileged topology access.}
 \label{tab:main}
 \resultbox{2.3in}{fixed-topology rows (\sys, seven ``-style'' frameworks, TPE, CMA-ES) and end-to-end rows (\sys, AnalogCoder-style, Gen+TPE, AMSnet-KG-style$^\dagger$, \textsc{SPECTRA-min}); macros \texttt{\textbackslash Fix*}, \texttt{\textbackslash Ete*}}
 \end{table}
 
-\resultsnote{main-comparison text: closure and PVT success per track, pre-registered tests, per-family pattern (details in the appendix)}
+\resultsnote{main-comparison text: closure and PVT success per track, pre-registered tests, per-family pattern (per-family tables in \appref{app:results})}
 
 \subsection{Ablation Study}
 \label{sec:ablation}
-The ablations remove one mechanism at a time to measure what each contributes on the held-out suite (Table~\ref{tab:ablation}). On the fixed-topology track (seeds 0 and 1) the arms are: no intent (the model proposes raw values and the same search runs in the raw box), no diagnosis (shortfall table only), no knowledge cards, no trust-region refinement (model revisions with random local probes) and no raw polish. On the \NHeldRobust{} robust tasks, the corner arms are: no guard band, random verification order, no forecast (no guard band and prior order), three fixed corners (TT, SS/$125^\circ$C and FF/$-40^\circ$C at 1.8\,V, never promoted) with oracle acceptance, and the full grid for every candidate. End-to-end arms (seed 0) remove intent, diagnosis, refinement or cards, or replace corner exchange with our earlier adaptive loop that verifies on the full grid and adds the two worst conditions per round. Each arm is paired with the same seeds of the main-matrix \sys cells.
+The ablations remove or replace one mechanism at a time to measure what each contributes on the held-out suite (Table~\ref{tab:ablation}). On the fixed-topology track (seeds 0 and 1) the arms are: no intent (the model proposes raw values and the same search runs in the raw box), no diagnosis (shortfall table only), no knowledge cards, no trust-region refinement (model revisions with random local probes) and no raw polish. On the \NHeldRobust{} robust tasks, with the same seeds, the corner arms are: no guard band, random verification order, no forecast (no guard band and prior order), three fixed corners (TT, SS/$125^\circ$C and FF/$-40^\circ$C at 1.8\,V, never promoted) with oracle acceptance, and the full grid for every candidate. End-to-end arms (seed 0) remove intent, diagnosis, refinement or cards, or replace corner exchange with our earlier adaptive loop that verifies on the full grid and adds the two worst conditions per round. Each arm is paired with the same seeds of the main-matrix \sys cells.
 
 \begin{table}[t]
 \centering
@@ -33,7 +33,7 @@ The ablations remove one mechanism at a time to measure what each contributes on
 
 \subsection{In-Depth Analysis}
 \label{sec:analysis}
-\textbf{Corner forecast and verification cost.} This analysis checks whether the forecast ranks failing corners early and what a rejected candidate costs. For every TT-passing design of a robust task in the main matrix, the full grid is simulated once outside any budget; the shift model of Eq.~\eqref{eq:shift} is fitted from $k$ observed corners and ranks the rest. We report the Spearman correlation between forecast and simulated violation on the unobserved corners, the recall of the worst corner within the top three, and the rank $r_\pi$ of the first failing corner under forecast, prior and random orders, the quantity that bounds the rejection cost in Proposition~\ref{prop:cost} (Fig.~\ref{fig:corner}).
+\textbf{Corner forecast and verification cost.} Does the forecast put failing corners early, and what does a rejected candidate cost? For every TT-passing design of a robust task in the main matrix, the full grid is simulated once outside any budget; the shift model of Eq.~\eqref{eq:shift} is fitted from $k$ observed corners and ranks the rest. We report the Spearman correlation between forecast and simulated violation on the unobserved corners, the recall of the worst corner within the top three, and the rank $r_\pi$ of the first failing corner under forecast, prior and random orders, the quantity that bounds the rejection cost in Proposition~\ref{prop:cost} (Fig.~\ref{fig:corner}).
 
 \begin{figure}[t]
 \centering
@@ -45,7 +45,7 @@ The ablations remove one mechanism at a time to measure what each contributes on
 
 \resultsnote{corner-forecast and verification-cost text}
 
-\textbf{Mismatch yield.} The corner grid models global variation only, so this analysis asks whether PVT-closed designs also survive local mismatch. Final netlists that the verifier closes on all \NPVT{} conditions are simulated at TT, $27^\circ$C with 100 Pelgrom mismatch samples drawn from the PDK's mismatch slopes~\cite{pelgrom1989matching}, outside any budget; yield is the fraction of samples that meet every specification.
+\textbf{Mismatch yield.} The corner grid models global variation only, so we also check whether PVT-closed designs survive local mismatch. Final netlists that the verifier closes on all \NPVT{} conditions are simulated at TT, $27^\circ$C with 100 Pelgrom mismatch samples drawn from the PDK's mismatch slopes~\cite{pelgrom1989matching}, outside any budget; yield is the fraction of samples that meet every specification.
 \resultsnote{mismatch-yield text}
 
 \begin{table}[t]
@@ -55,13 +55,13 @@ The ablations remove one mechanism at a time to measure what each contributes on
 \resultbox{1.0in}{backbone rows with \texttt{claude-haiku-5-5} and \texttt{claude-opus-5-5} (macros \texttt{\textbackslash Bb*}); AnalogGym rows}
 \end{table}
 
-\textbf{Backbone.} This analysis tests whether the result depends on the language model (Table~\ref{tab:transfer}). \sys, the AnaFlow-style and AutoSizer-style rows (fixed topology) and \sys and the AnalogCoder-style generator (end to end) are re-run with \texttt{claude-haiku-5-5} and \texttt{claude-opus-5-5} on seed 0.
+\textbf{Backbone.} To see whether the result depends on the language model (Table~\ref{tab:transfer}), we re-run \sys, the AnaFlow-style and AutoSizer-style rows (fixed topology) and \sys and the AnalogCoder-style generator (end to end) with \texttt{claude-haiku-5-5} and \texttt{claude-opus-5-5} on seed 0.
 \resultsnote{backbone text (macros \texttt{\textbackslash Bb*})}
 
-\textbf{AnalogGym transfer.} This experiment tests whether \sys transfers to third-party topologies and testbenches that did not exist when the method was frozen (Table~\ref{tab:transfer}). All fixed-topology rows run the AnalogGym suite with three seeds under the same budget and corner protocol.
+\textbf{AnalogGym transfer.} Third-party topologies and testbenches, turned into tasks only after the method freeze, test transfer (Table~\ref{tab:transfer}). All ten fixed-topology rows run the AnalogGym suite with seeds 0--2 under the same budget and corner protocol.
 \resultsnote{AnalogGym transfer text}
 
 \subsection{Qualitative Example and Limitations}
 \label{sec:qual}
-A traced run shows how diagnosis, repair and corner exchange interact on one robust task, and the failure cases show where the method stops working.
+A traced run shows how diagnosis, repair and corner exchange interact on one robust task, and the failure cases show where the method stops working; all unfavourable results are in \appref{app:results} and the limitations in \appref{app:limitations}.
 \resultsnote{qualitative trace of one robust held-out run and the dominant failure modes; unfavourable results are reported in full in the appendix}

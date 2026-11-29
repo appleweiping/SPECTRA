@@ -2,7 +2,7 @@
 \section{Limitations and Broader Impact}
 \label{app:limitations}
 
-\textbf{Pre-layout scope.} Every result is a schematic-level simulation. Layout parasitics, well proximity, routing resistance, aging and other long-term reliability effects are not modeled. Closure on all 45 conditions is necessary for a robust design but not sufficient for working silicon. Our Monte Carlo study samples device mismatch with Pelgrom coefficients~\cite{pelgrom1989matching} at the typical condition, and only for designs that already close on the corner grid.
+\textbf{Pre-layout scope.} Every result is a schematic-level simulation. Layout parasitics, well proximity, routing resistance, aging and other long-term reliability effects are not modeled. Closure on all \NPVT{} conditions is necessary for a robust design but not sufficient for working silicon. Our Monte Carlo study samples device mismatch with Pelgrom coefficients~\cite{pelgrom1989matching} at the typical condition, and only for designs that already close on the corner grid.
 
 \textbf{One process and one simulator.} All tasks use the SKY130 1.8\,V devices and ngspice-42. The lookup-table interface needs only device tables, which the same ngspice sweep produces for any process with BSIM models, but we have tested no other process, in particular no FinFET node, whose device tables and corner spreads differ from those of a planar 130\,nm process. The AnalogGym suite changes the testbenches and the topologies, not the process.
 
@@ -12,8 +12,8 @@
 
 \textbf{Re-implemented baselines.} No compared system releases code for this setting, so every baseline is a clean-room re-implementation with shared context and a shared corner protocol (Appendix~\ref{app:baselines}). A re-implementation can miss engineering details that matter for the original system. We publish every adapter and its prompts so that the original authors can check them, and we report two classical optimizers, which leave no room for interpretation.
 
-\textbf{Single model family and fixed budgets.} All agents use models of one vendor, and the backbone study varies model size within that family, not across families. The model-based reviews used while developing the method also came from this family and are marked as provisional in the repository. Every comparison runs at one budget point, 12 calls and 300 units (600 for robust end-to-end tasks); rankings at much smaller or larger budgets may differ.
+\textbf{Single model family and fixed budgets.} All agents use models of one vendor, and the backbone study varies model size within that family, not across families. Every comparison runs at one budget point, 12 calls and 300 units (600 for robust end-to-end tasks); rankings at much smaller or larger budgets may differ.
 
-\textbf{Cost.} A run spends at most 12 model calls, and the full study used \NLLMCallsTotal{} calls and \NTokensTotal{} tokens. Table~\ref{tab:app-cost} reports calls, tokens, units and wall time per method, so methods can be compared at equal cost as well as at equal budget.
+\textbf{Cost.} A run spends at most 12 model calls; the held-out matrices used \NLLMCallsTotal{} calls and \NTokensTotal{} tokens. Table~\ref{tab:app-cost} reports calls, tokens, units and wall time per method, so methods can be compared at equal cost as well as at equal budget.
 
 \textbf{Broader impact.} Cheaper exploration of analog designs could lower the barrier to custom mixed-signal chips for small groups and for teaching. The main risk is over-trust: a closure in simulation presented as silicon-ready can lead to failed tapeouts. The benchmark and the agent report closure in simulation only, and designs need foundry sign-off before fabrication. We know of no dual-use concern specific to this work beyond those of circuit design tools in general.

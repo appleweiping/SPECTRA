@@ -14,10 +14,6 @@
 \usepackage{algpseudocode}
 \hypersetup{pdfinfo={Author={Anonymous Author(s)}, Creator={LaTeX}, Producer={pdfTeX}}}
 
-\setlength{\textfloatsep}{6pt plus 2pt minus 2pt}
-\setlength{\floatsep}{5pt plus 2pt minus 2pt}
-\setlength{\dbltextfloatsep}{6pt plus 2pt minus 2pt}
-\captionsetup{skip=3pt}
 \setlength{\emergencystretch}{1.5em}
 
 \input{../shared/c27_numbers}
@@ -27,6 +23,8 @@
 
 % The appendix (shared with the other 2027 manuscripts) follows the references. Set to false for the
 % page-limited submission PDF; appendix references then point to the supplementary material.
+% Before any double-blind build that includes the appendix, the commit hashes printed by
+% ../shared/appendix_repro.tex must be anonymized.
 \newif\ifwithappendix
 \withappendixtrue
 \newcommand{\appref}[1]{\ifwithappendix Appendix~\ref{#1}\else the supplementary material\fi}

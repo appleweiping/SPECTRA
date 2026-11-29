@@ -2,7 +2,7 @@
 \section{Proofs}
 \label{app:proofs}
 
-Both proofs concern one candidate $\theta$ and the separation oracle of the corner exchange. Let $U$ be the set of the $n$ conditions on which $\theta$ has not yet been simulated, $F\subseteq U$ the conditions of $U$ that it violates, $k=|F|$, $\pi$ the order in which the oracle visits $U$, $r_\pi$ the position of the first element of $F$ under $\pi$ (for $k\ge1$), and $b$ the batch size. We write $\Theta$ for the box searched by the inner search.
+The cost proof concerns one candidate $\theta$ and the separation oracle of the corner exchange; the termination proof concerns the exchange loop. Let $U$ be the set of the $n$ conditions on which $\theta$ has not yet been simulated, $F\subseteq U$ the conditions of $U$ that it violates, $k=|F|$, $\pi$ the order in which the oracle visits $U$, $r_\pi$ the position of the first element of $F$ under $\pi$ (for $k\ge1$), and $b$ the batch size. We write $\Theta$ for the box searched by the inner search (for a fixed program $P$, the box $\Theta_P$).
 
 \textbf{Proposition~\ref{prop:cost}.} The oracle simulates $U$ in consecutive batches of $b$ conditions in the order $\pi$, the last batch possibly shorter, and stops after the batch that contains the first violated condition. That batch is batch $\lceil r_\pi/b\rceil$, so the oracle simulates exactly $\min\{n,\ b\lceil r_\pi/b\rceil\}\le r_\pi+b-1$ conditions before it rejects $\theta$. If $\theta$ is feasible, $F=\emptyset$, no batch fails, and the oracle simulates all $n$ conditions before it accepts.
 

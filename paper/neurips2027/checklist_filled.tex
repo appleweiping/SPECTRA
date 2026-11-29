@@ -69,7 +69,8 @@
 \item {\bf Open access to data and code}
     \item[] Question: Does the paper provide open access to the data and code, with sufficient instructions to faithfully reproduce the main experimental results, as described in supplemental material?
     \item[] Answer: \answerYes{} % Replace by \answerYes{}, \answerNo{}, or \answerNA{}.
-    \item[] Justification: Tasks, certificates, the harness, all baselines with their prompts, aggregation scripts and raw cells are released in an anonymized repository with the commands of Appendix~\ref{app:repro}; the SKY130 model files are Apache-2.0.
+    \item[] Justification: Tasks, certificates, the harness, all baselines with their prompts, aggregation scripts and raw cells are released at the anonymized URL of Section~\ref{sec:release}, under the MIT license recorded in the Croissant metadata, with the commands of Appendix~\ref{app:repro}; the SKY130 model files are Apache-2.0.
+    % TODO: the anonymized URL (\ReleaseURL in main.tex) must exist before submission for this answer to hold.
     \item[] Guidelines:
     \begin{itemize}
         \item The answer \answerNA{} means that paper does not include experiments requiring code.
@@ -180,7 +181,7 @@
 \item {\bf New assets}
     \item[] Question: Are new assets introduced in the paper well documented and is the documentation provided alongside the assets?
     \item[] Answer: \answerYes{} % Replace by \answerYes{}, \answerNo{}, or \answerNA{}.
-    \item[] Justification: The datasheet (Appendix~\ref{app:datasheet}) and the Croissant file with Responsible-AI fields document the native tasks and the held-out suite; the AnalogGym suite ships with its certificate file and target rule (Appendix~\ref{app:analoggym}).
+    \item[] Justification: The datasheet (Appendix~\ref{app:datasheet}) and the Croissant file with Responsible-AI fields document the native tasks and the held-out suite, which are released under the MIT license recorded there (Section~\ref{sec:release}); the AnalogGym suite ships with its certificate file, target rule (Appendix~\ref{app:analoggym}) and upstream BSD-3-Clause license.
     \item[] Guidelines:
     \begin{itemize}
         \item The answer \answerNA{} means that the paper does not release new assets.

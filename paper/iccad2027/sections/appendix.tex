@@ -1,14 +1,15 @@
 % ICCAD 2027 appendix (supplementary material). Shared parts live in ../shared; results-dependent parts
 % are added after the held-out matrices finish.
-% The shared appendices contain long file paths; let TeX use loose lines instead of overfull ones.
-\sloppy
+% The shared appendices contain long file paths; let TeX use loose lines instead of overfull ones,
+% in the shared parts only.
+{\sloppy
 \input{../shared/appendix_proofs}
-{\setlength{\tabcolsep}{3.5pt}% the shared row table is set for a slightly wider column
-\input{../shared/appendix_baselines}}
+\input{../shared/appendix_baselines}
 \input{../shared/appendix_impl}
 \input{../shared/appendix_datasheet}
 \input{../shared/appendix_repro}
 \input{../shared/appendix_limitations}
+\par}
 
 \section{Additional Results}
 \label{app:results}
