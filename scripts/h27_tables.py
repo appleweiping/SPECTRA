@@ -32,6 +32,7 @@ NAME = {"spectra": r"\sys (ours)", "analogcoder": "AnalogCoder-style", "ado_llm"
         "spectra_pvt_fixed3": "fixed 3 screening corners", "spectra_pvt_fullgrid": "full 45-condition grid",
         "spectra_pvt_adaptive": "v1 adaptive corners",
         "spectra_pvt_classic5": "industrial five-corner set", "spectra_pvt_ttgate": "TT-gated full verification",
+        "spectra_pvt_ttgate_ee": "TT search, early-exit verification", "spectra_pvt_noee": "exchange without early exit",
         "spectra_pvt_prior5": "prior-ranked five conditions"}
 REF = "spectra"
 MISSING = r"\textbf{??}"

@@ -124,7 +124,7 @@ class FixedConfig:
     use_diag: bool = True          # structured diagnosis + archive attribution in revisions
     use_refine: bool = True        # trust-region CMA-ES (else LLM-only revisions plus a random local probe)
     use_knowledge: bool = True     # retrieved family cards
-    pvt: str = "exchange"          # exchange | fullgrid | fixed3 | prior5 | classic5 | ttgate
+    pvt: str = "exchange"          # exchange | fullgrid | fixed3 | prior5 | classic5 | ttgate | ttgate_ee | exchange_noee
     capacity: int = 6
     batch: int = 4
     raw_polish: bool = True
@@ -246,9 +246,10 @@ class FixedSpectra:
         self.program = None
         self.space = RawSpace(self.raw_vars)
         if self.robust:
-            fixed3 = self.cfg.pvt in ("fixed3", "prior5", "classic5", "ttgate")   # static sets, never promoted
+            fixed3 = self.cfg.pvt in ("fixed3", "prior5", "classic5", "ttgate", "ttgate_ee")   # static sets, never promoted
             self.cx = CornerExchange(task, capacity=self.cfg.capacity, batch=self.cfg.batch,
-                                     order=self.cfg.order, guard=self.cfg.guard and not fixed3,
+                                     order=self.cfg.order,
+                                     guard=self.cfg.guard and not fixed3 and self.cfg.pvt != "exchange_noee",
                                      promote_failures=not fixed3, seed=seed)
             if self.cfg.pvt == "fullgrid":
                 self.cx.active = list(PVT)
@@ -261,6 +262,15 @@ class FixedSpectra:
                 # TT-gated full verification (Addendum E): search at TT only; a TT-passing candidate is checked on
                 # every remaining condition in one batch (no early exit); verified violations always scored.
                 self.cx.active = [NOMINAL]
+                self.cx.batch = len(self.cx.grid)
+            elif self.cfg.pvt == "ttgate_ee":
+                # Factorial arm (Addendum F): search at TT only, early-exit verification in batches of four as in the
+                # exchange, no promotion of failed conditions; verified violations always scored.  No guard band.
+                self.cx.active = [NOMINAL]
+            elif self.cfg.pvt == "exchange_noee":
+                # Factorial arm (Addendum F): failed conditions are promoted as in the exchange, but a candidate that
+                # passes its active set is checked on all remaining conditions in one batch (no early exit).
+                # No guard band.
                 self.cx.batch = len(self.cx.grid)
             elif self.cfg.pvt == "prior5":
                 # Static set from the designer prior (Addendum E): TT and the four conditions the prior ranks
@@ -434,7 +444,7 @@ class FixedSpectra:
         tt = ev.per_cond.get(cond_name(NOMINAL)) or {}
         vio = rec.get("vio", {})
         active = {cond_name(c) for c in self.cx.active}
-        if self.cfg.pvt in ("prior5", "classic5", "ttgate"):   # static sets never grow: a verified failure counts anywhere
+        if self.cfg.pvt in ("prior5", "classic5", "ttgate", "ttgate_ee"):   # static sets never grow: a verified failure counts anywhere
             active = set(vio) | active
         sim = max([v for k, v in vio.items() if k in active] + [0.0])
         pred_active, pred_rest = 0.0, 0.0

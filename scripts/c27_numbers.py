@@ -75,7 +75,8 @@ ALIASES = {"spectra": "Spectra", "analogcoder": "AnalogCoder", "ado_llm": "AdoLl
            "spectra_nopolish": "NoPolish", "spectra_lhs": "Lhs", "spectra_pvt_adaptive": "PvtAdaptive",
            "spectra_pvt_all": "PvtAll", "spectra_v1": "SpectraVone", "spectra_noguard": "NoGuard",
            "spectra_randorder": "RandOrder", "spectra_noforecast": "NoForecast",
-           "spectra_pvt_classic5": "PvtClassic", "spectra_pvt_ttgate": "PvtTTGate", "spectra_pvt_prior5": "PvtPrior"}
+           "spectra_pvt_classic5": "PvtClassic", "spectra_pvt_ttgate": "PvtTTGate", "spectra_pvt_prior5": "PvtPrior",
+           "spectra_pvt_ttgate_ee": "PvtTTGateEE", "spectra_pvt_noee": "PvtNoEE"}
 
 
 BASELINE_NAMES = {"analogcoder": "AnalogCoder", "ado_llm": "ADO-LLM", "anaflow": "AnaFlow", "artisan": "Artisan",

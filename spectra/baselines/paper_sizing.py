@@ -992,6 +992,8 @@ ABLATION_RUNNERS = {
     "spectra_pvt_prior5": _spectra_v2({"pvt": "prior5"}, "spectra_pvt_prior5"),     # Addendum E
     "spectra_pvt_classic5": _spectra_v2({"pvt": "classic5"}, "spectra_pvt_classic5"),
     "spectra_pvt_ttgate": _spectra_v2({"pvt": "ttgate"}, "spectra_pvt_ttgate"),
+    "spectra_pvt_ttgate_ee": _spectra_v2({"pvt": "ttgate_ee"}, "spectra_pvt_ttgate_ee"),
+    "spectra_pvt_noee": _spectra_v2({"pvt": "exchange_noee"}, "spectra_pvt_noee"),
     "spectra_nopolish": _spectra_v2({"raw_polish": False}, "spectra_nopolish"),
     "spectra_lhs": _spectra_v2({"global_search": "lhs"}, "spectra_lhs"),
     "spectra_noguard": _spectra_v2({"guard": False}, "spectra_noguard"),

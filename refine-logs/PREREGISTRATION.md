@@ -172,3 +172,22 @@ contradict that prior.
 Addendum D calls the Round 1 review "external review". The reviewers were fresh-context LLM instances run by the
 authors (review-stage/round1_*_reviewer.md); no third party was involved. The manuscripts call it "internal review
 by LLM reviewers". The original wording above is left unchanged so the addendum stays as committed.
+
+## Addendum F (2026-11-30, before any run of these arms): which part of the exchange closes designs
+Motivation: the Round 3 internal review (review-stage/round3_*_reviewer.md) found the mechanism unidentified: the
+exchange differs from TT-gated full verification in two ways at once, early-exit verification (batches of four,
+stop at the first failing batch) and promotion of failed conditions into the search's active set.
+Design: a 2x2 factorial on SPECTRA, fixed topology, the 35 robust held-out tasks, seeds 0-2, budget and code as in
+H27_FIXABL_P, all four cells without the guard band:
+- promotion + early exit: spectra_noguard (existing H27_FIXABL_P cells);
+- no promotion + no early exit: spectra_pvt_ttgate (existing, Addendum E);
+- no promotion + early exit: spectra_pvt_ttgate_ee (new; search at TT, early-exit verification, verified violations
+  scored at every condition);
+- promotion + no early exit: spectra_pvt_noee (new; promotion as in the exchange, a candidate that passes its
+  active set is checked on all remaining conditions in one batch).
+Primary analysis: the four simple effects (early exit without promotion: ttgate_ee vs ttgate; early exit with
+promotion: noguard vs noee; promotion without early exit: noee vs ttgate; promotion with early exit: noguard vs
+ttgate_ee), each by the exact task-level Wilcoxon signed-rank test on per-task PVT closure (mean over seeds),
+Holm-adjusted over these four. Secondary: main effects and interaction (per-task contrasts), units per run and
+median units to close per arm. Reported in the appendix of every manuscript with one main-text sentence; the result
+is reported whichever way it falls.
