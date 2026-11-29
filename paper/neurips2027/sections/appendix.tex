@@ -2,15 +2,24 @@
 \section{Reference Agent}
 \label{app:agent}
 
-\sys is the reference agent shipped with the harness. We summarize the parts that the benchmark analysis relies on; the implementation is part of the code release.
+\sys is the reference agent shipped with the harness. We summarize the parts that the benchmark analysis relies on; the implementation is part of the code release, and Appendix~\ref{app:impl} lists its hyperparameters.
 
-\textbf{Program actions.} The model writes an executable design-intent program. Its few parameters (inversion level $g_m/I_D$, channel length, branch currents, compensation ratios) are mapped to device sizes through SKY130 lookup tables, and the program also returns predicted metrics. On the fixed-topology view the program maps its parameters to the template's raw variables. A numerical optimizer searches the program's parameters, re-executing the program for every candidate, and the model is called after each search tranche to rewrite the program or narrow its parameter box from a four-channel diagnosis.
+\textbf{Program actions.} The model writes an executable Design-Intent Program. Its few parameters (inversion level $g_m/I_D$, channel length, branch currents, compensation ratios) are mapped to device sizes by $g_m/I_D$ LUT Sizing + ERC, which interpolates SKY130 lookup tables and rejects floating nodes, illegal bulk ties and out-of-range geometry before any unit is charged. The program also returns its own prediction of every specified metric. In the fixed-topology view the program maps its parameters to the template's raw variables. A numerical optimizer searches the program's parameters, re-executing the program for every candidate, and SPICE Evaluation scores each candidate on the active conditions.
 
-\textbf{Corner exchange.} Candidates are simulated on an active set $A$ of conditions that starts at TT. A main-effects model of the per-metric shift from TT (process, temperature and supply effects, ridge-fitted within the run) forecasts the other conditions. The forecast enters the search objective as a guard band and orders an early-exit verification oracle. The oracle simulates the unsimulated conditions in batches of $b=4$ and stops at the first batch with a violation. Violated conditions join $A$.
+\begin{figure}[ht]
+\centering
+\IfFileExists{../shared/figs/framework.pdf}{\includegraphics[width=\linewidth]{../shared/figs/framework.pdf}}{\fbox{\parbox[c][1.7in][c]{0.95\linewidth}{\centering Framework figure: produced from docs/FIGURE\_BRIEF.md}}}
+\caption{Overview of \sys. From the Specification, the language model writes a Design-Intent Program; $g_m/I_D$ LUT Sizing + ERC turns its physical variables into SKY130 geometry and rejects broken circuits; SPICE Evaluation simulates the active conditions; Four-Channel Diagnosis feeds Hierarchical Repair, which either rewrites the program (Edit) or searches its parameters in a trust region (Refine); on robust tasks, Risk-Ordered Corner Exchange verifies a candidate in forecast order before the Verified Netlist is returned.}
+\label{fig:framework}
+\end{figure}
+
+\textbf{Diagnosis and repair.} After each search tranche, Four-Channel Diagnosis turns the incumbent's evaluation into a shortfall table (target, simulated value, prediction and violation per constraint), an operating-region map of every transistor, a model-mismatch channel that flags metrics whose prediction deviates from SPICE, and a knob attribution that ranks the intent variables by their estimated effect on the violation. Hierarchical Repair then calls the model once. An \textsc{Edit} rewrites the program and is kept only if a short trial improves on the incumbent; a \textsc{Refine} keeps the program and resets the bounds of its parameters or moves its starting point for the next tranche of trust-region search.
+
+\textbf{Risk-Ordered Corner Exchange.} Candidates are simulated on an active set $A$ of conditions that starts at TT. A main-effects model of the per-metric shift from TT (process, temperature and supply effects, ridge-fitted within the run) forecasts the other conditions. The forecast enters the search objective as a guard band: the search minimizes $J_A(\theta)=\max\{V_A(\theta),\,\lambda\max_{c\notin A}\hat v_c(\theta)\}$, where $V_A$ is the violation of Eq.~\ref{eq:closure} with $C=A$ and $\hat v_c$ the forecast violation at condition $c$, up to a shaping term that acts only beyond the violation cap. The guard band is $\lambda=0.7$, and $\lambda=0$ turns it off. The forecast also orders an early-exit verification oracle. The oracle simulates the unsimulated conditions in batches of $b=4$ and stops at the first batch with a violation. Violated conditions join $A$. A candidate that passes all \NPVT{} conditions becomes the Verified Netlist; the harness verifier still re-checks it outside the budget.
 
 \begin{proposition}[Oracle cost]
 \label{prop:cost}
-Let a candidate violate a nonempty set $F$ of the $n$ unsimulated conditions and let $r_\pi$ be the rank of the first violated condition under order $\pi$. The oracle simulates $b\lceil r_\pi/b\rceil\le r_\pi+b-1$ conditions before rejecting the candidate and exactly $n$ before accepting a feasible one. For a uniformly random order, $\mathbb{E}[r_\pi]=(n+1)/(|F|+1)$.
+Let a candidate violate a nonempty set $F$ of the $n$ unsimulated conditions and let $r_\pi$ be the rank of the first violated condition under order $\pi$. The oracle simulates at most $b\lceil r_\pi/b\rceil\le r_\pi+b-1$ conditions before rejecting the candidate and exactly $n$ before accepting a feasible one. For a uniformly random order, $\mathbb{E}[r_\pi]=(n+1)/(|F|+1)$.
 \end{proposition}
 
 \begin{proposition}[Finite termination]
@@ -18,12 +27,40 @@ Let a candidate violate a nonempty set $F$ of the $n$ unsimulated conditions and
 Suppose the active set is uncapped, the guard band is off, and the inner search returns a candidate that satisfies $A$ whenever one exists. Then after at most $|\mathcal{C}|-1$ rejections the loop either returns a candidate that satisfies every condition in $\mathcal{C}$ or certifies that no candidate in the search box satisfies $\mathcal{C}$.
 \end{proposition}
 
-Proposition~\ref{prop:cost} explains why the shared corner protocol that all baselines use costs little when a candidate fails. Proposition~\ref{prop:term} is the classical exchange argument~\cite{blankenship1976infinitely,hettich1993semi}. The practical agent departs from its assumptions (capped active set, guard band, approximate search, hard budget), so we use it only as a design check.
+Proposition~\ref{prop:cost} explains why the corner protocol shared by the baselines (Section~\ref{sec:harness}) costs little when a candidate fails. Proposition~\ref{prop:term} is the classical exchange argument~\cite{blankenship1976infinitely,hettich1993semi}. The practical agent departs from its assumptions (capped active set, guard band, approximate search, hard budget), so we use it only as a design check.
+
+\section{AnalogGym Transfer Suite}
+\label{app:analoggym}
+
+\textbf{Sources.} The circuits are the three-stage amplifiers of AnalogGym~\cite{li2024analoggym} (BSD-3-Clause). Their netlists, design-variable files and the two reference testbenches are vendored unchanged with the upstream license; one upstream netlist file is empty and is skipped. Per-circuit load capacitance, bias-current range, special device ranges and starting targets are taken as numbers from the AnalogGym-Opt configurations~\cite{li2026analoggymopt} (MIT); no files are copied from that repository. The tasks use the SKY130 model subset of our repository, which defines the same device subcircuits and the same five process corners as the native tasks.
+
+\textbf{Testbench changes.} Each condition gets its own deck with the condition's supply and the deck's input common mode of $0.25\,V_{DD}$. Gain, unity-gain bandwidth and phase margin are computed from the complex loop response at 50 points per decade, with the phase unwrapped and the DC gain read at 0.01\,Hz. Because a Bode margin can look healthy for an internally unstable loop, the follower transient also runs whenever phase margin is needed, and phase margin is undefined if the follower keeps oscillating. CMRR and PSRR are positive rejection ratios at 0.1\,Hz, power is the supply current times $V_{DD}$ including the bias branch, and settling is the time after each edge from which the follower output stays within 1\% of the step around its settled value.
+
+\textbf{Target rule.} The starting targets are DC gain, unity-gain bandwidth, a 60$^\circ$ phase margin, power, CMRR and 1\% settling time. A nominal certificate is searched at TT by CMA-ES from the box centre, restarted once from its best point if nothing passes. A robust certificate starts from the nominal one; if it fails on the grid, CMA-ES restarts from it on TT plus the three conditions with the largest violation, and the candidate with the smaller worst-condition violation is kept. Only targets the certificate fails are relaxed, by a factor 0.9 beyond the certificate's value (at the worst condition for robust tasks) in the quantity's linear scale and in the loose direction ($0.9\times$ on bandwidth and phase margin, $1/0.9$ on power and settling time, $-0.92$\,dB on gain and CMRR), then rounded loosely. Robust tasks start from the final nominal targets, so they are never tighter than the nominal task. A task is dropped if a target metric is undefined at some condition, a relaxed target would not be looser than the certificate, or a phase-margin target would fall below 30$^\circ$; a topology missing a task is searched once more with an independent seed, whose result replaces the first only if it certifies both tasks. The certificates, the applied relaxations and every dropped task with its reason are stored in \texttt{data/bench/analoggym\_certificates.json}.
 
 \input{../shared/appendix_proofs}
 \input{../shared/appendix_datasheet}
 \input{../shared/appendix_repro}
-\input{../shared/appendix_baselines}
-\input{../shared/appendix_impl}
+
+\section{Cost per Method}
+\label{app:cost}
+\begin{table}[ht]
+\centering
+\caption{Mean model calls, condition units, tokens and wall time per cell, by row and view. Generated from the raw cells by \texttt{scripts/aggregate\_c27.py} after the held-out matrices finish.}
+\label{tab:app-cost}
+\small
+\begin{tabular}{@{}lllll@{}}
+\toprule
+Row & Calls & Units & Tokens & Wall time \\
+\midrule
+\multicolumn{5}{@{}l}{\emph{Pending: filled from the held-out cells.}} \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+% The shared tables are set one size smaller here so that they fit this kit's text block.
+{\renewcommand{\small}{\footnotesize}\input{../shared/appendix_baselines}}
+{\renewcommand{\small}{\footnotesize}\input{../shared/appendix_impl}}
 \input{../shared/appendix_limitations}
-% results-dependent appendices (per-family tables, cost table tab:app-cost, unfavorable results) are added after the matrices finish
+% Results-dependent appendices (per-family tables, AnalogGym per-topology results, unfavourable results) are
+% added after the matrices finish.

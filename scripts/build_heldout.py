@@ -55,7 +55,7 @@ def _key(x):
 
 
 PREREGISTERED_FREEZE = "15429440e9cf55bde2942ca10e534a876345192d"   # refine-logs/PREREGISTRATION.md
-MIN_V1_DIST = 0.10   # RMS distance in normalised variable space; archive nearest-neighbour spacing is ~0.14
+MIN_V1_DIST = 0.10   # RMS distance in normalised variable space; about one archive step (median NN spacing 0.096)
 
 
 def _unit(tname, x):

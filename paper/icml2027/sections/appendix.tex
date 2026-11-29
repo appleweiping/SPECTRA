@@ -1,1 +1,54 @@
-% placeholder until results
+% ICML 2027 results-dependent appendices. Shared, results-independent appendices are input from
+% ../shared in main.tex (proofs, implementation, baselines, datasheet, reproducibility,
+% limitations). Everything below is filled after the held-out matrices finish, only through
+% macros and tables generated from results/raw by the aggregation scripts.
+
+\section{Per-Family Results}
+\label{app:families}
+This section breaks closure down by circuit family and by view, so that a lead or a deficit on one family cannot hide behind the suite average.
+
+\pending{Per-family closure for every row of \cref{tab:main}, with template-bootstrap intervals.}
+
+\section{Cost Accounting}
+\label{app:cost}
+This section reports what each method spends, so that closure can be read against model calls, tokens, simulation units and wall time.
+
+\begin{table}[ht]
+\centering
+\caption{Mean model calls, input and output tokens, simulation units and wall time per run, for every method and view.}
+\label{tab:app-cost}
+\pending{Table from the budget counters of every cell.}
+\end{table}
+
+\section{Unfavourable Results}
+\label{app:unfavourable}
+This section collects, unchanged, every pre-registered endpoint that misses its threshold, every family on which a baseline leads, and every ablation arm that matches or beats the full method.
+
+\pending{Unfavourable results and failure cases with their diagnosis traces.}
+
+\section{Mismatch Monte Carlo}
+\label{app:mc}
+This section checks whether PVT-closed designs also survive device mismatch, using 100 Pelgrom samples~\cite{pelgrom1989matching} per design.
+
+\pending{Mismatch yield of the PVT-closed designs of each row (\texttt{scripts/mc\_yield\_h27.py}).}
+
+\section{AnalogGym Transfer Suite}
+\label{app:analoggym}
+This section documents the third-party suite: the vendored netlists and testbench changes, the rule that derives and relaxes targets from the AnalogGym-Opt configurations, the certificates, and per-topology results.
+% TODO-MACRO: NGymTasks, number of AnalogGym transfer tasks (31)
+% TODO-MACRO: NGymTopologies, number of AnalogGym amplifier topologies (16)
+% TODO-MACRO: NGymRobust, number of robust AnalogGym tasks (15)
+
+\pending{Task list, certificates and per-topology closure from AG\_FIX.}
+
+\section{Development Split and Earlier Suites}
+\label{app:dev}
+This section reports, under their own labels, the runs on the \NDevTasks{}-task development split and on \bench~v1, which were used during development and are therefore not evidence of generalization.
+
+\pending{Development-split and v1 results.}
+
+\section{Qualitative Examples}
+\label{app:examples}
+This section shows complete runs: the first program, the diagnosis that triggered each \textsc{Edit} or \textsc{Refine}, and the verification trace of corner exchange, for one closed and one failed task.
+
+\pending{Programs and traces from logged cells.}

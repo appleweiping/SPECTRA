@@ -14,13 +14,24 @@
 \usepackage{algpseudocode}
 \hypersetup{pdfinfo={Author={Anonymous Author(s)}, Creator={LaTeX}, Producer={pdfTeX}}}
 
-\setlength{\textfloatsep}{6pt plus 2pt minus 2pt}
-\setlength{\floatsep}{5pt plus 2pt minus 2pt}
-\setlength{\dbltextfloatsep}{6pt plus 2pt minus 2pt}
-\captionsetup{skip=3pt}
+\setlength{\emergencystretch}{1.5em}
 
 \input{../shared/c27_numbers}
 \newcommand{\sys}{\textsc{SPECTRA}\xspace}
+\newcommand{\bench}{\textsc{SPECTRA-Bench}\xspace}
+\newcommand{\benchH}{\textsc{SPECTRA-Bench-H}\xspace}
+
+% The appendix (shared with the other 2027 manuscripts) follows the references. Set to false for the
+% page-limited submission PDF; appendix references then point to the supplementary material.
+% Before any double-blind build that includes the appendix, the commit hashes printed by
+% ../shared/appendix_repro.tex must be anonymized.
+\newif\ifwithappendix
+\withappendixtrue
+\newcommand{\appref}[1]{\ifwithappendix Appendix~\ref{#1}\else the supplementary material\fi}
+
+% Reserved space for results that are written after the held-out matrices finish.
+\newcommand{\resultbox}[2]{\fbox{\parbox[c][#1][c]{0.94\linewidth}{\centering\small Results placeholder: #2}}}
+\newcommand{\resultsnote}[1]{\par\noindent[\textbf{Results placeholder:} #1]\par}
 
 \begin{document}
 
@@ -33,10 +44,10 @@
 \end{abstract}
 
 \ccsdesc[500]{Hardware~Electronic design automation}
-\ccsdesc[500]{Hardware~Analog and mixed-signal circuits}
+\ccsdesc[500]{Hardware~Analog and mixed-signal circuit synthesis}
 \ccsdesc[300]{Computing methodologies~Intelligent agents}
 
-\keywords{analog synthesis, LLM agents, $g_m/I_D$ design, PVT robustness, transistor sizing}
+\keywords{analog synthesis, transistor sizing, \texorpdfstring{$g_m/I_D$}{gm/Id} design, PVT corners, LLM agents, SKY130}
 
 \maketitle
 
@@ -48,5 +59,10 @@
 
 \bibliographystyle{ACM-Reference-Format}
 \bibliography{../refs}
+
+\ifwithappendix
+\appendix
+\input{sections/appendix}
+\fi
 
 \end{document}

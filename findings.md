@@ -39,3 +39,19 @@
   deferred-cell re-runs; exact Wilcoxon ties, co-primary PVT test, completeness gates. The suite
   itself was regenerated under a minimum distance of 0.10 to every v1 reference (several held-out
   references had been within 0.05 of v1/dev references). Method code unchanged since the freeze.
+- 2026-11-29 07:10: interim check of ~800 held-out cells (not results; task mix still skewed by shard
+  order). No harness defects. Observations to report, not fix (method frozen): (1) one SPECTRA end-to-end
+  cell crashed from a thread race in the online corner-model refit (CornerShiftModel.observe/_fit called
+  from parallel evaluation threads, pvt.py:119-133); crash cells count as failures and only SPECTRA
+  rows are exposed, since baselines evaluate sequentially. (2) With Haiku, SPECTRA end to end loses
+  calls to the sandbox rule that rejects the token 'input' even inside comments. (3) SPECTRA-min stops
+  after its single CMA-ES run and leaves much of its budget unused. All three go to the appendix.
+- 2026-11-29 03:15: held-out matrices started. Workers check out the branch head when the manifest
+  appears, so cells carry code commit 3df31d3 (suite freeze) or later commits (8bef779 onwards) that add
+  only the AnalogGym suite; all 59 held-out tasks produce identical circuit context, task texts and
+  template builds at both. Every cell records its commit. One worker container restarted before the
+  launch (H27_FIX shard 1/6); a replacement session runs it.
+- 2026-11-29 07:30: a worker push (8c0bb6bf, E2EABL shard 0/2) reverted three documentation files to
+  the worker's checked-out copies after its session moved HEAD mid-run; the worker push now only
+  stages its own result directory, its log and the LLM cache, and the lost lines are restored. No
+  result cell or code file was affected.

@@ -1,1 +1,7 @@
-% placeholder until results
+Agents that design through an expensive simulator must often meet every constraint on every scenario of a finite set within a hard budget of simulations and model calls; in analog circuits, a robust design must pass all \NPVT{} process, temperature and supply conditions, each a SPICE run.
+Most LLM sizing agents search raw device sizes, ignoring the currents and bias relations that tie devices together, while general LLM optimizers and program-search methods assume thousands of cheap evaluations.
+We present \sys, a training-free agent whose action is an executable $g_m/I_D$ design-intent program: lookup tables turn a few physical parameters into SKY130 geometry, and a numerical optimizer searches those parameters by re-executing the program.
+A four-channel diagnosis turns each failure into shortfalls, operating-region margins, prediction errors and knob attributions, from which the model rewrites the program or moves its search box.
+Risk-ordered corner exchange adds a condition to the search only once a candidate violates it; a scenario model fitted during the run forecasts the others, acts as a guard band and orders an early-exit verification oracle.
+Experiments on \NHeld{} certified tasks generated after the method was frozen, with 12 model calls and 300 simulation units per run (600 for robust end-to-end tasks), show that \sys closes \FixSpectraClosure{} of fixed-topology runs against \FixBestBaselineClosure{} for the strongest of nine fixed-topology baselines, and \EteSpectraClosure{} of end-to-end runs against \EteBestBaselineClosure{}.
+% TODO-MACRO: BudgetCalls (12 model calls per run); BudgetSims (300 units per run); BudgetSimsRobustEte (600 units, robust end-to-end tasks)
