@@ -487,3 +487,5 @@ atlas@claude-sonnet-5-5 ag-acbc                            s2 budget_exhausted  
   optuna_warn(
 classical_tpe@claude-sonnet-5-5 ag-iac-pvt                         s0 success            tt=True pvt=True calls=0 sims=193 $0.00 347s
 atlas@claude-sonnet-5-5 ag-acbc-pvt                        s2 budget_exhausted   tt=False pvt=False calls=0 sims=300 $0.00 742s
+atlas@claude-sonnet-5-5 ag-iac                             s2 budget_exhausted   tt=False pvt=None calls=0 sims=300 $0.00 800s
+atlas@claude-sonnet-5-5 ag-iac-pvt                         s2 budget_exhausted   tt=True pvt=False calls=0 sims=297 $0.00 363s
