@@ -158,6 +158,25 @@ def main():
         "\\newcommand{\\NExploreEvals}{17{,}390}",
         "\\newcommand{\\NPVT}{45}",
     ]
+    # protocol constants, read from the code and data rather than typed
+    from scripts.run_bench import budget_for
+    lines += [
+        f"\\newcommand{{\\BudgetCalls}}{{{budget_for({'robust': False}).llm_calls}}}",
+        f"\\newcommand{{\\BudgetSims}}{{{budget_for({'robust': False}).sims}}}",
+        f"\\newcommand{{\\BudgetSimsRobustEte}}{{{budget_for({'robust': True}).sims}}}",
+    ]
+    man = ROOT / "data" / "bench" / "heldout_manifest.json"
+    if man.exists():
+        md = json.loads(man.read_text()).get("min_distance_to_v1_reference") or {}
+        lines += [f"\\newcommand{{\\VOneMinDist}}{{{num(md.get('rule'), 2)}}}",
+                  f"\\newcommand{{\\VOneMinDistAchieved}}{{{num(md.get('min'), 3)}}}",
+                  f"\\newcommand{{\\VOneMedianDist}}{{{num(md.get('median'), 2)}}}"]
+    gym = tasks("analoggym_sizing_tasks.jsonl")
+    lines += [
+        f"\\newcommand{{\\NGymTasks}}{{{len(gym) or MISSING}}}",
+        f"\\newcommand{{\\NGymTopologies}}{{{len({t['sizing']['template'] for t in gym}) or MISSING}}}",
+        f"\\newcommand{{\\NGymRobust}}{{{sum(1 for t in gym if t.get('robust')) or MISSING}}}",
+    ]
     # SPECTRA-Bench-H matrices (scripts/aggregate_h27.py)
     for prefix, name in (("Fix", "h27_fix_summary"), ("Ete", "h27_e2e_summary"),
                          ("FixAbl", "h27_fixabl_a_summary"), ("PvtAbl", "h27_fixabl_p_summary"),
