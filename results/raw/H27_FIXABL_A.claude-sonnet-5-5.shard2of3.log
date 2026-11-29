@@ -460,3 +460,5 @@ spectra_noknow@claude-sonnet-5-5 H-opamp_app-04                     s1 success  
 /usr/local/lib/python3.13/site-packages/cma/s.py:17: UserWarning: Could not import matplotlib.pyplot, therefore ``cma.plot()`` etc. is not available
   _warnings.warn('Could not import matplotlib.pyplot, therefore'
 spectra_nodiag@claude-sonnet-5-5 H-opamp_app-04                     s0 success            tt=True pvt=None calls=2 sims=69 $0.05 51s
+spectra_nointent@claude-sonnet-5-5 H-opamp_app-03                     s1 budget_exhausted   tt=False pvt=None calls=8 sims=300 $0.14 142s
+run_bench pass 1 exited with code 0
