@@ -49,6 +49,6 @@ This section reports, under their own labels, the runs on the \NDevTasks{}-task 
 
 \section{Qualitative Examples}
 \label{app:examples}
-This section shows complete runs: the first program, the diagnosis that triggered each \textsc{Edit} or \textsc{Refine}, and the verification trace of corner exchange, for one closed and one failed task.
+This section shows two complete fixed-topology runs from their logged cells: the lifting program the model wrote, and the run's timeline of model calls, search steps, \textsc{Edit} and \textsc{Refine} decisions and corner-exchange verification batches. The first is the run the framework-figure insets come from; the second is the first run (by task and seed) that failed verification on a robust TIA task. The cells store decisions and their outcomes but not the diagnosis text of each prompt, so the diagnosis behind each decision is not shown.
 
-\pending{Programs and traces from logged cells.}
+{\sloppy\input{../shared/qualitative_examples}\par}

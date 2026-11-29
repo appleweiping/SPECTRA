@@ -1,0 +1,1 @@
+{"text": "{\"bounds\": {\"R1\": [700000, 1000000], \"Rf\": [1500, 2100], \"Cc\": [1e-13, 3e-13], \"ko\": [0.4, 0.52]}, \"params\": {\"R1\": 870000.0, \"Rf\": 1800.0, \"Cc\": 1.3e-13, \"ko\": 0.46}}", "model": "claude-sonnet-5-5", "seconds": 8.92, "input_tokens": 4330, "output_tokens": 576, "cost_usd": 0.023076, "reported_models": ["claude-sonnet-5-5"]}

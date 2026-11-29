@@ -196,3 +196,6 @@ direct@claude-opus-5-5 H-opamp_app-04                     s0 success            
 /usr/local/lib/python3.13/site-packages/cma/s.py:17: UserWarning: Could not import matplotlib.pyplot, therefore ``cma.plot()`` etc. is not available
   _warnings.warn('Could not import matplotlib.pyplot, therefore'
 spectra@claude-opus-5-5 H-opamp_app-04                     s0 success            tt=True pvt=None calls=5 sims=22 $0.77 304s
+1 runs to do
+direct@claude-opus-5-5 H-filter-04                        s0 success            tt=True pvt=None calls=7 sims=7 $0.82 31s
+run_bench pass 1 exited with code 0

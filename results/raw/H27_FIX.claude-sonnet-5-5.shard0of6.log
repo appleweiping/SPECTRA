@@ -359,3 +359,17 @@ atlas@claude-sonnet-5-5 H-vco-01                           s0 budget_exhausted  
 /usr/local/lib/python3.13/site-packages/cma/s.py:17: UserWarning: Could not import matplotlib.pyplot, therefore ``cma.plot()`` etc. is not available
   _warnings.warn('Could not import matplotlib.pyplot, therefore'
 classical_tpe@claude-sonnet-5-5 H-vco-01                           s1 success            tt=True pvt=True calls=0 sims=184 $0.00 1707s
+90 runs to do
+/usr/local/lib/python3.13/site-packages/cma/s.py:17: UserWarning: Could not import matplotlib.pyplot, therefore ``cma.plot()`` etc. is not available
+  _warnings.warn('Could not import matplotlib.pyplot, therefore'
+/usr/local/lib/python3.13/site-packages/cma/s.py:17: UserWarning: Could not import matplotlib.pyplot, therefore ``cma.plot()`` etc. is not available
+  _warnings.warn('Could not import matplotlib.pyplot, therefore'
+/usr/local/lib/python3.13/site-packages/cma/s.py:17: UserWarning: Could not import matplotlib.pyplot, therefore ``cma.plot()`` etc. is not available
+  _warnings.warn('Could not import matplotlib.pyplot, therefore'
+artisan@claude-sonnet-5-5 H-vco-01                           s2 success            tt=True pvt=True calls=1 sims=274 $0.02 606s
+spectra@claude-sonnet-5-5 H-vco-03                           s0 success            tt=True pvt=None calls=3 sims=123 $0.07 717s
+atlas@claude-sonnet-5-5 H-vco-02                           s0 budget_exhausted   tt=True pvt=False calls=0 sims=300 $0.00 1183s
+ado_llm@claude-sonnet-5-5 H-vco-02                           s1 success            tt=True pvt=True calls=6 sims=261 $0.11 1371s
+/usr/local/lib/python3.13/site-packages/cma/s.py:17: UserWarning: Could not import matplotlib.pyplot, therefore ``cma.plot()`` etc. is not available
+  _warnings.warn('Could not import matplotlib.pyplot, therefore'
+artisan@claude-sonnet-5-5 H-vco-02                           s2 budget_exhausted   tt=True pvt=False calls=1 sims=299 $0.02 1773s
