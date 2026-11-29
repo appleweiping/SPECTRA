@@ -145,3 +145,4 @@ spectra_pvt_ttgate@claude-sonnet-5-5 H-opamp_app-01                     s1 succe
   _warnings.warn('Could not import matplotlib.pyplot, therefore'
 spectra_pvt_ttgate@claude-sonnet-5-5 H-opamp_app-02                     s0 success            tt=True pvt=True calls=3 sims=255 $0.08 83s
 spectra_pvt_ttgate@claude-sonnet-5-5 H-opamp_app-02                     s2 success            tt=True pvt=True calls=3 sims=205 $0.07 73s
+run_bench pass 1 exited with code 0
