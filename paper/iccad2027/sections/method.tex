@@ -77,7 +77,7 @@ starting from $r=0.32$, where $J$ is the incumbent's search score and an improve
 
 \subsection{Risk-Ordered Corner Exchange}
 \label{sec:cx}
-PVT closure asks for $\theta$ with $V_{\mathcal{C}}(N(\theta))=0$ over \NPVT{} conditions. Scoring every candidate on the full grid costs \NPVT{} units, which leaves about six candidates in a 300-unit budget, while screening on a fixed subset can miss the corners that bind. We treat the grid as the constraint index set of a finite minimax program and solve it with the exchange (cutting-plane) scheme that Blankenship and Falk proposed for semi-infinite programs~\cite{blankenship1976infinitely,hettich1993semi}, adapted to a hard simulation budget.
+PVT closure asks for $\theta$ with $V_{\mathcal{C}}(N(\theta))=0$ over \NPVT{} conditions. Scoring every candidate on the full grid costs \NPVT{} units, which leaves about six candidates in a \BudgetSims{}-unit budget, while screening on a fixed subset can miss the corners that bind. We treat the grid as the constraint index set of a finite minimax program and solve it with the exchange (cutting-plane) scheme that Blankenship and Falk proposed for semi-infinite programs~\cite{blankenship1976infinitely,hettich1993semi}, adapted to a hard simulation budget.
 
 \textbf{Corner-shift forecast.} For each constraint $s$, with $g_s$ the transform of Eq.~\eqref{eq:short}, shifts relative to TT follow main effects over the factorial grid,
 \begin{equation}
@@ -97,7 +97,7 @@ The forecast term is a learned guard band. Once the run has observed the low-sup
 
 \begin{proposition}[Oracle cost]
 \label{prop:cost}
-Let a candidate violate a nonempty set $F$ of the $n$ unsimulated conditions and let $r_\pi$ be the rank of the first violated condition under order $\pi$. The oracle simulates $\min\{n,\,b\lceil r_\pi/b\rceil\}\le r_\pi+b-1$ conditions before rejecting the candidate and exactly $n$ before accepting a feasible one. For a uniformly random order, $\mathbb{E}[r_\pi]=(n+1)/(|F|+1)$.
+Let a candidate violate a nonempty set $F$ of the $n$ unsimulated conditions and let $r_\pi$ be the rank of the first violated condition under order $\pi$. The oracle simulates at most $b\lceil r_\pi/b\rceil\le r_\pi+b-1$ conditions before rejecting the candidate and exactly $n$ before accepting a feasible one. For a uniformly random order, $\mathbb{E}[r_\pi]=(n+1)/(|F|+1)$.
 \end{proposition}
 
 \begin{proposition}[Finite termination]
