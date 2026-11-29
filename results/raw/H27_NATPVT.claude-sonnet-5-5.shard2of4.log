@@ -152,3 +152,14 @@ classical_tpe@claude-sonnet-5-5 H-latch-01                         s1 budget_exh
   _warnings.warn('Could not import matplotlib.pyplot, therefore'
 atlas@claude-sonnet-5-5 H-latch-02                         s1 budget_exhausted   tt=True pvt=False calls=0 sims=300 $0.00 263s
 analogcoder@claude-sonnet-5-5 H-vco-00                           s0 budget_exhausted   tt=True pvt=False calls=12 sims=56 $0.25 352s
+classical_cmaes@claude-sonnet-5-5 H-vco-00                           s0 budget_exhausted   tt=True pvt=False calls=0 sims=300 $0.00 1549s
+autosizer@claude-sonnet-5-5 H-vco-00                           s0 budget_exhausted   tt=True pvt=False calls=4 sims=300 $0.08 1737s
+classical_tpe@claude-sonnet-5-5 H-vco-00                           s1 budget_exhausted   tt=True pvt=False calls=0 sims=300 $0.00 1692s
+artisan@claude-sonnet-5-5 H-vco-00                           s1 budget_exhausted   tt=True pvt=False calls=1 sims=300 $0.02 1803s
+anaflow@claude-sonnet-5-5 H-vco-01                           s0 budget_exhausted   tt=True pvt=False calls=3 sims=300 $0.05 2107s
+/usr/local/lib/python3.13/site-packages/cma/s.py:17: UserWarning: Could not import matplotlib.pyplot, therefore ``cma.plot()`` etc. is not available
+  _warnings.warn('Could not import matplotlib.pyplot, therefore'
+glova@claude-sonnet-5-5 H-vco-01                           s0 budget_exhausted   tt=True pvt=False calls=1 sims=299 $0.02 2012s
+/usr/local/lib/python3.13/site-packages/cma/s.py:17: UserWarning: Could not import matplotlib.pyplot, therefore ``cma.plot()`` etc. is not available
+  _warnings.warn('Could not import matplotlib.pyplot, therefore'
+analogcoder@claude-sonnet-5-5 H-vco-02                           s0 budget_exhausted   tt=True pvt=False calls=12 sims=64 $0.26 997s

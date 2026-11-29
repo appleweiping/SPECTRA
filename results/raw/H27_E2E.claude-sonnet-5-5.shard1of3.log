@@ -350,3 +350,10 @@ genbo@claude-sonnet-5-5 H-latch-03                         s1 budget_exhausted  
 direct@claude-sonnet-5-5 H-vco-01                           s0 success            tt=True pvt=True calls=3 sims=93 $0.10 646s
 /usr/local/lib/python3.13/site-packages/cma/s.py:17: UserWarning: Could not import matplotlib.pyplot, therefore ``cma.plot()`` etc. is not available
   _warnings.warn('Could not import matplotlib.pyplot, therefore'
+direct@claude-sonnet-5-5 H-vco-00                           s0 budget_exhausted   tt=True pvt=False calls=12 sims=147 $0.43 1035s
+spectra@claude-sonnet-5-5 H-vco-00                           s2 success            tt=True pvt=True calls=4 sims=277 $0.22 1440s
+genbo@claude-sonnet-5-5 H-vco-00                           s1 success            tt=True pvt=True calls=1 sims=225 $0.04 1547s
+/usr/local/lib/python3.13/site-packages/cma/s.py:17: UserWarning: Could not import matplotlib.pyplot, therefore ``cma.plot()`` etc. is not available
+  _warnings.warn('Could not import matplotlib.pyplot, therefore'
+spectra_min@claude-sonnet-5-5 H-vco-01                           s0 budget_exhausted   tt=True pvt=False calls=1 sims=244 $0.05 928s
+spectra@claude-sonnet-5-5 H-vco-01                           s2 success            tt=True pvt=True calls=2 sims=255 $0.08 1169s
