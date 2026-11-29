@@ -13,9 +13,26 @@
 
 \section{Additional Results}
 \label{app:results}
-This section reports the cost of every row, the pre-registered two-seed ablations, per-family closure, the end-to-end ablations, the backbone and AnalogGym tables, the secondary analyses and every unfavourable result that the main text summarizes. The pre-registered endpoints themselves are reported in Section~\ref{sec:exp}.
+This section reports the corner-exchange variants, the cost of every row, the pre-specified two-seed ablations, per-family closure, the end-to-end ablations, the backbone and AnalogGym tables, the secondary analyses and every unfavourable result that the main text summarizes. The pre-specified endpoints themselves are reported in Section~\ref{sec:exp}.
 
-\textbf{Protocol deviations.} All changes after the pre-registration are dated addenda: the suite audit and generator fixes before any held-out run (A), the sandbox secondary analysis (B), the exploratory corner-protocol study (C), and a third seed for the fixed-topology ablations, a random-search floor and a full-grid arm for two baselines (D). The AnalogGym suite was built after the method freeze. The mismatch Monte Carlo covers seed 0 and five rows. USD-equivalent cost, a pre-specified secondary metric, is replaced by token counts (Table~\ref{tab:app-cost}).
+\textbf{Protocol deviations.} The protocol was committed to the project repository before the suite was generated and was not deposited with a third party. All later changes are dated addenda: the suite audit and generator fixes before any held-out run (A), the sandbox secondary analysis (B), the exploratory corner-protocol study (C), a third seed for the fixed-topology ablations, a random-search floor and a full-grid arm for two baselines (D), and, after the final aggregation and an internal review by LLM reviewers, the five-corner and TT-gated arms for \sys and three baselines (E). The AnalogGym suite was built after the method freeze. The mismatch Monte Carlo covers seed 0 and five rows. USD-equivalent model cost, a pre-specified secondary metric, is \UsdHeldOut{} USD over the held-out matrices (\UsdFix{} for the fixed-topology and \UsdEte{} for the end-to-end matrix); Table~\ref{tab:app-cost} reports tokens per cell.
+
+\begin{table}[!htb]
+\centering
+\caption{Corner-exchange variants for \sys on the \NHeldRobust{} robust tasks (seeds 0--2): oracle order and guard band, with the fixed screening set and the full grid of the original corner ablation; Holm-adjusted $p$ within this family of five arms.}
+\label{tab:app-cxvar}
+\resizebox{\columnwidth}{!}{\input{../shared/tables/pvt_mech_3seeds}}
+\end{table}
+
+\begin{figure*}[!htb]
+\centering
+\includegraphics[width=0.62\textwidth]{../shared/figs/fix_verify_cost.pdf}
+\caption{Mean conditions simulated per failed verification check on the robust fixed-topology tasks of the main comparison. Dashed: a full sweep of the unsimulated conditions.}
+\Description{Bar chart: every row spends a similar small number of conditions per failed verification check, far below the dashed full-sweep line.}
+\label{fig:verify}
+\end{figure*}
+
+\textbf{Corner-exchange variants.} Table~\ref{tab:app-cxvar} gives the order and guard-band arms summarized in Section~\ref{sec:cx-exp}. Random order is numerically lowest (\PvtAblThreeRandOrderPvtsuccess{}) but not significant, and prior order without the forecast (\PvtAblThreeNoForecastPvtsuccess{}) is numerically above the full method; the no-guard and random-order arms also close with fewer units (medians \PvtAblThreeNoGuardSimsSucc{} and \PvtAblThreeRandOrderSimsSucc{} against \PvtAblThreeSpectraSimsSucc{}). The fixed-set and full-grid rows are the same cells as in Table~\ref{tab:pvt}; their $p$ values differ because the Holm family differs. Fig.~\ref{fig:verify} shows that a failed check stops far short of a full sweep for every row of the main comparison, because failing designs fail many conditions. In the exploratory study, the per-row tests of the five-corner and TT-gated arms against exchange are Wilcoxon signed-rank tests on seeds 0--1, Holm-adjusted over the four rows that ran them. Verification is what TT gating costs: per robust run it takes \VerUnitsProtoTTGateGlova{}, \VerUnitsProtoTTGateAdoLlm{} and \VerUnitsProtoTTGateTpe{} units for GLOVA-style, ADO-LLM-style and TPE, against \VerUnitsFixGlova{}, \VerUnitsFixAdoLlm{} and \VerUnitsFixTpe{} under exchange, and \VerUnitsProtoClassicGlova{}, \VerUnitsProtoClassicAdoLlm{} and \VerUnitsProtoClassicTpe{} under the five-corner set. For \sys the five-corner, fixed-set and TT-gated arms spend \VerUnitsPvtArmPvtClassic{}, \VerUnitsPvtArmPvtFixed{} and \VerUnitsPvtArmPvtTTGate{} units per run in verification; the full grid evaluates every condition inside the search.
 
 \begin{table}[!htb]
 \centering
@@ -26,7 +43,7 @@ This section reports the cost of every row, the pre-registered two-seed ablation
 
 \begin{table}[!htb]
 \centering
-\caption{Pre-registered seeds 0--1. Top: component ablations on the fixed topology (\NHeld{} tasks). Bottom: corner protocol for \sys on the \NHeldRobust{} robust tasks. Columns as in Tables~\ref{tab:ablation} and~\ref{tab:pvt}.}
+\caption{Pre-specified seeds 0--1. Top: component ablations on the fixed topology (\NHeld{} tasks). Bottom: corner protocol for \sys on the \NHeldRobust{} robust tasks. Columns as in Tables~\ref{tab:ablation} and~\ref{tab:pvt}.}
 \label{tab:app-abl2}
 \resizebox{\columnwidth}{!}{%
 \begin{tabular}{@{}c@{}}
@@ -36,9 +53,26 @@ This section reports the cost of every row, the pre-registered two-seed ablation
 \end{tabular}}
 \end{table}
 
-\textbf{Two-seed ablations.} On the pre-registered seeds 0--1 (Table~\ref{tab:app-abl2}) the component arms lose more closure than with three seeds (no intent \FixAblNoIntentClosure{} and no polish \FixAblNoPolishClosure{} against \FixAblSpectraClosure{}) and none is significant. The corner arms give the same picture as with three seeds: the screening set closes \PvtAblPvtFixedPvtsuccess{} ($p_{\mathrm{H}}=\PvtAblPvtFixedP{}$) and the full grid \PvtAblPvtFullPvtsuccess{} ($p_{\mathrm{H}}={}$\PvtAblPvtFullP{}) against \PvtAblSpectraPvtsuccess{}, while prior order without forecast (\PvtAblNoForecastPvtsuccess{}) and no guard band (\PvtAblNoGuardPvtsuccess{}) are numerically above the full method.
+\begin{table}[!htb]
+\centering
+\caption{Component ablations on the fixed topology (\NHeld{} tasks, seeds 0--2): closure, PVT and nominal closure, mean units, difference to full \sys and Holm-adjusted $p$. Without intent programs, the model proposes raw values and the same search runs in the raw box.}
+\label{tab:ablation}
+\resizebox{\columnwidth}{!}{\input{../shared/tables/ablation_3seeds}}
+\end{table}
 
-\textbf{Unadjusted tests.} Before Holm correction, \sys is also ahead of AutoSizer-style ($p=\FixAutoSizerWilcoxonP{}$), AnaFlow-style ($p=\FixAnaFlowWilcoxonP{}$) and CMA-ES ($p=\FixCmaesWilcoxonP{}$) on fixed-topology closure; the pre-registered criterion uses the Holm-adjusted values of Table~\ref{tab:main}. On the end-to-end track, the unadjusted test against Gen+TPE gives $p=\EteGenTpeWilcoxonP{}$ in the generator's favour. Mean end-to-end task ranks are \RankEteDirect{} (AnalogCoder-style), \RankEteGenTpe{} (Gen+TPE), \RankEteAmsGen{} (AMSnet-KG-style) and \RankEteSpectra{} (\sys).
+\begin{figure*}[!htb]
+\centering
+\includegraphics[width=0.82\textwidth]{../shared/figs/fix_anytime.pdf}
+\caption{Anytime closure on the fixed-topology track of \benchH: fraction of closed cells against charged condition units (left) and model calls (right).}
+\Description{Closure curves of the ten fixed-topology rows against condition evaluations and against model calls.}
+\label{fig:app-anytime-fix}
+\end{figure*}
+
+\textbf{Three-seed ablations and anytime closure.} Table~\ref{tab:ablation} gives the component ablations of Section~\ref{sec:ablation} with seeds 0--2. Fig.~\ref{fig:app-anytime-fix} adds the closure of the fixed-topology rows against model calls: GLOVA-style reaches its final closure with its single call.
+
+\textbf{Two-seed ablations.} On the pre-specified seeds 0--1 (Table~\ref{tab:app-abl2}) the component arms lose more closure than with three seeds (no intent \FixAblNoIntentClosure{} and no polish \FixAblNoPolishClosure{} against \FixAblSpectraClosure{}) and none is significant. The corner arms give the same picture as with three seeds: the screening set closes \PvtAblPvtFixedPvtsuccess{} ($p_{\mathrm{H}}=\PvtAblPvtFixedP{}$) and the full grid \PvtAblPvtFullPvtsuccess{} ($p_{\mathrm{H}}={}$\PvtAblPvtFullP{}) against \PvtAblSpectraPvtsuccess{}, while prior order without forecast (\PvtAblNoForecastPvtsuccess{}) and no guard band (\PvtAblNoGuardPvtsuccess{}) are numerically above the full method.
+
+\textbf{Unadjusted tests.} Before Holm correction, \sys is also ahead of AutoSizer-style ($p=\FixAutoSizerWilcoxonP{}$), AnaFlow-style ($p=\FixAnaFlowWilcoxonP{}$) and CMA-ES ($p=\FixCmaesWilcoxonP{}$) on fixed-topology closure; the pre-specified criterion uses the Holm-adjusted values of Table~\ref{tab:main}. On the end-to-end track, the unadjusted test against Gen+TPE gives $p=\EteGenTpeWilcoxonP{}$ in the generator's favour, and without the flagged tasks the unadjusted test against AnalogCoder-style gives $p=\SensEteDirectP{}$ ($p_{\mathrm{H}}=\SensEteDirectPHolm{}$). Mean end-to-end task ranks are \RankEteDirect{} (AnalogCoder-style), \RankEteGenTpe{} (Gen+TPE), \RankEteAmsGen{} (AMSnet-KG-style) and \RankEteSpectra{} (\sys).
 
 \textbf{Flagged tasks.} Of the \NHeldFlagged{} flagged held-out tasks, \NHeldNearVOne{} lie near a v1 task, \NHeldDominated{} are dominated by a v1 task and \NHeldDegenerate{} have degenerate targets (some tasks carry more than one flag). On the remaining \SensFixTasks{} tasks the fixed-topology closure is \SensFixSpectra{} for \sys, \SensFixGlova{} for GLOVA-style and \SensFixAdoLlm{} for ADO-LLM-style; end to end it is \SensEteSpectra{} for \sys and \SensEteDirect{} for AnalogCoder-style.
 
@@ -54,7 +88,7 @@ This section reports the cost of every row, the pre-registered two-seed ablation
 \end{tabular}
 \end{table*}
 
-\textbf{Per-family closure.} On the fixed topology (Table~\ref{tab:app-families}), \sys has the highest or tied-highest closure on amplifiers, mirrors, comparators, filters, latches and op-amp applications, \NHeldAppSmallGain{} of whose tasks ask for degenerate closed-loop gains (\appref{app:datasheet}); its largest deficits are on TIAs, LDOs and Schmitt triggers, where GLOVA-style leads. End to end, \sys leads only on op-amps and ties on mirrors; its largest deficits against the AnalogCoder-style generator are on Schmitt triggers, TIAs and latches.
+\textbf{Per-family closure.} On the fixed topology (Table~\ref{tab:app-families}), \sys has the highest or tied-highest closure on amplifiers, mirrors, comparators, filters, latches and op-amp applications, \NHeldAppSmallGain{} of whose tasks ask for degenerate closed-loop gains (\appref{app:datasheet}); it trails the best row on op-amps, TIAs, LDOs and Schmitt triggers, where GLOVA-style leads; latches close for nearly every row and do not discriminate. End to end, \sys leads only on op-amps and ties on mirrors; its largest deficits against the AnalogCoder-style generator are on Schmitt triggers, TIAs and latches.
 
 \begin{table}[!htb]
 \centering
@@ -88,11 +122,11 @@ This section reports the cost of every row, the pre-registered two-seed ablation
 
 \textbf{AnalogGym.} With the frozen word filter (Table~\ref{tab:app-gym}, bottom), \sys closes \GymRegexSpectraClosure{} with \GymRegexSpectraCalls{} model calls per run, against \GymSpectraClosure{} and \GymSpectraCalls{} calls with the tree check: rejected programs consume repair calls and push runs to raw proposals. With the frozen filter, AutoSizer-style is significantly ahead of \sys ($p_{\mathrm{H}}={}$\GymRegexAutoSizerP{}). PVT closure on the robust AnalogGym tasks is at most \GymAutoSizerPvtsuccess{} for any complete row (\sys \GymSpectraPvtsuccess{}), and no PVT difference between \sys and a complete row is significant.
 
-\textbf{Sandbox secondary analysis.} The held-out \sys-family cells whose logs show a rejected or repaired program were re-run with the tree check (Addendum~B): of \SbxCells{} re-run cells, \SbxDiverged{} diverge from the frozen run, \SbxGained{} gain closure and \SbxLost{} lose it. The pre-registered numbers of the main text use the frozen filter.
+\textbf{Sandbox secondary analysis.} The held-out \sys-family cells whose logs show a rejected or repaired program were re-run with the tree check (Addendum~B): of \SbxCells{} re-run cells, \SbxDiverged{} diverge from the frozen run, \SbxGained{} gain closure and \SbxLost{} lose it. The pre-specified numbers of the main text use the frozen filter.
 
-\textbf{Corner forecast.} Over the designs of the forecast evaluation, the Spearman correlation between forecast and simulated violation on the unobserved conditions rises from \CxRhoTwo{} after two observed conditions to \CxRhoEight{} after eight. The forecast orders verification no better than the designer prior until about eight conditions are known (Section~\ref{sec:cx-exp}).
+\textbf{Corner forecast.} The forecast evaluation takes \CxDesigns{} TT-passing designs returned by the rows of the main comparison, simulates each on all conditions outside any budget, and scores the \CxFailDesigns{} that fail PVT. The Spearman correlation between forecast and simulated violation on the unobserved conditions is \CxRhoTwo{}, \CxRhoFour{} and \CxRhoEight{} after two, four and eight observed conditions. On the same unobserved conditions the first failing condition comes at mean rank \CxForecastFirstFailTwo{}, \CxForecastFirstFailFour{} and \CxForecastFirstFailEight{} in forecast order and \CxPriorFirstFailHeldTwo{}, \CxPriorFirstFailHeldFour{} and \CxPriorFirstFailHeldEight{} in prior order, so the forecast finds failures earlier than the prior once four conditions are known; these are means without a paired test. After two observed conditions the forecast predicts no violation in \CxAllZeroTwo{} of cases, and the oracle then falls back to the prior. None of this changes closure (Section~\ref{sec:cx-exp}).
 
-\textbf{Mismatch yield.} Of \sys's \McSpectraDesigns{} PVT-closed designs, \McSpectraGeNinety{} reach a mismatch yield of at least 90\%. The Monte Carlo samples local mismatch at TT only and is conditional on PVT closure, so rows that close different task sets are not compared on the same designs.
+\textbf{Mismatch yield.} Of \sys's \McSpectraDesigns{} PVT-closed designs, \McSpectraGeNinety{} reach a mismatch yield of at least 90\%. The Monte Carlo samples local mismatch at TT only and is conditional on PVT closure, so rows that close different task sets are not compared on the same designs. Per-design yields depend on the family more than on the row: the StrongARM latches have the lowest yields for every row, and a mean over designs hides this. Closure on the global corner grid does not imply offset yield.
 
 \begin{figure*}[!htb]
 \centering
@@ -102,7 +136,7 @@ This section reports the cost of every row, the pre-registered two-seed ablation
 \label{fig:app-anytime}
 \end{figure*}
 
-\textbf{Anytime closure.} Fig.~\ref{fig:app-anytime} shows end-to-end closure against units and calls (the fixed-topology curves are in Fig.~\ref{fig:anytime}). The AnalogCoder-style generator leads at almost every budget point.
+\textbf{Anytime closure.} Fig.~\ref{fig:app-anytime} shows end-to-end closure against units and calls (the fixed-topology curves are in Fig.~\ref{fig:app-anytime-fix}). The AnalogCoder-style generator leads at almost every budget point.
 
 % The program listings are wider than a column, so this section is set in one column.
 \onecolumn

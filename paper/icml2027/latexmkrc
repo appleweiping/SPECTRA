@@ -1,0 +1,2 @@
+# Run bibtex from this directory so that \bibliography{../refs} resolves when -outdir is used.
+$bibtex_fudge = 0;
