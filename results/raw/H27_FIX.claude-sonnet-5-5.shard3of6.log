@@ -197,3 +197,107 @@ classical_cmaes@claude-sonnet-5-5 H-ref-03                           s0 success 
 classical_cmaes@claude-sonnet-5-5 H-ref-02                           s0 budget_exhausted   tt=True pvt=False calls=0 sims=300 $0.00 905s
 classical_cmaes@claude-sonnet-5-5 H-ref-04                           s0 success            tt=True pvt=None calls=0 sims=130 $0.00 170s
 glova@claude-sonnet-5-5 H-ref-03                           s2 success            tt=True pvt=None calls=1 sims=231 $0.02 344s
+156 runs to do
+autosizer@claude-sonnet-5-5 H-ref-04                           s1 success            tt=True pvt=None calls=2 sims=166 $0.05 28s
+anaflow@claude-sonnet-5-5 H-ref-03                           s0 budget_exhausted   tt=False pvt=None calls=9 sims=300 $0.24 35s
+/usr/local/lib/python3.13/site-packages/cma/s.py:17: UserWarning: Could not import matplotlib.pyplot, therefore ``cma.plot()`` etc. is not available
+  _warnings.warn('Could not import matplotlib.pyplot, therefore'
+autosizer@claude-sonnet-5-5 H-ref-03                           s1 success            tt=True pvt=None calls=6 sims=299 $0.15 44s
+analogcoder@claude-sonnet-5-5 H-ref-04                           s2 budget_exhausted   tt=False pvt=None calls=12 sims=12 $0.30 62s
+glova@claude-sonnet-5-5 H-ref-04                           s2 success            tt=True pvt=None calls=1 sims=56 $0.03 80s
+analogcoder@claude-sonnet-5-5 H-comparator-00                    s2 budget_exhausted   tt=True pvt=False calls=12 sims=29 $0.30 185s
+anaflow@claude-sonnet-5-5 H-ref-04                           s0 budget_exhausted   tt=False pvt=None calls=9 sims=300 $0.24 341s
+/usr/local/lib/python3.13/site-packages/cma/s.py:17: UserWarning: Could not import matplotlib.pyplot, therefore ``cma.plot()`` etc. is not available
+  _warnings.warn('Could not import matplotlib.pyplot, therefore'
+classical_cmaes@claude-sonnet-5-5 H-comparator-00                    s0 budget_exhausted   tt=True pvt=False calls=0 sims=300 $0.00 329s
+anaflow@claude-sonnet-5-5 H-comparator-00                    s0 budget_exhausted   tt=True pvt=False calls=3 sims=300 $0.08 338s
+glova@claude-sonnet-5-5 H-comparator-00                    s2 budget_exhausted   tt=True pvt=False calls=1 sims=300 $0.03 333s
+autosizer@claude-sonnet-5-5 H-comparator-00                    s1 budget_exhausted   tt=True pvt=False calls=4 sims=299 $0.10 372s
+analogcoder@claude-sonnet-5-5 H-comparator-01                    s2 budget_exhausted   tt=True pvt=False calls=12 sims=48 $0.29 193s
+/usr/local/lib/python3.13/site-packages/cma/s.py:17: UserWarning: Could not import matplotlib.pyplot, therefore ``cma.plot()`` etc. is not available
+  _warnings.warn('Could not import matplotlib.pyplot, therefore'
+anaflow@claude-sonnet-5-5 H-comparator-01                    s0 budget_exhausted   tt=True pvt=False calls=3 sims=296 $0.07 328s
+classical_cmaes@claude-sonnet-5-5 H-comparator-01                    s0 budget_exhausted   tt=True pvt=False calls=0 sims=298 $0.00 359s
+glova@claude-sonnet-5-5 H-comparator-01                    s2 budget_exhausted   tt=True pvt=False calls=1 sims=295 $0.03 331s
+autosizer@claude-sonnet-5-5 H-comparator-01                    s1 budget_exhausted   tt=True pvt=False calls=3 sims=296 $0.08 387s
+anaflow@claude-sonnet-5-5 H-comparator-02                    s0 budget_exhausted   tt=True pvt=False calls=3 sims=297 $0.07 359s
+/usr/local/lib/python3.13/site-packages/cma/s.py:17: UserWarning: Could not import matplotlib.pyplot, therefore ``cma.plot()`` etc. is not available
+  _warnings.warn('Could not import matplotlib.pyplot, therefore'
+anaflow@claude-sonnet-5-5 H-comparator-03                    s0 success            tt=True pvt=None calls=2 sims=37 $0.05 71s
+classical_cmaes@claude-sonnet-5-5 H-comparator-02                    s0 budget_exhausted   tt=True pvt=False calls=0 sims=299 $0.00 312s
+analogcoder@claude-sonnet-5-5 H-comparator-02                    s2 budget_exhausted   tt=True pvt=False calls=12 sims=20 $0.31 187s
+autosizer@claude-sonnet-5-5 H-comparator-02                    s1 budget_exhausted   tt=True pvt=False calls=4 sims=297 $0.09 344s
+classical_cmaes@claude-sonnet-5-5 H-comparator-03                    s0 success            tt=True pvt=None calls=0 sims=186 $0.00 245s
+/usr/local/lib/python3.13/site-packages/cma/s.py:17: UserWarning: Could not import matplotlib.pyplot, therefore ``cma.plot()`` etc. is not available
+  _warnings.warn('Could not import matplotlib.pyplot, therefore'
+glova@claude-sonnet-5-5 H-comparator-02                    s2 budget_exhausted   tt=True pvt=False calls=1 sims=295 $0.02 279s
+analogcoder@claude-sonnet-5-5 H-comparator-03                    s2 budget_exhausted   tt=False pvt=None calls=12 sims=12 $0.35 183s
+glova@claude-sonnet-5-5 H-comparator-03                    s2 success            tt=True pvt=None calls=1 sims=233 $0.02 254s
+autosizer@claude-sonnet-5-5 H-comparator-03                    s1 success            tt=True pvt=None calls=3 sims=241 $0.08 334s
+analogcoder@claude-sonnet-5-5 H-comparator-04                    s2 budget_exhausted   tt=False pvt=None calls=12 sims=12 $0.32 159s
+/usr/local/lib/python3.13/site-packages/cma/s.py:17: UserWarning: Could not import matplotlib.pyplot, therefore ``cma.plot()`` etc. is not available
+  _warnings.warn('Could not import matplotlib.pyplot, therefore'
+anaflow@claude-sonnet-5-5 H-latch-00                         s0 success            tt=True pvt=True calls=2 sims=126 $0.04 58s
+autosizer@claude-sonnet-5-5 H-latch-00                         s1 success            tt=True pvt=True calls=1 sims=64 $0.02 33s
+classical_cmaes@claude-sonnet-5-5 H-latch-00                         s0 success            tt=True pvt=True calls=0 sims=119 $0.00 55s
+classical_cmaes@claude-sonnet-5-5 H-comparator-04                    s0 budget_exhausted   tt=False pvt=None calls=0 sims=300 $0.00 249s
+anaflow@claude-sonnet-5-5 H-comparator-04                    s0 success            tt=True pvt=None calls=8 sims=253 $0.20 350s
+/usr/local/lib/python3.13/site-packages/cma/s.py:17: UserWarning: Could not import matplotlib.pyplot, therefore ``cma.plot()`` etc. is not available
+  _warnings.warn('Could not import matplotlib.pyplot, therefore'
+anaflow@claude-sonnet-5-5 H-latch-01                         s0 success            tt=True pvt=True calls=1 sims=78 $0.02 32s
+autosizer@claude-sonnet-5-5 H-comparator-04                    s1 success            tt=True pvt=None calls=3 sims=249 $0.08 279s
+analogcoder@claude-sonnet-5-5 H-latch-00                         s2 success            tt=True pvt=True calls=5 sims=56 $0.10 65s
+glova@claude-sonnet-5-5 H-latch-00                         s2 success            tt=True pvt=True calls=1 sims=110 $0.02 55s
+autosizer@claude-sonnet-5-5 H-latch-01                         s1 success            tt=True pvt=True calls=1 sims=54 $0.02 32s
+/usr/local/lib/python3.13/site-packages/cma/s.py:17: UserWarning: Could not import matplotlib.pyplot, therefore ``cma.plot()`` etc. is not available
+  _warnings.warn('Could not import matplotlib.pyplot, therefore'
+classical_cmaes@claude-sonnet-5-5 H-latch-01                         s0 success            tt=True pvt=True calls=0 sims=221 $0.00 69s
+autosizer@claude-sonnet-5-5 H-latch-02                         s1 success            tt=True pvt=True calls=1 sims=54 $0.03 34s
+anaflow@claude-sonnet-5-5 H-latch-02                         s0 success            tt=True pvt=True calls=2 sims=80 $0.04 51s
+glova@claude-sonnet-5-5 H-latch-01                         s2 success            tt=True pvt=True calls=1 sims=137 $0.02 67s
+analogcoder@claude-sonnet-5-5 H-latch-01                         s2 budget_exhausted   tt=True pvt=False calls=12 sims=38 $0.26 107s
+/usr/local/lib/python3.13/site-packages/cma/s.py:17: UserWarning: Could not import matplotlib.pyplot, therefore ``cma.plot()`` etc. is not available
+  _warnings.warn('Could not import matplotlib.pyplot, therefore'
+glova@claude-sonnet-5-5 H-latch-02                         s2 success            tt=True pvt=True calls=1 sims=86 $0.02 41s
+anaflow@claude-sonnet-5-5 H-latch-03                         s0 success            tt=True pvt=None calls=2 sims=45 $0.03 36s
+classical_cmaes@claude-sonnet-5-5 H-latch-02                         s0 success            tt=True pvt=True calls=0 sims=266 $0.00 92s
+analogcoder@claude-sonnet-5-5 H-latch-02                         s2 success            tt=True pvt=True calls=4 sims=56 $0.08 55s
+anaflow@claude-sonnet-5-5 H-latch-04                         s0 success            tt=True pvt=None calls=1 sims=31 $0.02 15s
+autosizer@claude-sonnet-5-5 H-latch-03                         s1 success            tt=True pvt=None calls=1 sims=46 $0.02 28s
+/usr/local/lib/python3.13/site-packages/cma/s.py:17: UserWarning: Could not import matplotlib.pyplot, therefore ``cma.plot()`` etc. is not available
+  _warnings.warn('Could not import matplotlib.pyplot, therefore'
+classical_cmaes@claude-sonnet-5-5 H-latch-04                         s0 success            tt=True pvt=None calls=0 sims=43 $0.00 1s
+classical_cmaes@claude-sonnet-5-5 H-latch-03                         s0 success            tt=True pvt=None calls=0 sims=103 $0.00 41s
+glova@claude-sonnet-5-5 H-latch-03                         s2 success            tt=True pvt=None calls=1 sims=65 $0.02 27s
+autosizer@claude-sonnet-5-5 H-latch-04                         s1 success            tt=True pvt=None calls=1 sims=27 $0.02 17s
+/usr/local/lib/python3.13/site-packages/cma/s.py:17: UserWarning: Could not import matplotlib.pyplot, therefore ``cma.plot()`` etc. is not available
+  _warnings.warn('Could not import matplotlib.pyplot, therefore'
+glova@claude-sonnet-5-5 H-comparator-04                    s2 budget_exhausted   tt=False pvt=None calls=1 sims=300 $0.02 321s
+glova@claude-sonnet-5-5 H-latch-04                         s2 success            tt=True pvt=None calls=1 sims=28 $0.02 16s
+analogcoder@claude-sonnet-5-5 H-latch-04                         s2 success            tt=True pvt=None calls=5 sims=5 $0.09 31s
+analogcoder@claude-sonnet-5-5 H-latch-03                         s2 success            tt=True pvt=None calls=10 sims=10 $0.19 66s
+analogcoder@claude-sonnet-5-5 H-vco-00                           s2 budget_exhausted   tt=True pvt=False calls=12 sims=60 $0.27 483s
+/usr/local/lib/python3.13/site-packages/cma/s.py:17: UserWarning: Could not import matplotlib.pyplot, therefore ``cma.plot()`` etc. is not available
+  _warnings.warn('Could not import matplotlib.pyplot, therefore'
+glova@claude-sonnet-5-5 H-vco-00                           s2 success            tt=True pvt=True calls=1 sims=244 $0.02 1270s
+anaflow@claude-sonnet-5-5 H-vco-00                           s0 budget_exhausted   tt=True pvt=False calls=3 sims=300 $0.07 1707s
+classical_cmaes@claude-sonnet-5-5 H-vco-00                           s0 budget_exhausted   tt=True pvt=False calls=0 sims=298 $0.00 1969s
+autosizer@claude-sonnet-5-5 H-vco-00                           s1 budget_exhausted   tt=True pvt=False calls=4 sims=297 $0.08 1993s
+anaflow@claude-sonnet-5-5 H-vco-01                           s0 budget_exhausted   tt=True pvt=False calls=4 sims=299 $0.08 2082s
+/usr/local/lib/python3.13/site-packages/cma/s.py:17: UserWarning: Could not import matplotlib.pyplot, therefore ``cma.plot()`` etc. is not available
+  _warnings.warn('Could not import matplotlib.pyplot, therefore'
+glova@claude-sonnet-5-5 H-vco-01                           s2 success            tt=True pvt=True calls=1 sims=45 $0.02 376s
+analogcoder@claude-sonnet-5-5 H-vco-01                           s2 budget_exhausted   tt=True pvt=False calls=12 sims=51 $0.25 789s
+classical_cmaes@claude-sonnet-5-5 H-vco-01                           s0 budget_exhausted   tt=True pvt=False calls=0 sims=298 $0.00 2085s
+autosizer@claude-sonnet-5-5 H-vco-01                           s1 success            tt=True pvt=True calls=2 sims=224 $0.04 1774s
+analogcoder@claude-sonnet-5-5 H-vco-02                           s2 budget_exhausted   tt=True pvt=False calls=12 sims=55 $0.27 930s
+/usr/local/lib/python3.13/site-packages/cma/s.py:17: UserWarning: Could not import matplotlib.pyplot, therefore ``cma.plot()`` etc. is not available
+  _warnings.warn('Could not import matplotlib.pyplot, therefore'
+anaflow@claude-sonnet-5-5 H-vco-03                           s0 success            tt=True pvt=None calls=2 sims=64 $0.04 994s
+anaflow@claude-sonnet-5-5 H-vco-02                           s0 budget_exhausted   tt=True pvt=False calls=3 sims=298 $0.06 3180s
+classical_cmaes@claude-sonnet-5-5 H-vco-02                           s0 budget_exhausted   tt=True pvt=False calls=0 sims=298 $0.00 3222s
+analogcoder@claude-sonnet-5-5 H-vco-03                           s2 success            tt=True pvt=None calls=3 sims=3 $0.06 188s
+classical_cmaes@claude-sonnet-5-5 H-vco-03                           s0 success            tt=True pvt=None calls=0 sims=112 $0.00 2003s
+/usr/local/lib/python3.13/site-packages/cma/s.py:17: UserWarning: Could not import matplotlib.pyplot, therefore ``cma.plot()`` etc. is not available
+  _warnings.warn('Could not import matplotlib.pyplot, therefore'
+autosizer@claude-sonnet-5-5 H-vco-02                           s1 budget_exhausted   tt=True pvt=False calls=4 sims=299 $0.08 3145s

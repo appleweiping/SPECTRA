@@ -217,7 +217,7 @@
     \item[] Question: Does the paper describe the usage of LLMs if it is an important, original, or non-standard component of the core methods in this research? Note that if the LLM is used only for writing, editing, or formatting purposes and does \emph{not} impact the core methodology, scientific rigor, or originality of the research, declaration is not required.
     %this research? 
     \item[] Answer: \answerYes{} % Replace by \answerYes{}, \answerNo{}, or \answerNA{}.
-    \item[] Justification: Language models are the backbones of the evaluated agents (Section~\ref{sec:harness}): every model-based row uses \texttt{claude-sonnet-5-5}, and a one-seed backbone study adds \texttt{claude-haiku-5-5} and \texttt{claude-opus-5-5}. LLM-based assistants were also used for code and text editing under author supervision.
+    \item[] Justification: Language models are the backbones of the evaluated agents (Section~\ref{sec:harness}): every model-based row uses \texttt{claude-sonnet-5-5}, and a one-seed backbone study adds \texttt{claude-haiku-5-5} and \texttt{claude-opus-5-5}. LLM coding agents implemented much of the code, including the task generator, the harness and the baseline adapters, ran the generation and evaluation scripts, and were used to review the study design and to edit the text, under the authors' supervision. The authors take full responsibility for the content.
     \item[] Guidelines:
     \begin{itemize}
         \item The answer \answerNA{} means that the core method development in this research does not involve LLMs as any important, original, or non-standard components.

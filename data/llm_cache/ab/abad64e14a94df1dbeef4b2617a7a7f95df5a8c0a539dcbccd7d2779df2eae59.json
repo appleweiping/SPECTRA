@@ -1,0 +1,1 @@
+{"text": "{\"bounds\": {\"R1\": [940000.0, 1000000.0], \"Rf\": [3500.0, 3800.0], \"Cc\": [1e-13, 3e-13], \"ko\": [0.5, 1.2]}, \"params\": {\"R1\": 980600.0, \"Rf\": 3654.0, \"Cc\": 1.14e-13, \"ko\": 0.75}}", "model": "claude-haiku-5-5", "seconds": 8.37, "input_tokens": 3888, "output_tokens": 1177, "cost_usd": 0.0013659, "reported_models": ["claude-haiku-5-5"]}

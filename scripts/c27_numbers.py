@@ -154,6 +154,11 @@ def main():
         f"\\newcommand{{\\NHeldRobust}}{{{sum(1 for t in held if t.get('robust')) or MISSING}}}",
         f"\\newcommand{{\\NHeldNominal}}{{{sum(1 for t in held if not t.get('robust')) or MISSING}}}",
         f"\\newcommand{{\\NHeldFamilies}}{{{len({t['family'] for t in held}) or MISSING}}}",
+        f"\\newcommand{{\\NHeldTemplates}}{{{len({t['ref']['template'] for t in held}) or MISSING}}}",
+        # references whose frontier refinement moved the archive point (build_heldout.py: ref.frontier_refined)
+        f"\\newcommand{{\\NHeldRefined}}{{{sum(1 for t in held if t['ref'].get('frontier_refined')) if held else MISSING}}}",
+        f"\\newcommand{{\\NHeldUnrefined}}"
+        f"{{{sum(1 for t in held if not t['ref'].get('frontier_refined')) if held else MISSING}}}",
         "\\newcommand{\\NTemplates}{28}",
         "\\newcommand{\\NExploreEvals}{17{,}390}",
         "\\newcommand{\\NPVT}{45}",
@@ -197,13 +202,41 @@ def main():
         f"\\newcommand{{\\NGymTopologies}}{{{len({t['sizing']['template'] for t in gym}) or MISSING}}}",
         f"\\newcommand{{\\NGymRobust}}{{{sum(1 for t in gym if t.get('robust')) or MISSING}}}",
     ]
+    # AnalogGym targets relaxed to the CMA-ES certificate (data/bench/analoggym_certificates.json, field "relaxed")
+    cert = ROOT / "data" / "bench" / "analoggym_certificates.json"
+    if cert.exists():
+        ct = json.loads(cert.read_text())["tasks"]
+        rob = {t["id"] for t in gym if t.get("robust")}
+        rel = [k for k, v in ct.items() if v.get("relaxed")]
+        lines += [f"\\newcommand{{\\NGymRelaxed}}{{{len(rel)}}}",
+                  f"\\newcommand{{\\NGymRelaxedRobust}}{{{sum(1 for k in rel if k in rob)}}}",
+                  f"\\newcommand{{\\NGymRelaxedNominal}}{{{sum(1 for k in rel if k not in rob)}}}"]
+    # AnalogGym topologies of the development-time pilots (results/analoggym_*.json, run before the method freeze)
+    pilot = set()
+    for p in RES.glob("analoggym_*.json"):
+        try:
+            d = json.loads(p.read_text())
+        except ValueError:
+            continue
+        if isinstance(d, dict):
+            pilot |= {r["task"] for r in d.get("rows", []) if isinstance(r, dict) and r.get("topology_sha256")}
+    lines.append(f"\\newcommand{{\\NGymPilotTopologies}}{{{len(pilot) or MISSING}}}")
+    # op-amp application tasks of SPECTRA-Bench-H whose closed-loop gain targets are all attenuations (< 0.1 V/V)
+    gains = {t["id"]: [abs(t["ref_metrics"][sp["metric"]]) for sp in t["specs"] if sp["metric"] in ("a1", "a2")]
+             for t in held if t["family"] == "opamp_app"}
+    small = [g for g in gains.values() if g and max(g) < 0.1]
+    flat = [x for g in small for x in g]
+    lines += [f"\\newcommand{{\\NHeldAppSmallGain}}{{{len(small)}}}",
+              f"\\newcommand{{\\HeldAppGainMin}}{{{f'{min(flat):.1g}' if flat else MISSING}}}",
+              f"\\newcommand{{\\HeldAppGainMax}}{{{f'{max(flat):.1g}' if flat else MISSING}}}"]
     # SPECTRA-Bench-H matrices (scripts/aggregate_h27.py)
     for prefix, name in (("Fix", "h27_fix_summary"), ("Ete", "h27_e2e_summary"),
                          ("FixAbl", "h27_fixabl_a_summary"), ("PvtAbl", "h27_fixabl_p_summary"),
                          ("EteAbl", "h27_e2eabl_summary"), ("BbFtHaiku", "h27_bb_ft_haiku_summary"),
                          ("BbFtOpus", "h27_bb_ft_opus_summary"), ("BbEteHaiku", "h27_bb_e2e_haiku_summary"),
                          ("BbEteOpus", "h27_bb_e2e_opus_summary"), ("BbFtSonnet", "h27_bb_ft_sonnet_summary"),
-                         ("BbEteSonnet", "h27_bb_e2e_sonnet_summary"), ("Gym", "h27_ag_fix_summary"),
+                         ("BbEteSonnet", "h27_bb_e2e_sonnet_summary"), ("Gym", "h27_ag_fix_summary"), ("FixAblThree", "h27_fixabl_a3_summary"),
+                         ("PvtAblThree", "h27_fixabl_p3_summary"), ("FixFloor", "h27_fix_floor_summary"),
                          ("GymRegex", "h27_ag_fix_regex_summary")):
         summ = load(name)
         emit_summary(lines, prefix, summ, a.allow_incomplete)
@@ -236,6 +269,8 @@ def main():
         lines += [f"\\newcommand{{\\GymRunCells}}{{{intf(gtot['cells'])}}}",
                   f"\\newcommand{{\\GymLLMCallsTotal}}{{{intf(gtot['calls'])}}}",
                   f"\\newcommand{{\\GymSimUnitsTotal}}{{{intf(gtot['sims'])}}}"]
+    for k, v in (load("h27_extra_numbers") or {}).items():       # scripts/h27_analyses.py
+        lines.append(f"\\newcommand{{\\{k}}}{{{v}}}")
     extra = load("c27_extra_numbers")
     if extra:
         for k, v in extra.items():
@@ -248,7 +283,7 @@ def main():
     for tex in list((ROOT / "paper").glob("*/sections/*.tex")) + list((ROOT / "paper" / "shared").glob("*.tex")):
         if tex.name == OUT.name or "archive" in tex.parts:
             continue
-        used |= set(re.findall(r"\\((?:Fix|Ete|PvtAbl|FixAbl|EteAbl|Bb|Gym|NHeld|NRun|NLLM|NTok|NSim|NWall)[A-Za-z]*)", tex.read_text()))
+        used |= set(re.findall(r"\\((?:Fix|Ete|PvtAbl|FixAbl|EteAbl|Bb|Gym|NHeld|NRun|NLLM|NTok|NSim|NWall|Spectra)[A-Za-z]*)", tex.read_text()))
     for m in sorted(used - defined):
         lines.append(f"\\providecommand{{\\{m}}}{{{MISSING}}}")
     OUT.parent.mkdir(parents=True, exist_ok=True)

@@ -1,0 +1,1 @@
+{"text": "```json\n{\"bounds\": {\"R1\": [300000.0, 1000000.0], \"Rf\": [1100.0, 3800.0], \"Cc\": [1e-13, 1.6e-13], \"ko\": [0.7, 0.95]}, \"params\": {\"R1\": 600000.0, \"Rf\": 2230.0, \"Cc\": 1.0e-13, \"ko\": 0.8}}\n```", "model": "claude-opus-5-5", "seconds": 12.25, "input_tokens": 3877, "output_tokens": 628, "cost_usd": 0.043568, "reported_models": ["claude-opus-5-5"]}

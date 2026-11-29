@@ -14,3 +14,7 @@
 | AG_FIX | Transfer | third-party benchmark | all 10 fixed-topology rows, 3 seeds | AnalogGym amplifiers (31 certified tasks over 16 topologies, 15 robust) | closure, PVT | MUST | running (6 worker shards) | post-freeze addition, native paths verified unchanged |
 | AG_FIX_AST | Transfer | third-party benchmark | SPECTRA with the syntax-tree sandbox check, 3 seeds | AnalogGym amplifiers (same 31 tasks) | closure, PVT | MUST | running | replaces the AG_FIX SPECTRA row in the table (Addendum B); frozen row in the appendix |
 | H27_NATPVT | Analysis | corner protocol | 9 external fixed-topology rows with the fixed screening set, seeds 0-1 | 35 robust held-out tasks | PVT closure, units | SHOULD | starting | exploratory (Addendum C); paired with H27_FIX and spectra_pvt_fixed3 |
+| H27_FIXABL_A s2 | Ablation | components | same 5 arms, seed 2 | 59 held-out sizing tasks | closure | SHOULD | starting | Addendum D: ablations at 3 seeds |
+| H27_FIXABL_P s2 | Ablation | corner mechanism | same 5 arms, seed 2 | 35 robust tasks | PVT closure, units | SHOULD | starting | Addendum D |
+| H27_FIX classical_random | Floor | difficulty floor | uniform random search, seeds 0-2 | 59 held-out sizing tasks | closure | SHOULD | starting | Addendum D; outside Holm family |
+| H27_NATFULL | Analysis | corner protocol | TPE and AnaFlow-style, full grid, seeds 0-1 | 35 robust tasks | PVT closure | SHOULD | starting | Addendum D, completes Addendum C |

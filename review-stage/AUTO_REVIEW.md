@@ -116,3 +116,35 @@ Pick ICCAD. The method is a competent EDA system; the ML content (a ridge main-e
 ### Status
 - continuing to round 1 after fixes and held-out reruns
 - Difficulty: hard
+
+## Round 1 — pre-results review of the ICML and NeurIPS E&D drafts (2026-11-29 12:10 UTC)
+### Assessment (Summary)
+Two independent reviewers (stronger model, fresh context, read-only) reviewed the drafts with results still
+pending. ICML: 5/10 as designed (4 if the headline is a tie and the framing stays; about 6 reachable). NeurIPS
+E&D: 4/10 as drafted (about 6 reachable). Full reports: `review-stage/round1_icml_reviewer.md`,
+`review-stage/round1_neurips_reviewer.md`. Main points: every external row already carries SPECTRA's corner
+exchange, so the headline measures programs + diagnosis + guard band only; the shaped search score is a
+SPECTRA-only component not declared as such; several text-vs-code and text-vs-data inaccuracies (AnalogGym
+history, verifier wording, reference design in task records, PDK sheet, frontier refinement); held-out tasks
+that are dominated by or close to v1 tasks and degenerate op-amp application targets; ablations on fewer
+seeds than the main comparison; benchmark-paper framing still centred on the reference agent.
+### Actions Taken
+- Verified the leakage claim: no compared method reads the reference design (only the oracle row; the
+  fixed-topology task file has no reference field). Text to state it.
+- Text corrections in all three papers delegated to a writing pass (14 items: AnalogGym history and relaxed
+  targets, pre-registered-endpoint rule in the main text, SPECTRA-only search components, verifier wording,
+  PDK sheet, reference records, suite commits, frontier-refined count, held-out = new targets on known
+  topologies, what "pre-registered" means, method-vs-code mismatches, Holm family size, Addendum D runs,
+  defensive passages).
+- New runs (PREREGISTRATION.md Addendum D): ablations at seeds 0-2 (H27_FIXABL_A/P seed 2), a random-search
+  floor row, and a full-grid arm for TPE and AnaFlow-style in the corner-protocol study (H27_NATFULL).
+- New analyses (`scripts/h27_analyses.py`): closure route of SPECTRA, Edit acceptance, fallback rate,
+  crash/timeout counts, verification units, template-level permutation test, all-pairs ranking with template
+  bootstrap, held-out separation with a sensitivity analysis excluding flagged tasks.
+- `refine-logs/CLAIMS_FROM_RESULTS.md` fixes claim wording for either outcome before aggregation.
+### Deferred (with reason)
+- Official AutoSizer/ATLAS code on a subset: large integration effort; listed as a limitation unless time allows.
+- LUT 2x2 ({program, raw} x {LUT, no LUT}): needs two new SPECTRA variants; listed as a limitation.
+- External deposit of the protocol: needs the authors; the papers describe it as committed in the repository.
+### Status
+Round 1 actions in progress; Round 2 after aggregation, on the full drafts with results.

@@ -319,10 +319,10 @@ def main():
                     help="how the design-program sandbox finds forbidden constructs (spectra/agent/sandbox_worker.py): "
                          "'regex' (default; the pre-registered matrices) or 'ast' (syntax tree; no false positives on "
                          "strings and comments)")
-    ap.add_argument("--baseline-pvt", choices=("exchange", "fixed3"), default="exchange",
+    ap.add_argument("--baseline-pvt", choices=("exchange", "fixed3", "fullgrid"), default="exchange",
                     help="corner protocol of the external fixed-topology rows on robust tasks: 'exchange' (default; the "
-                         "shared protocol of every matrix) or 'fixed3' (exploratory study: fixed screening set, "
-                         "failures never promoted)")
+                         "shared protocol of every matrix), 'fixed3' (exploratory study: fixed screening set, "
+                         "failures never promoted) or 'fullgrid' (same study: every candidate on all conditions)")
     a = ap.parse_args()
     os.environ["SPECTRA_SANDBOX_CHECK"] = a.sandbox_check     # inherited by every cell and sandbox subprocess
     os.environ["SPECTRA_BASELINE_PVT"] = a.baseline_pvt

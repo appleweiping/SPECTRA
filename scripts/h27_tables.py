@@ -276,6 +276,15 @@ def main():
     if p:
         delta_table(p, "pvt_mech.tex", [("pvt_success", "PVT (\\%)"), ("mean_sims", "Units"),
                                         ("median_sims_success", "Units to close")], inc)
+    for name, fname, cols_ in (("fixabl_a3", "ablation_3seeds.tex",
+                                [("closure", "Closure (\\%)"), ("pvt_success", "PVT (\\%)"),
+                                 ("nominal_closure", "Nominal (\\%)"), ("mean_sims", "Units")]),
+                               ("fixabl_p3", "pvt_mech_3seeds.tex",
+                                [("pvt_success", "PVT (\\%)"), ("mean_sims", "Units"),
+                                 ("median_sims_success", "Units to close")])):
+        x = load(name)          # Addendum D: the same arms with seed 2 added
+        if x:
+            delta_table(x, fname, cols_, inc)
     e = load("e2eabl")
     if e:
         delta_table(e, "ablation_e2e.tex", [("closure", "Closure (\\%)"), ("pvt_success", "PVT (\\%)"),

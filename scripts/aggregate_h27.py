@@ -36,6 +36,15 @@ MATRICES = {
     "fixabl_p": dict(exp="H27_FIXABL_P", tasks=ROB, seeds="0,1", model=SONNET,
                      methods="spectra:H27_FIX,spectra_noguard,spectra_randorder,spectra_noforecast,"
                              "spectra_pvt_fixed3,spectra_pvt_fullgrid"),
+    # Addendum D: the same fixed-topology ablations at seeds 0-2 (seed 2 added after the first external review).
+    "fixabl_a3": dict(exp="H27_FIXABL_A", tasks=SIZ, seeds="0,1,2", model=SONNET,
+                      methods="spectra:H27_FIX,spectra_nointent,spectra_nodiag,spectra_noknow,spectra_norefine,"
+                              "spectra_nopolish"),
+    "fixabl_p3": dict(exp="H27_FIXABL_P", tasks=ROB, seeds="0,1,2", model=SONNET,
+                      methods="spectra:H27_FIX,spectra_noguard,spectra_randorder,spectra_noforecast,"
+                              "spectra_pvt_fixed3,spectra_pvt_fullgrid"),
+    # Addendum D: uniform random search as a difficulty floor, outside the pre-registered Holm family.
+    "fix_floor": dict(exp="H27_FIX", tasks=SIZ, seeds="0,1,2", model=SONNET, methods="spectra,classical_random"),
     "e2eabl": dict(exp="H27_E2EABL", tasks=E2E, seeds="0", model=SONNET,
                    methods="spectra:H27_E2E,spectra_nointent,spectra_nodiag,spectra_norefine,spectra_noknow,"
                            "spectra_pvt_adaptive"),

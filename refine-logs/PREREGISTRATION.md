@@ -134,3 +134,18 @@ Written after the held-out suite was generated and before any method was run on 
   `spectra_pvt_fixed3` versus SPECTRA in `H27_FIXABL_P`, this gives a 2x2 comparison (row x protocol).
 * **Status.** Exploratory: not part of the pre-registered win rule; reported with its own paired tests.
   The default (`exchange`) code path is unchanged for every other matrix.
+
+## Addendum D (2026-11-29 12:30, during the held-out runs): extensions after the first external review
+
+Round 1 of the external review (review-stage/round1_*_reviewer.md) asked for more seeds on the arms that
+carry the mechanism claims, a difficulty floor and a full-grid arm for external rows. Added, all with the
+frozen method and the default harness paths, none changing a pre-registered endpoint or Holm family:
+
+* `H27_FIXABL_A` and `H27_FIXABL_P` gain seed 2 (same arms; paired with seed 2 of the main matrix), so the
+  fixed-topology ablations use seeds 0-2 like the main comparison. Reported for seeds 0-1 as pre-registered
+  and for seeds 0-2.
+* `classical_random` (uniform random search, no model calls) runs on `H27_FIX` with seeds 0-2 as a
+  difficulty floor. It is reported outside the pre-registered Holm family.
+* `H27_NATFULL`: the TPE and AnaFlow-style rows on the 35 robust tasks, seeds 0-1, with every candidate
+  simulated on the full grid (`--baseline-pvt fullgrid`), completing the exploratory corner-protocol study
+  of Addendum C with the arm that SPECTRA's `spectra_pvt_fullgrid` ablation has.
