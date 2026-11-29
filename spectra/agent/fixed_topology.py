@@ -124,7 +124,7 @@ class FixedConfig:
     use_diag: bool = True          # structured diagnosis + archive attribution in revisions
     use_refine: bool = True        # trust-region CMA-ES (else LLM-only revisions plus a random local probe)
     use_knowledge: bool = True     # retrieved family cards
-    pvt: str = "exchange"          # exchange | fullgrid | fixed3 | prior5
+    pvt: str = "exchange"          # exchange | fullgrid | fixed3 | prior5 | classic5 | ttgate
     capacity: int = 6
     batch: int = 4
     raw_polish: bool = True
@@ -246,12 +246,22 @@ class FixedSpectra:
         self.program = None
         self.space = RawSpace(self.raw_vars)
         if self.robust:
-            fixed3 = self.cfg.pvt in ("fixed3", "prior5")      # static screening sets, never promoted
+            fixed3 = self.cfg.pvt in ("fixed3", "prior5", "classic5", "ttgate")   # static sets, never promoted
             self.cx = CornerExchange(task, capacity=self.cfg.capacity, batch=self.cfg.batch,
                                      order=self.cfg.order, guard=self.cfg.guard and not fixed3,
                                      promote_failures=not fixed3, seed=seed)
             if self.cfg.pvt == "fullgrid":
                 self.cx.active = list(PVT)
+            elif self.cfg.pvt == "classic5":
+                # Industrial five-corner screening set (Addendum E): TT plus slow/low-supply and fast/high-supply
+                # process corners at both temperature extremes; never promoted, verified violations always scored.
+                self.cx.active = [NOMINAL, {"corner": "ss", "temp": -40, "vdd": 1.62}, {"corner": "ss", "temp": 125, "vdd": 1.62},
+                                  {"corner": "ff", "temp": -40, "vdd": 1.98}, {"corner": "ff", "temp": 125, "vdd": 1.98}]
+            elif self.cfg.pvt == "ttgate":
+                # TT-gated full verification (Addendum E): search at TT only; a TT-passing candidate is checked on
+                # every remaining condition in one batch (no early exit); verified violations always scored.
+                self.cx.active = [NOMINAL]
+                self.cx.batch = len(self.cx.grid)
             elif self.cfg.pvt == "prior5":
                 # Static set from the designer prior (Addendum E): TT and the four conditions the prior ranks
                 # riskiest; acceptance by the same oracle, never promoted, verified violations always scored.
@@ -424,7 +434,7 @@ class FixedSpectra:
         tt = ev.per_cond.get(cond_name(NOMINAL)) or {}
         vio = rec.get("vio", {})
         active = {cond_name(c) for c in self.cx.active}
-        if self.cfg.pvt == "prior5":      # a static set never grows, so a verified failure counts wherever it is
+        if self.cfg.pvt in ("prior5", "classic5", "ttgate"):   # static sets never grow: a verified failure counts anywhere
             active = set(vio) | active
         sim = max([v for k, v in vio.items() if k in active] + [0.0])
         pred_active, pred_rest = 0.0, 0.0

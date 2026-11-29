@@ -18,4 +18,4 @@
 | H27_FIXABL_P s2 | Ablation | corner mechanism | same 5 arms, seed 2 | 35 robust tasks | PVT closure, units | SHOULD | starting | Addendum D |
 | H27_FIX classical_random | Floor | difficulty floor | uniform random search, seeds 0-2 | 59 held-out sizing tasks | closure | SHOULD | starting | Addendum D; outside Holm family |
 | H27_NATFULL | Analysis | corner protocol | TPE and AnaFlow-style, full grid, seeds 0-1 | 35 robust tasks | PVT closure | SHOULD | starting | Addendum D, completes Addendum C |
-| H27_FIXABL_P prior5 / H27_NATPRIOR | Analysis | static prior set | SPECTRA (3 seeds) and GLOVA-style, ADO-LLM-style, TPE (seeds 0-1) with TT + the 4 riskiest prior conditions | 35 robust tasks | PVT closure | MUST | starting | Addendum E: stronger static comparator |
+| H27_FIXABL_P classic5/ttgate, H27_NATCLASSIC, H27_NATTTGATE | Analysis | stronger corner comparators | SPECTRA (3 seeds) and GLOVA-, ADO-LLM-style, TPE (seeds 0-1) with the industrial five-corner set and with TT-gated full verification | 35 robust tasks | PVT closure | MUST | starting | Addendum E |

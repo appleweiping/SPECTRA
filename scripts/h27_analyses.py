@@ -197,6 +197,73 @@ def separation(tasks_e2e):
     return {"dominated_by_v1": dominated, "within_15pct_of_v1": near, "degenerate_opamp_app": degenerate}
 
 
+# ------------------------------------------------------------------ 7. reviewer-requested additions (Round 2)
+def failing_conditions(exp, tasks):
+    """Over returned designs that pass TT but fail the grid: how often each condition fails, and how many fail."""
+    freq, counts = defaultdict(int), []
+    for m in FT_ROWS:
+        for (tid, s), r in cells(exp, tasks, m).items():
+            v = r.get("verify") or {}
+            if tasks[tid].get("robust") and v.get("tt_pass") and v.get("pvt_pass") is False:
+                fc = v.get("pvt_fail_conds") or []
+                counts.append(len(fc))
+                for c in fc:
+                    freq[c] += 1
+    top = sorted(freq.items(), key=lambda kv: -kv[1])[:8]
+    return {"designs": len(counts), "median_failing": float(np.median(counts)) if counts else None,
+            "mean_failing": float(np.mean(counts)) if counts else None,
+            "top_conditions": [(c, n, n / len(counts)) for c, n in top] if counts else []}
+
+
+def all_pairs(tasks, rate_by_row):
+    rows = list(rate_by_row)
+    res, ps = {}, []
+    for i, a in enumerate(rows):
+        for b in rows[i + 1:]:
+            common = sorted(set(rate_by_row[a]) & set(rate_by_row[b]))
+            d = [rate_by_row[a][t] - rate_by_row[b][t] for t in common]
+            p = wilcoxon_signed_rank(d)[0] if any(x != 0 for x in d) else 1.0
+            res[f"{a}|{b}"] = {"p": p, "mean_diff": float(np.mean([float(x) for x in d])) if d else None}
+            ps.append(p)
+    for (k, v), q in zip(res.items(), holm(ps)):
+        v["p_holm"] = q
+    return {"pairs": len(res), "separated": sum(1 for v in res.values() if v["p_holm"] < 0.05), "detail": res}
+
+
+def closed_by_none_or_all(tasks, rate_by_row):
+    common = set.intersection(*[set(r) for r in rate_by_row.values()])
+    none_ = sum(1 for t in common if all(rate_by_row[m][t] == 0 for m in rate_by_row))
+    all_ = sum(1 for t in common if all(rate_by_row[m][t] == 1 for m in rate_by_row))
+    return {"tasks": len(common), "closed_by_none": none_, "closed_by_every_row": all_}
+
+
+def suite_rank_correlation():
+    from scipy.stats import kendalltau, spearmanr
+    fix = json.loads((ROOT / "results" / "h27_fix_summary.json").read_text())["rows"]
+    gym = json.loads((ROOT / "results" / "h27_ag_fix_summary.json").read_text())["rows"]
+    rows = [m for m in FT_ROWS if fix.get(m, {}).get("closure") is not None and gym.get(m, {}).get("closure") is not None]
+    a, b = [fix[m]["closure"] for m in rows], [gym[m]["closure"] for m in rows]
+    rho, prho = spearmanr(a, b)
+    tau, ptau = kendalltau(a, b)
+    return {"rows": rows, "spearman": float(rho), "spearman_p": float(prho), "kendall": float(tau), "kendall_p": float(ptau),
+            "leader_fix": max(rows, key=lambda m: fix[m]["closure"]), "leader_gym": max(rows, key=lambda m: gym[m]["closure"])}
+
+
+def usd_totals():
+    out = {}
+    for exp in ("H27_FIX", "H27_E2E", "H27_FIXABL_A", "H27_FIXABL_P", "H27_E2EABL", "H27_BB_FT", "H27_BB_E2E",
+                "H27_NATPVT", "H27_NATFULL", "AG_FIX", "AG_FIX_AST"):
+        tot = n = 0.0
+        for f in (RAW / exp).glob("*/*/s*.json"):
+            try:
+                tot += float(json.loads(f.read_text()).get("cost_usd") or 0.0)
+                n += 1
+            except (OSError, ValueError, TypeError):
+                pass
+        out[exp] = {"cells": int(n), "usd": round(tot, 2)}
+    return out
+
+
 def main():
     out, macros = {}, {}
     tasks_fix = load_tasks([B / "heldout_sizing_tasks.jsonl"])
@@ -230,6 +297,42 @@ def main():
         out[f"sensitivity_{view}"] = {"tasks_kept": len(keep), "closure": sens,
                                       "wilcoxon_p": {m: (wilcoxon_signed_rank(d)[0] if d else None)
                                                      for m, d in diffs.items()}}
+        keep_rates = {m: {t: v for t, v in rate_by_row[m].items() if t not in flagged} for m in rows}
+        tt = {}
+        for m in rows[1:]:
+            tt[m] = template_test(tasks, keep_rates["spectra"], keep_rates[m])
+        ext = [m for m in rows[1:] if m != "spectra_min" and tt[m]]
+        for m, q in zip(ext, holm([tt[m]["p"] for m in ext])):
+            tt[m]["p_holm"] = q
+        out[f"template_test_unflagged_{view}"] = tt
+        out[f"all_pairs_{view}"] = all_pairs(tasks, {m: rate_by_row[m] for m in rows if m != "spectra_min"})
+        out[f"none_or_all_{view}"] = closed_by_none_or_all(tasks, {m: rate_by_row[m] for m in rows if m != "spectra_min"})
+    out["failing_conditions_fix"] = failing_conditions("H27_FIX", tasks_fix)
+    out["suite_rank_correlation"] = suite_rank_correlation()
+    out["usd"] = usd_totals()
+    fc = out["failing_conditions_fix"]
+    if fc["designs"]:
+        macros["NFailDesigns"] = str(fc["designs"])
+        macros["MedianFailingConds"] = f"{fc['median_failing']:.0f}"
+        c0, n0, f0 = fc["top_conditions"][0]
+        macros["TopFailCond"] = c0.replace("_", "/").replace("C/", "\\,$^\\circ$C/")
+        macros["TopFailCondPct"] = f"{100 * f0:.0f}\\%"
+    src = out["suite_rank_correlation"]
+    macros["SuiteSpearman"] = f"{src['spearman']:.2f}"
+    macros["SuiteKendall"] = f"{src['kendall']:.2f}"
+    for view, pre in (("fix", "Fix"), ("e2e", "Ete")):
+        ap = out[f"all_pairs_{view}"]
+        macros[f"AllPairs{pre}Separated"] = str(ap["separated"])
+        macros[f"AllPairs{pre}Pairs"] = str(ap["pairs"])
+        na = out[f"none_or_all_{view}"]
+        macros[f"{pre}ClosedByNone"] = str(na["closed_by_none"])
+        macros[f"{pre}ClosedByAll"] = str(na["closed_by_every_row"])
+        tu = out[f"template_test_unflagged_{view}"]
+        macros[f"TmplUnflagged{pre}Ahead"] = str(sum(1 for t in tu.values() if t and t.get("p_holm", 1) < 0.05
+                                                     and t["mean_template_diff"] > 0))
+    macros["UsdHeldOut"] = f"{sum(v['usd'] for k, v in out['usd'].items() if k.startswith('H27')):.0f}"
+    macros["UsdFix"] = f"{out['usd']['H27_FIX']['usd']:.0f}"
+    macros["UsdEte"] = f"{out['usd']['H27_E2E']['usd']:.0f}"
     cr = out["closure_route_fix"]
     if cr["closed"]:
         macros["SpectraClosedIntentPct"] = f"{100 * cr['closed_by_final_space'].get('intent', 0) / cr['closed']:.0f}\\%"

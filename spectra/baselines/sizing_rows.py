@@ -189,6 +189,16 @@ class Row:
             self.cx = CornerExchange(task, promote_failures=False)
             self.cx.active = [NOMINAL, {"corner": "ss", "temp": 125, "vdd": 1.8},
                               {"corner": "ff", "temp": -40, "vdd": 1.8}]
+        elif self.robust and mode == "classic5":
+            # Same study (Addendum E): the industrial five-corner screening set, failures never promoted.
+            self.cx = CornerExchange(task, promote_failures=False)
+            self.cx.active = [NOMINAL, {"corner": "ss", "temp": -40, "vdd": 1.62}, {"corner": "ss", "temp": 125, "vdd": 1.62},
+                              {"corner": "ff", "temp": -40, "vdd": 1.98}, {"corner": "ff", "temp": 125, "vdd": 1.98}]
+        elif self.robust and mode == "ttgate":
+            # Same study (Addendum E): search at TT, verify a TT-passing candidate on every condition in one batch.
+            self.cx = CornerExchange(task, promote_failures=False)
+            self.cx.active = [NOMINAL]
+            self.cx.batch = len(self.cx.grid)
         elif self.robust and mode == "prior5":
             # Same study, static prior set (Addendum E): TT and the four conditions the designer prior ranks riskiest.
             self.cx = CornerExchange(task, promote_failures=False)

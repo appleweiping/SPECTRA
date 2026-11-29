@@ -150,14 +150,20 @@ frozen method and the default harness paths, none changing a pre-registered endp
   simulated on the full grid (`--baseline-pvt fullgrid`), completing the exploratory corner-protocol study
   of Addendum C with the arm that SPECTRA's `spectra_pvt_fullgrid` ablation has.
 
-## Addendum E (2026-11-29 20:50, after the final aggregation): a stronger static comparator
+## Addendum E (2026-11-29 20:50, after the final aggregation): stronger comparators for corner exchange
 
-Round 2 of the internal review (an LLM reviewer with a fresh context) pointed out that the fixed screening set of
-the `fixed3` arms (TT, ss/125 C/1.8 V, ff/-40 C/1.8 V) contains no 1.62 V condition, although the designer prior
-ranks low supply riskiest, and that SPECTRA's `fixed3` arm keeps a verified-infeasible incumbent at score 0
-(verified violations at inactive conditions are not scored). Both make the comparison with corner exchange easier
-to win. Added: `spectra_pvt_prior5` (SPECTRA with a static set of TT and the four conditions the prior ranks
-riskiest, never promoted, verified violations always scored) on the 35 robust tasks with seeds 0-2 in
-`H27_FIXABL_P`, and the GLOVA-style, ADO-LLM-style and TPE rows with the same static set (`--baseline-pvt prior5`,
-`H27_NATPRIOR`, seeds 0-1). Reported next to the `fixed3` arms; the exchange claim is stated against the stronger
-of the two static sets.
+Round 2 of the internal review (LLM reviewers with fresh contexts) found the comparators of corner exchange too
+weak: the fixed screening set of the `fixed3` arms (TT, ss/125 C/1.8 V, ff/-40 C/1.8 V) has no supply extreme;
+SPECTRA's `fixed3` arm does not score verified violations at inactive conditions, so a verified-failing incumbent
+keeps score 0; and the full-grid arm is not gated on TT, unlike the common practice of checking corners only for
+a design that passes TT. On the returned designs that pass TT but fail the grid, the most frequent failing
+condition is ff/125 C/1.98 V, while the designer prior ranks low supply riskiest. Added, on the 35 robust tasks,
+both with verified violations always scored and failing conditions never promoted:
+* `classic5`: the industrial five-corner screening set (TT; ss/-40 C and ss/125 C at 1.62 V; ff/-40 C and
+  ff/125 C at 1.98 V).
+* `ttgate`: search at TT only; a TT-passing candidate is verified on all remaining conditions in one batch.
+Rows: SPECTRA (`spectra_pvt_classic5`, `spectra_pvt_ttgate` in `H27_FIXABL_P`, seeds 0-2) and the GLOVA-style,
+ADO-LLM-style and TPE rows (`H27_NATCLASSIC`, `H27_NATTTGATE`, `--baseline-pvt classic5|ttgate`, seeds 0-1).
+The exchange claim is stated against the strongest static protocol. A `prior5` arm (TT plus the four conditions
+the prior ranks riskiest, all at 1.62 V) was coded first and dropped before any cell was kept, because the data
+contradict that prior.

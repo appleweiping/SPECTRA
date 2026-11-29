@@ -321,7 +321,8 @@ def main():
                          "strings and comments)")
     ap.add_argument("--cells", default="", help="JSONL of {task, method, seed}: run only these cells (secondary analyses "
                                                 "that re-run selected cells); default: every task x seed x method")
-    ap.add_argument("--baseline-pvt", choices=("exchange", "fixed3", "fullgrid", "prior5"), default="exchange",
+    ap.add_argument("--baseline-pvt", choices=("exchange", "fixed3", "fullgrid", "prior5", "classic5", "ttgate"),
+                    default="exchange",
                     help="corner protocol of the external fixed-topology rows on robust tasks: 'exchange' (default; the "
                          "shared protocol of every matrix), 'fixed3' (exploratory study: fixed screening set, "
                          "failures never promoted) or 'fullgrid' (same study: every candidate on all conditions)")
