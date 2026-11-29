@@ -1,0 +1,1 @@
+{"text": "```json\n{\"params\": {\"W1\": 30.0, \"L1\": 1.2, \"W3\": 3.0, \"L3\": 1.3, \"kt\": 1.5, \"Wpass\": 450.0, \"Lpass\": 0.16, \"Rtot\": 279339.0, \"Cc\": 1e-13}}\n```", "model": "claude-opus-5-5", "seconds": 10.09, "input_tokens": 3215, "output_tokens": 525, "cost_usd": 0.036212, "reported_models": ["claude-opus-5-5"]}
