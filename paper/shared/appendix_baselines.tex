@@ -1,6 +1,10 @@
 % Shared appendix: baseline re-implementation details (input from all three manuscripts).
 % Source of truth: spectra/baselines/sizing_rows.py (fixed-topology rows, protocol v2),
 % spectra/baselines/{direct,genbo,amsgen}.py and spectra/agent/spectra_agent.py (SPECTRA-min).
+% Wide tables span both columns in two-column manuscripts (ICCAD) and stay single in the others.
+\makeatletter
+\if@twocolumn\def\spectraapptable{table*}\else\def\spectraapptable{table}\fi
+\makeatother
 \section{Baseline Re-implementations}
 \label{app:baselines}
 
@@ -10,7 +14,7 @@ None of the compared systems releases code that runs on SKY130 under a shared, f
 
 \textbf{Shared corner protocol.} On robust tasks every fixed-topology row, the classical optimizers, Gen+TPE and the AMSnet-KG-style row simulate candidates on an active condition set that starts at TT. A candidate that passes its active set goes to the early-exit oracle of \sys: the conditions it has not been simulated on are simulated four at a time in the order of the online corner-shift forecast, fitted to the row's own simulations, and the first batch with a failure ends the check. Failing conditions join the active set, which holds at most six. A candidate that fails the check keeps an effective score, the larger of its active-set score and its largest verified violation; every optimizer, incumbent and feedback message of the row uses this score, and the feedback names the failing condition. This is the generic part of \sys's corner exchange. The forecast guard band in the search objective is withheld, as are intent programs, diagnosis and repair. An earlier version of the harness let the external rows search on three fixed screening corners and stop at the first candidate that passed them; such rows could stop with most of their budget unspent and then fail the 45-condition verifier. The shared protocol replaced it for every row before any held-out run.
 
-\begin{table}[h]
+\expandafter\begin\expandafter{\spectraapptable}[!tp]
 \centering
 \caption{Fixed-topology rows. Every row gets 300 condition units, at most 12 model calls, the same circuit context and, on robust tasks, the same corner protocol. Budgets of an inner search are in candidates of the current active set, so one candidate costs $|A|$ units.}
 \label{tab:app-rows}
@@ -29,13 +33,16 @@ Row & Control flow kept from the paper & Settings and adaptation \tabularnewline
 \raggedright TPE / CMA-ES & \raggedright Optuna multivariate TPE~\cite{akiba2019optuna,bergstra2011tpe} with 8 start-up trials; CMA-ES~\cite{hansen2016cma} restarted from the incumbent. & \raggedright Start at the box centre (geometric for log-scaled variables); CMA-ES $\sigma_0=0.3$, then 0.15 per restart; no model calls. \tabularnewline
 \bottomrule
 \end{tabular}
-\end{table}
+\expandafter\end\expandafter{\spectraapptable}
 
 \textbf{End-to-end rows.} All end-to-end rows receive the same specification text, interface description, testbench constants, PDK sheet, knowledge cards and, on robust tasks, robustness note. Only \sys and \sys-min receive the program API and the lookup tables.
-The AnalogCoder-style generator~\cite{lai2025analogcoder} writes a sized netlist and revises it from simulation feedback (spec table, parse, rule-check and simulation errors, devices with zero drain current) until calls or units run out. Its published loop has no corner model, so we keep none: a netlist that passes TT is simulated on all 45 conditions, and the failing conditions are fed back.
-The Gen+TPE row follows AnalogCoder-Pro~\cite{lai2026analogcoderpro}. The model writes a netlist with placeholders and ranges for up to 16 log-scaled parameters, Optuna TPE (10 start-up trials) sizes it with an equal share of the remaining units, and the model regenerates the netlist from the best result, for up to three sizing rounds. A reply without a simulatable netlist or without tunable parameters does not use up a round.
-The AMSnet-KG-style row~\cite{shi2025amsnetkg} keeps the three published stages. (i) The model writes a block-level strategy and retrieves a topology from a knowledge graph. (ii) TPE sizes the retrieved topology over its annotated, symmetry-reduced variables; a topology retrieved again continues its earlier study. (iii) When targets are missed, the model receives the achieved metrics as a solved example (at the failing condition if verification failed) and selects a topology for the real targets. This gives at most three model calls, and one for a family whose library has a single entry. Our knowledge graph is the family's library of annotated parametric templates, which includes the templates that certified the benchmark targets. The row therefore has privileged topology access, and we flag this next to its results.
-\sys-min plans once, with at most two repair calls for a program that fails to execute, parse or pass the rule check, and then runs a single intent-space CMA-ES refinement at TT in the first-round trust region of the end-to-end search (radius 0.10), holding back 135 units on robust tasks. A design that passes TT enters the same corner exchange as \sys, guard band included. It has no diagnosis and makes no repair calls after the first program.
-On robust tasks, Gen+TPE and the AMSnet-KG-style row use the shared corner protocol, and each of their regeneration prompts reports the condition at which the last verification failed.
+
+The AnalogCoder-style generator~\cite{lai2025analogcoder} writes a sized netlist and revises it from simulation feedback (spec table, parse, rule-check and simulation errors, devices with zero drain current) until calls or units run out. Its published loop has no corner model, so we add none: a netlist that passes TT is simulated on all 45 conditions, and the failing conditions are fed back.
+
+The Gen+TPE row follows AnalogCoder-Pro~\cite{lai2026analogcoderpro}. The model writes a netlist with placeholders and ranges for up to 16 log-scaled parameters, Optuna TPE (10 start-up trials) sizes it with an equal share of the remaining units, and the model regenerates the netlist from the best result, for up to three sizing rounds. A reply without a simulatable netlist or without tunable parameters does not use up a round. On robust tasks the row uses the shared corner protocol, and a regeneration prompt that follows a failed verification reports the failing condition.
+
+The AMSnet-KG-style row~\cite{shi2025amsnetkg} keeps the three published stages. (i) The model writes a block-level strategy and retrieves a topology from a knowledge graph. (ii) TPE sizes the retrieved topology over its annotated, symmetry-reduced variables; a topology retrieved again continues its earlier study. (iii) When targets are missed, the model receives the achieved metrics as a solved example (at the failing condition if verification failed) and selects a topology for the real targets. This gives at most three model calls, and one for a family whose library has a single entry. On robust tasks the row uses the shared corner protocol. Our knowledge graph is the family's library of annotated parametric templates, which includes the templates that certified the benchmark targets. The row therefore has privileged topology access, and we flag this next to its results.
+
+\sys-min plans once, with at most two repair calls for a program that fails to execute, parse or pass the rule check, and then runs a single intent-space CMA-ES refinement at TT in the first-round trust region of the end-to-end search (radius 0.10), holding back 135 units on robust tasks. A design that passes TT enters the same corner exchange as \sys, guard band included. \sys-min has no diagnosis and makes no repair calls after the first program.
 
 \textbf{What we did not reproduce.} We do not reproduce the vision inputs of AnalogCoder-Pro, AnaFlow's multi-agent message passing beyond role prompts, or any component that needs offline training, such as GLOVA's policy or learned surrogates. Each would need either SKY130 training data that does not exist or compute outside the per-task budget. The comparison is therefore between control flows under equal information and equal budgets; it does not reproduce the numbers published for the original systems.

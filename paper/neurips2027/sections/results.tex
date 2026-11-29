@@ -1,1 +1,34 @@
-% placeholder until results
+\section{Results}
+\label{sec:results}
+% SKELETON ONLY. Results text is written after the held-out matrices finish (H27_FIX, H27_E2E, H27_FIXABL_A,
+% H27_FIXABL_P, H27_E2EABL, H27_BB, AG_FIX) from the pre-registered tests in scripts/aggregate_c27.py.
+% Every number must be a macro from paper/shared/c27_numbers.tex; unfavourable results go to the appendix.
+
+This section reports the pre-registered study of Section~\ref{sec:harness} on \benchH and the AnalogGym suite.
+
+\subsection{Main comparison}
+\label{sec:res-main}
+This comparison measures closure on the primary endpoint in both views and tests every re-implemented baseline against the reference agent with the pre-registered procedure.
+% PENDING: table of closure, TT success and PVT success per row and view with template-clustered intervals and
+% Holm-adjusted p-values (H27_FIX, H27_E2E); the AMSnet-KG-style row is marked as privileged.
+
+\subsection{Where the benchmark is hard}
+\label{sec:res-difficulty}
+This analysis locates the remaining difficulty by family, by robust versus nominal tasks and by the budget spent before first closure.
+% PENDING: per-family closure, robust vs nominal split, anytime closure curves (units and calls to first success).
+
+\subsection{Cost of robust verification}
+\label{sec:res-verify}
+This experiment measures how many condition units robust closure costs under the shared corner protocol and under the corner-exchange ablations.
+% PENDING: verification cost and PVT success for no guard band, random order, no forecast, fixed three corners and
+% full grid (H27_FIXABL_P); mismatch yield of grid-closed designs.
+
+\subsection{Ablations and backbones}
+\label{sec:res-ablation}
+These runs test which components of the reference agent the benchmark resolves and whether the ranking of rows holds across backbone sizes.
+% PENDING: component ablations (H27_FIXABL_A, H27_E2EABL) and the backbone study (H27_BB).
+
+\subsection{Transfer to AnalogGym}
+\label{sec:res-transfer}
+This experiment tests whether the conclusions hold on third-party topologies and testbenches that did not exist when the reference agent was frozen.
+% PENDING: closure and PVT success of the ten fixed-topology rows on the AnalogGym suite (AG_FIX).
