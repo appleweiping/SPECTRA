@@ -284,3 +284,4 @@ spectra@claude-haiku-5-5 H-opamp_app-03                     s0 success          
 autosizer@claude-haiku-5-5 H-opamp_app-04                     s0 budget_exhausted   tt=False pvt=None calls=6 sims=300 $0.01 204s
 spectra@claude-haiku-5-5 H-opamp_app-04                     s0 success            tt=True pvt=None calls=8 sims=280 $0.02 228s
 anaflow@claude-haiku-5-5 H-opamp_app-04                     s0 success            tt=True pvt=None calls=9 sims=289 $0.01 246s
+run_bench pass 1 exited with code 0
