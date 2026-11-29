@@ -1,0 +1,1 @@
+{"text": "{\"points\": [{\"R1\": 3500.0, \"R2\": 3500.0, \"C1\": 1.8e-12, \"C2\": 2.0e-13, \"Cc\": 2.0e-13, \"ko\": 0.3}, {\"R1\": 3300.0, \"R2\": 3300.0, \"C1\": 1.45e-12, \"C2\": 2.5e-13, \"Cc\": 1.5e-13, \"ko\": 0.3}]}", "model": "claude-sonnet-5-5", "seconds": 13.66, "input_tokens": 4187, "output_tokens": 1231, "cost_usd": 0.029054, "reported_models": ["claude-sonnet-5-5"]}
