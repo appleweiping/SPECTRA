@@ -900,3 +900,83 @@ atlas@claude-sonnet-5-5 ag-cfcc-pvt                        s0 budget_exhausted  
   _warnings.warn('Could not import matplotlib.pyplot, therefore'
 artisan@claude-sonnet-5-5 ag-cfcc-pvt                        s2 budget_exhausted   tt=True pvt=False calls=1 sims=298 $0.05 538s
 ado_llm@claude-sonnet-5-5 ag-cfcc                            s1 budget_exhausted   tt=False pvt=None calls=8 sims=300 $0.58 1549s
+ado_llm@claude-sonnet-5-5 ag-dacfc                           s1 success            tt=True pvt=None calls=3 sims=87 $0.24 296s
+artisan@claude-sonnet-5-5 ag-dacfc                           s2 success            tt=True pvt=None calls=1 sims=83 $0.05 201s
+/usr/local/lib/python3.13/site-packages/optuna/trial/_trial.py:642: UserWarning: Fixed parameter MOSFET_0_8_M_BIASCM_PMOS with value 7.0710678118654755 is out of range for distribution IntDistribution(high=50, log=False, low=1, step=1).
+  optuna_warn(
+/usr/local/lib/python3.13/site-packages/optuna/trial/_trial.py:642: UserWarning: Fixed parameter MOSFET_5_2_M_gma1_PMOS with value 7.0710678118654755 is out of range for distribution IntDistribution(high=50, log=False, low=1, step=1).
+  optuna_warn(
+/usr/local/lib/python3.13/site-packages/optuna/trial/_trial.py:642: UserWarning: Fixed parameter MOSFET_7_1_M_gma2_PMOS with value 7.0710678118654755 is out of range for distribution IntDistribution(high=50, log=False, low=1, step=1).
+  optuna_warn(
+/usr/local/lib/python3.13/site-packages/optuna/trial/_trial.py:642: UserWarning: Fixed parameter MOSFET_8_2_M_gm1_PMOS with value 7.0710678118654755 is out of range for distribution IntDistribution(high=50, log=False, low=1, step=1).
+  optuna_warn(
+/usr/local/lib/python3.13/site-packages/optuna/trial/_trial.py:642: UserWarning: Fixed parameter MOSFET_10_1_M_gm2_PMOS with value 7.0710678118654755 is out of range for distribution IntDistribution(high=50, log=False, low=1, step=1).
+  optuna_warn(
+/usr/local/lib/python3.13/site-packages/optuna/trial/_trial.py:642: UserWarning: Fixed parameter MOSFET_11_1_M_gmf2_PMOS with value 7.0710678118654755 is out of range for distribution IntDistribution(high=50, log=False, low=1, step=1).
+  optuna_warn(
+/usr/local/lib/python3.13/site-packages/optuna/trial/_trial.py:642: UserWarning: Fixed parameter MOSFET_17_7_M_BIASCM_NMOS with value 7.0710678118654755 is out of range for distribution IntDistribution(high=50, log=False, low=1, step=1).
+  optuna_warn(
+/usr/local/lib/python3.13/site-packages/optuna/trial/_trial.py:642: UserWarning: Fixed parameter MOSFET_21_2_M_LOAD2_NMOS with value 7.0710678118654755 is out of range for distribution IntDistribution(high=50, log=False, low=1, step=1).
+  optuna_warn(
+/usr/local/lib/python3.13/site-packages/optuna/trial/_trial.py:642: UserWarning: Fixed parameter MOSFET_23_1_M_gm3_NMOS with value 7.0710678118654755 is out of range for distribution IntDistribution(high=50, log=False, low=1, step=1).
+  optuna_warn(
+/usr/local/lib/python3.13/site-packages/optuna/trial/_trial.py:642: UserWarning: Fixed parameter MOSFET_58_2_M_gmf1_PMOS with value 7.0710678118654755 is out of range for distribution IntDistribution(high=50, log=False, low=1, step=1).
+  optuna_warn(
+/usr/local/lib/python3.13/site-packages/cma/s.py:17: UserWarning: Could not import matplotlib.pyplot, therefore ``cma.plot()`` etc. is not available
+  _warnings.warn('Could not import matplotlib.pyplot, therefore'
+atlas@claude-sonnet-5-5 ag-dacfc                           s0 budget_exhausted   tt=False pvt=None calls=0 sims=300 $0.00 881s
+/usr/local/lib/python3.13/site-packages/cma/s.py:17: UserWarning: Could not import matplotlib.pyplot, therefore ``cma.plot()`` etc. is not available
+  _warnings.warn('Could not import matplotlib.pyplot, therefore'
+spectra@claude-sonnet-5-5 ag-dacfc-pvt                       s0 budget_exhausted   tt=True pvt=False calls=10 sims=297 $0.72 508s
+spectra@claude-sonnet-5-5 ag-clia                            s0 success            tt=True pvt=None calls=2 sims=21 $0.33 116s
+classical_tpe@claude-sonnet-5-5 ag-dacfc                           s1 budget_exhausted   tt=False pvt=None calls=0 sims=300 $0.00 841s
+atlas@claude-sonnet-5-5 ag-dacfc-pvt                       s0 budget_exhausted   tt=True pvt=False calls=0 sims=300 $0.00 650s
+/usr/local/lib/python3.13/site-packages/optuna/trial/_trial.py:642: UserWarning: Fixed parameter MOSFET_0_8_M_BIASCM_PMOS with value 22.360679774997898 is out of range for distribution IntDistribution(high=500, log=False, low=1, step=1).
+  optuna_warn(
+/usr/local/lib/python3.13/site-packages/optuna/trial/_trial.py:642: UserWarning: Fixed parameter MOSFET_5_2_M_LOAD1_PMOS with value 22.360679774997898 is out of range for distribution IntDistribution(high=500, log=False, low=1, step=1).
+  optuna_warn(
+/usr/local/lib/python3.13/site-packages/optuna/trial/_trial.py:642: UserWarning: Fixed parameter MOSFET_8_2_M_gm1_PMOS with value 22.360679774997898 is out of range for distribution IntDistribution(high=500, log=False, low=1, step=1).
+  optuna_warn(
+/usr/local/lib/python3.13/site-packages/optuna/trial/_trial.py:642: UserWarning: Fixed parameter MOSFET_17_7_M_BIASCM_NMOS with value 7.0710678118654755 is out of range for distribution IntDistribution(high=50, log=False, low=1, step=1).
+  optuna_warn(
+/usr/local/lib/python3.13/site-packages/optuna/trial/_trial.py:642: UserWarning: Fixed parameter MOSFET_68_1_M_gmf_PMOS with value 7.0710678118654755 is out of range for distribution IntDistribution(high=50, log=False, low=1, step=1).
+  optuna_warn(
+/usr/local/lib/python3.13/site-packages/optuna/trial/_trial.py:642: UserWarning: Fixed parameter MOSFET_69_1_M_gm3_NMOS with value 7.0710678118654755 is out of range for distribution IntDistribution(high=50, log=False, low=1, step=1).
+  optuna_warn(
+/usr/local/lib/python3.13/site-packages/optuna/trial/_trial.py:642: UserWarning: Fixed parameter MOSFET_70_1_M_gm21_PMOS with value 7.0710678118654755 is out of range for distribution IntDistribution(high=50, log=False, low=1, step=1).
+  optuna_warn(
+/usr/local/lib/python3.13/site-packages/optuna/trial/_trial.py:642: UserWarning: Fixed parameter MOSFET_71_1_M_gm23_NMOS with value 7.0710678118654755 is out of range for distribution IntDistribution(high=50, log=False, low=1, step=1).
+  optuna_warn(
+classical_tpe@claude-sonnet-5-5 ag-dacfc-pvt                       s1 budget_exhausted   tt=False pvt=False calls=0 sims=300 $0.00 852s
+/usr/local/lib/python3.13/site-packages/cma/s.py:17: UserWarning: Could not import matplotlib.pyplot, therefore ``cma.plot()`` etc. is not available
+  _warnings.warn('Could not import matplotlib.pyplot, therefore'
+artisan@claude-sonnet-5-5 ag-dacfc-pvt                       s2 budget_exhausted   tt=True pvt=False calls=1 sims=297 $0.05 639s
+ado_llm@claude-sonnet-5-5 ag-dacfc-pvt                       s1 budget_exhausted   tt=True pvt=False calls=8 sims=300 $0.66 1047s
+artisan@claude-sonnet-5-5 ag-clia                            s2 success            tt=True pvt=None calls=1 sims=48 $0.06 172s
+/usr/local/lib/python3.13/site-packages/cma/s.py:17: UserWarning: Could not import matplotlib.pyplot, therefore ``cma.plot()`` etc. is not available
+  _warnings.warn('Could not import matplotlib.pyplot, therefore'
+atlas@claude-sonnet-5-5 ag-clia                            s0 budget_exhausted   tt=False pvt=None calls=0 sims=300 $0.00 783s
+/usr/local/lib/python3.13/site-packages/optuna/trial/_trial.py:642: UserWarning: Fixed parameter MOSFET_0_8_M_BIASCM_PMOS with value 22.360679774997898 is out of range for distribution IntDistribution(high=500, log=False, low=1, step=1).
+  optuna_warn(
+/usr/local/lib/python3.13/site-packages/optuna/trial/_trial.py:642: UserWarning: Fixed parameter MOSFET_5_2_M_LOAD1_PMOS with value 22.360679774997898 is out of range for distribution IntDistribution(high=500, log=False, low=1, step=1).
+  optuna_warn(
+/usr/local/lib/python3.13/site-packages/optuna/trial/_trial.py:642: UserWarning: Fixed parameter MOSFET_8_2_M_gm1_PMOS with value 22.360679774997898 is out of range for distribution IntDistribution(high=500, log=False, low=1, step=1).
+  optuna_warn(
+/usr/local/lib/python3.13/site-packages/optuna/trial/_trial.py:642: UserWarning: Fixed parameter MOSFET_17_7_M_BIASCM_NMOS with value 7.0710678118654755 is out of range for distribution IntDistribution(high=50, log=False, low=1, step=1).
+  optuna_warn(
+/usr/local/lib/python3.13/site-packages/optuna/trial/_trial.py:642: UserWarning: Fixed parameter MOSFET_68_1_M_gmf_PMOS with value 7.0710678118654755 is out of range for distribution IntDistribution(high=50, log=False, low=1, step=1).
+  optuna_warn(
+/usr/local/lib/python3.13/site-packages/optuna/trial/_trial.py:642: UserWarning: Fixed parameter MOSFET_69_1_M_gm3_NMOS with value 7.0710678118654755 is out of range for distribution IntDistribution(high=50, log=False, low=1, step=1).
+  optuna_warn(
+/usr/local/lib/python3.13/site-packages/optuna/trial/_trial.py:642: UserWarning: Fixed parameter MOSFET_70_1_M_gm21_PMOS with value 7.0710678118654755 is out of range for distribution IntDistribution(high=50, log=False, low=1, step=1).
+  optuna_warn(
+/usr/local/lib/python3.13/site-packages/optuna/trial/_trial.py:642: UserWarning: Fixed parameter MOSFET_71_1_M_gm23_NMOS with value 7.0710678118654755 is out of range for distribution IntDistribution(high=50, log=False, low=1, step=1).
+  optuna_warn(
+classical_tpe@claude-sonnet-5-5 ag-clia                            s1 budget_exhausted   tt=False pvt=None calls=0 sims=300 $0.00 816s
+ado_llm@claude-sonnet-5-5 ag-clia-pvt                        s1 success            tt=True pvt=True calls=4 sims=180 $0.28 304s
+/usr/local/lib/python3.13/site-packages/cma/s.py:17: UserWarning: Could not import matplotlib.pyplot, therefore ``cma.plot()`` etc. is not available
+  _warnings.warn('Could not import matplotlib.pyplot, therefore'
+spectra@claude-sonnet-5-5 ag-clia-pvt                        s0 budget_exhausted   tt=True pvt=False calls=11 sims=294 $0.57 501s
+/usr/local/lib/python3.13/site-packages/cma/s.py:17: UserWarning: Could not import matplotlib.pyplot, therefore ``cma.plot()`` etc. is not available
+  _warnings.warn('Could not import matplotlib.pyplot, therefore'
+atlas@claude-sonnet-5-5 ag-clia-pvt                        s0 budget_exhausted   tt=False pvt=False calls=0 sims=300 $0.00 755s
