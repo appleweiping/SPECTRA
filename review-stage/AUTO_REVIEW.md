@@ -171,3 +171,29 @@ median units to close, Monte Carlo) belong in a sentence of the main text; (7) r
 - Corrected stale interim notes in NARRATIVE_REPORT.md and CLAIMS_FROM_RESULTS.md.
 ### Status
 Round 3 revision of all three papers after Addendum E completes.
+
+## Round 3 — revision after Addendum E (2026-11-29/30)
+### Actions Taken
+- Shared brief `refine-logs/ROUND3_REVISION_BRIEF.md`; one writing agent per venue applied every Round 2 point.
+- Corner module renamed "lazy corner exchange" in all papers and the framework figure: the gain is credited to
+  early exit and the lazily grown active set; the order and guard band have no measured effect, and the designer
+  prior is reported as miscalibrated (ff/125 C/1.98 V fails in 77% of failing designs; median 20 of 44 fail).
+- Headline comparison now against the strongest static protocols: SPECTRA 51.4% vs five-corner 41.0%
+  (+10.5 [3.6, 17.9], p_H 0.031) and TT-gated 23.8%; external rows: TT-gated worse for all three (Holm over rows),
+  five-corner within noise. Tables `pvt_protocols.tex` and `protocol_study.tex` in the main text.
+- "Level with" replaced by "not separated from" with paired differences and intervals; template-level fragility
+  (7 rows -> 2 without flagged tasks), all-pairs (16 of 45), suite Spearman 0.64, development-to-held-out reversal,
+  and every unfavourable secondary result (AnalogGym frozen filter, per-family deficits, units to close, mismatch
+  yield, sandbox re-run) get one main-text sentence each, details in the appendix.
+- New analyses/macros: Holm p per row for the Addendum E arms, sensitivity p without flagged tasks
+  (end-to-end lead p_H 0.209), verification units per robust cell, failure-profile table, per-family and paired
+  mismatch yield (within 3 points on designs both rows closed; latches about 8% for every row).
+- ICCAD: regime-of-validity paragraph; positioning against worst-case corner, cutting-set/exchange and adversarially
+  robust BO methods; three references added and verified against Crossref.
+- NeurIPS: protocol sensitivity of rankings as a key finding, suite statistics, checklist and datasheet aligned with
+  the release; Croissant record extended to every task file; unverifiable Long-Horizon bench details removed.
+- Build: latexmkrc per venue (BibTeX from the source directory); stale build files removed. All three build from an
+  empty output directory with 0 errors, 0 overfull boxes, 0 undefined references; main bodies end on page 8/8/9.
+### Open (user decisions)
+- Concurrent submission: ICML and ICCAD now share the headline claim; sequence them or separate their primary claims.
+- Root LICENSE file, upload of the anonymized archive, final framework figure (docs/FIGURE_BRIEF.md).

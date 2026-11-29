@@ -7,13 +7,13 @@ framework for SKY130 analog synthesis and sizing. Research is organised with the
 ## Pipeline Status
 
 ```yaml
-stage: experiment-bridge
-idea: executable gm/Id design-intent programs + four-channel diagnosis + trust-region repair + risk-ordered corner exchange
+stage: paper-writing (Round 3 revision done; Round 3 review running)
+idea: executable gm/Id design-intent programs + four-channel diagnosis + trust-region repair + lazy corner exchange
 contract: refine-logs/EXPERIMENT_PLAN.md
 baseline: nine clean-room framework rows (AnalogCoder, Gen+TPE, AMSgen/AMSnet-KG, ADO-LLM, AnaFlow, Artisan, AutoSizer, ATLAS, GLOVA)
 training_status: training-free; LLM backbone claude-sonnet-5-5 via headless claude CLI
-next: pilot v2 fixed-topology adapter, then full 36x3 and 61x3 matrices
-last_updated: 2026-11-28
+next: apply Round 3 review fixes; user decisions on concurrent submission, LICENSE, archive upload, final figure
+last_updated: 2026-11-30
 ```
 
 ## Conventions
