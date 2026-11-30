@@ -172,7 +172,7 @@ Results against the reference agent: (i)~End to end it trails the AnalogCoder-st
 \input{../shared/appendix_datasheet}
 \input{../shared/appendix_repro}
 
-\textbf{Model calls and response cache.} Model calls go through the vendor's command-line client with its default system prompt replaced and every tool disabled; the client still adds a short environment note to the prompt. Of the \NCacheResponses{} cached responses, \NCacheToolMarkup{} contain tool-call markup as plain text and \NCacheScratchpad{} mention a scratchpad path; with tools disabled, nothing in them was executed.
+The model-call configuration and the audit of the response cache are described in Appendix~\ref{app:impl}.
 
 \section{Cost per Method}
 \label{app:cost}

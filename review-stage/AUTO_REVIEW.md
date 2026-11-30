@@ -197,3 +197,28 @@ Round 3 revision of all three papers after Addendum E completes.
 ### Open (user decisions)
 - Concurrent submission: ICML and ICCAD now share the headline claim; sequence them or separate their primary claims.
 - Root LICENSE file, upload of the anonymized archive, final framework figure (docs/FIGURE_BRIEF.md).
+
+## Round 3 review and Round 4 revision (2026-11-30)
+### Assessment (Round 3 reviews, fresh-context LLM reviewers)
+ICML 3/10, ICCAD 4/10, NeurIPS 5/10 (confidence 4 each); every traced number matched the result files (55 numbers
+in total). Shared criticisms: the headline five-corner comparison was added after the main aggregation and not
+labelled so; the mechanism (early exit vs promotion) was unidentified; "every row tested" overstated counts; the
+ICML conclusion ran over page 8; seven factual slips in the NeurIPS text; dual-submission risk across the three
+manuscripts. Reports: `review-stage/round3_{icml,iccad,neurips}_reviewer.md`.
+### Actions Taken
+- Addendum F (pre-specified before any run): 2x2 factorial on SPECTRA separating early exit from promotion;
+  210 new cells (one worker shard was lost when its container stopped and was re-run from a cell list). Result:
+  promotion raises PVT closure with and without early exit (+13.3 p_H 0.031, +18.1 p_H 0.029); early exit raises it
+  without promotion (+13.3, p_H 0.002) and adds +8.6 n.s. with it; roughly additive (interaction -4.8 n.s.).
+- Round 4 revision of all three papers (brief `refine-logs/ROUND4_REVISION_BRIEF.md`): post hoc disclosure of
+  Addendum E with the two-seed result, factorial mechanism in place of untested attributions, counts instead of
+  "every", fixed-topology scope, "not separated from" wording, positioning against adaptive capping, racing and
+  successive halving (references verified), mismatch-yield and supply-profile corrections, cache audit (3 of
+  32,482 responses contain tool-call text; tools disabled), NeurIPS mismatches fixed, recap paragraphs removed.
+- Generators: medians rounded half up; math minus signs in tables; "Condition units" axis; new macros (factorial,
+  latch range, suite correlation over model-based rows, cost totals, AnalogGym hours, cache audit).
+- All three build from empty output directories with 0 errors, 0 overfull boxes, 0 undefined references; main
+  bodies end on pages 8/8/9.
+### Open (user decisions)
+- Dual submission (ICML and ICCAD share the headline; NeurIPS reports the same protocol study as exploratory).
+- Root LICENSE, upload of the anonymized archive, final framework figure (docs/FIGURE_BRIEF.md).
