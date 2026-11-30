@@ -159,7 +159,7 @@ def delta_table(s, fname, metrics, allow_incomplete=False):
         elif m == REF or ref is None or r.get("closure") is None or ref.get("closure") is None:
             vals += ["--", "--"]
         else:
-            vals += [f"{100 * (r['closure'] - ref['closure']):+.1f}", pv(t)]
+            vals += [f"{100 * (r['closure'] - ref['closure']):+.1f}".replace("-", "$-$", 1), pv(t)]
         lines.append(" & ".join(vals) + " \\\\")
         if m == REF:
             lines.append("\\midrule")

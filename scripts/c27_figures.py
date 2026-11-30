@@ -100,7 +100,7 @@ def main():
 
     # F2: anytime closure vs simulations and vs LLM calls
     fig, axes = plt.subplots(1, 2, figsize=(7.0, 2.3), dpi=200)
-    anytime(axes[0], data, tasks, methods, "sims", a.budget, "Condition evaluations")
+    anytime(axes[0], data, tasks, methods, "sims", a.budget, "Condition units")
     anytime(axes[1], data, tasks, [m for m in methods if not m.startswith("classical") and m != "atlas"],
             "calls", 12, "LLM calls")
     axes[0].legend(fontsize=6, frameon=False, ncol=2, loc="upper left")

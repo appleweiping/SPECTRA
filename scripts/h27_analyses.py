@@ -324,6 +324,7 @@ def main():
     macros["SuiteSpearman"] = f"{src['spearman']:.2f}"
     macros["SuiteKendall"] = f"{src['kendall']:.2f}"
     macros["SuiteSpearmanP"] = f"{src['spearman_p']:.3f}"
+    macros["SuiteKendallP"] = f"{src['kendall_p']:.3f}"
     macros["SuiteSpearmanModelRows"] = f"{src['spearman_model_rows']:.2f}"
     macros["SuiteNModelRows"] = str(len(src["model_rows"]))
     for view, pre in (("fix", "Fix"), ("e2e", "Ete")):

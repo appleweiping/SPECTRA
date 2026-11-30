@@ -1,4 +1,9 @@
 {
+ "SbxCells": "253",
+ "SbxDiverged": "227",
+ "SbxGained": "17",
+ "SbxLost": "16",
+ "SbxMissing": "0",
  "NFailDesigns": "590",
  "MedianFailingConds": "20",
  "TopFailCond": "ff/125\\,$^\\circ$C/1.98V",
@@ -6,6 +11,7 @@
  "SuiteSpearman": "0.64",
  "SuiteKendall": "0.46",
  "SuiteSpearmanP": "0.047",
+ "SuiteKendallP": "0.070",
  "SuiteSpearmanModelRows": "0.21",
  "SuiteNModelRows": "7",
  "AllPairsFixSeparated": "16",
@@ -29,10 +35,5 @@
  "NHeldDominated": "9",
  "NHeldNearVOne": "5",
  "NHeldDegenerate": "4",
- "NHeldFlagged": "13",
- "SbxCells": "253",
- "SbxDiverged": "227",
- "SbxGained": "17",
- "SbxLost": "16",
- "SbxMissing": "0"
+ "NHeldFlagged": "13"
 }

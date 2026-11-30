@@ -136,7 +136,7 @@ def main():
             else "??"
         lines.append(" & ".join([NAME[m], full, tg, pct(r["pvt_fixed3"]) if show else "??", c5,
                                  pct(r["pvt_exchange"]) if show else "??",
-                                 (f"{100 * r['delta']:+.1f}" if show and r["delta"] is not None else "??"),
+                                 (f"{100 * r['delta']:+.1f}".replace("-", "$-$", 1) if show and r["delta"] is not None else "??"),
                                  (f"{r['wins']}/{r['ties']}/{r['losses']}" if show else "??"),
                                  ("??" if q is None or not show else f"{q:.3f}" if q >= 0.001 else "$<$0.001")]) + " \\\\")
         if m == "spectra":

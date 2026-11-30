@@ -296,7 +296,8 @@ def main():
     if gtot:
         lines += [f"\\newcommand{{\\GymRunCells}}{{{intf(gtot['cells'])}}}",
                   f"\\newcommand{{\\GymLLMCallsTotal}}{{{intf(gtot['calls'])}}}",
-                  f"\\newcommand{{\\GymSimUnitsTotal}}{{{intf(gtot['sims'])}}}"]
+                  f"\\newcommand{{\\GymSimUnitsTotal}}{{{intf(gtot['sims'])}}}",
+                  f"\\newcommand{{\\GymWallHours}}{{{intf(gtot['wall_hours'])}}}"]
     # exploratory corner-protocol study (scripts/protocol_study.py)
     ps = load("protocol_study")
     if ps:

@@ -868,7 +868,7 @@
   },
   "classical_tpe": {
    "templates": 21,
-   "mean_template_diff": 0.2232804232804233,
+   "mean_template_diff": 0.22328042328042325,
    "p": 0.00843,
    "p_holm": 0.05901
   },
@@ -1124,13 +1124,13 @@
   },
   "genbo": {
    "templates": 27,
-   "mean_template_diff": -0.027160493827160487,
+   "mean_template_diff": -0.027160493827160497,
    "p": 0.67313,
    "p_holm": 0.92073
   },
   "amsgen": {
    "templates": 27,
-   "mean_template_diff": 0.08641975308641976,
+   "mean_template_diff": 0.08641975308641975,
    "p": 0.30691,
    "p_holm": 0.92073
   },
