@@ -22,11 +22,11 @@ DAC submission mid November.
    EDA deadline after the decision (DAC 2028 or ICCAD 2028), updated with the ICML reviews.
 
 ## Before uploading
-- Supplementary archive: `paper/submission/spectra_supplementary.tar.gz` (built by
-  `bash scripts/make_supplementary.sh <out> --lite`: code, every task file with certificates, aggregated results,
-  macros and tables; no identifying strings). The manuscripts describe the release as this supplementary archive, so
-  no hosted URL is needed for review. The full archive (about 220 MB, adding raw cells, the model-response cache and
-  the lookup tables) can be hosted later for the camera-ready version.
+- Supplementary archive: `paper/submission/spectra_supplementary.tar.gz` (32 MB, built by
+  `bash scripts/make_supplementary.sh <out> --review`: code, every task file with certificates, raw cells, the
+  model-response cache, aggregated results, macros and tables; the SKY130 lookup tables are left out and regenerated
+  by `scripts/gen_lut.py`; no identifying strings). The manuscripts describe the release as this supplementary archive,
+  so no hosted URL is needed for review; the lookup tables (about 200 MB) can be hosted for the camera-ready version.
 - Framework figure: the shipped figure meets the brief (see "Shipped figure" in `docs/FIGURE_BRIEF.md`); a Gemini
   redraw is optional and must keep the module names, the flow and the insets.
 - ICCAD: the submission build omits the appendix (`latexmk -pdf -usepretex="\def\SPECTRASUBMISSION{}" main.tex`);

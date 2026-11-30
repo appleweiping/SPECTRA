@@ -69,7 +69,7 @@
 \item {\bf Open access to data and code}
     \item[] Question: Does the paper provide open access to the data and code, with sufficient instructions to faithfully reproduce the main experimental results, as described in supplemental material?
     \item[] Answer: \answerYes{} % Replace by \answerYes{}, \answerNo{}, or \answerNA{}.
-    \item[] Justification: Tasks, certificates, the harness and verifier, all baselines with their prompts, aggregation scripts, raw cells and the model-response cache are provided as an anonymized archive in the supplementary material (Section~\ref{sec:release}), under the MIT license (LICENSE file in the supplementary archive), with the commands of Appendix~\ref{app:repro}; there is no public URL during review; the vendored SKY130 models (Apache-2.0) and AnalogGym files (BSD-3-Clause) keep their licenses. Replay without model access uses the released response cache.
+    \item[] Justification: Tasks, certificates, the harness and verifier, all baselines with their prompts, aggregation scripts, raw cells and the model-response cache are provided as an anonymized archive in the supplementary material (Section~\ref{sec:release}; an included script regenerates the SKY130 lookup tables), under the MIT license (LICENSE file in the supplementary archive), with the commands of Appendix~\ref{app:repro}; there is no public URL during review; the vendored SKY130 models (Apache-2.0) and AnalogGym files (BSD-3-Clause) keep their licenses. Replay without model access uses the released response cache.
     \item[] Guidelines:
     \begin{itemize}
         \item The answer \answerNA{} means that paper does not include experiments requiring code.
