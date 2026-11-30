@@ -239,3 +239,44 @@ spectra_pvt_noee@claude-sonnet-5-5 H-latch-02                         s2 success
 /usr/local/lib/python3.13/site-packages/cma/s.py:17: UserWarning: Could not import matplotlib.pyplot, therefore ``cma.plot()`` etc. is not available
   _warnings.warn('Could not import matplotlib.pyplot, therefore'
 spectra_pvt_noee@claude-sonnet-5-5 H-vco-01                           s2 success            tt=True pvt=True calls=1 sims=45 $0.02 207s
+/usr/local/lib/python3.13/site-packages/cma/s.py:17: UserWarning: Could not import matplotlib.pyplot, therefore ``cma.plot()`` etc. is not available
+  _warnings.warn('Could not import matplotlib.pyplot, therefore'
+/usr/local/lib/python3.13/site-packages/cma/s.py:17: UserWarning: Could not import matplotlib.pyplot, therefore ``cma.plot()`` etc. is not available
+  _warnings.warn('Could not import matplotlib.pyplot, therefore'
+/usr/local/lib/python3.13/site-packages/cma/s.py:17: UserWarning: Could not import matplotlib.pyplot, therefore ``cma.plot()`` etc. is not available
+  _warnings.warn('Could not import matplotlib.pyplot, therefore'
+spectra_pvt_noee@claude-sonnet-5-5 H-filter-00                        s0 success            tt=True pvt=True calls=2 sims=102 $0.08 499s
+/usr/local/lib/python3.13/site-packages/cma/s.py:17: UserWarning: Could not import matplotlib.pyplot, therefore ``cma.plot()`` etc. is not available
+  _warnings.warn('Could not import matplotlib.pyplot, therefore'
+/usr/local/lib/python3.13/site-packages/cma/s.py:17: UserWarning: Could not import matplotlib.pyplot, therefore ``cma.plot()`` etc. is not available
+  _warnings.warn('Could not import matplotlib.pyplot, therefore'
+spectra_pvt_noee@claude-sonnet-5-5 H-filter-01                        s1 budget_exhausted   tt=True pvt=False calls=5 sims=298 $0.17 666s
+spectra_pvt_noee@claude-sonnet-5-5 H-vco-00                           s1 budget_exhausted   tt=True pvt=False calls=4 sims=295 $0.09 885s
+spectra_pvt_noee@claude-sonnet-5-5 H-filter-00                        s2 budget_exhausted   tt=True pvt=True calls=5 sims=296 $0.13 794s
+/usr/local/lib/python3.13/site-packages/cma/s.py:17: UserWarning: Could not import matplotlib.pyplot, therefore ``cma.plot()`` etc. is not available
+  _warnings.warn('Could not import matplotlib.pyplot, therefore'
+/usr/local/lib/python3.13/site-packages/cma/s.py:17: UserWarning: Could not import matplotlib.pyplot, therefore ``cma.plot()`` etc. is not available
+  _warnings.warn('Could not import matplotlib.pyplot, therefore'
+spectra_pvt_noee@claude-sonnet-5-5 H-vco-01                           s0 budget_exhausted   tt=True pvt=False calls=4 sims=300 $0.07 1048s
+spectra_pvt_noee@claude-sonnet-5-5 H-filter-02                        s0 success            tt=True pvt=True calls=3 sims=155 $0.09 531s
+spectra_pvt_noee@claude-sonnet-5-5 H-vco-02                           s1 budget_exhausted   tt=True pvt=False calls=3 sims=300 $0.06 1126s
+/usr/local/lib/python3.13/site-packages/cma/s.py:17: UserWarning: Could not import matplotlib.pyplot, therefore ``cma.plot()`` etc. is not available
+  _warnings.warn('Could not import matplotlib.pyplot, therefore'
+spectra_pvt_noee@claude-sonnet-5-5 H-schmitt-01                       s0 budget_exhausted   tt=True pvt=False calls=4 sims=298 $0.09 261s
+/usr/local/lib/python3.13/site-packages/cma/s.py:17: UserWarning: Could not import matplotlib.pyplot, therefore ``cma.plot()`` etc. is not available
+  _warnings.warn('Could not import matplotlib.pyplot, therefore'
+spectra_pvt_noee@claude-sonnet-5-5 H-opamp_app-00                     s0 success            tt=True pvt=True calls=1 sims=57 $0.03 40s
+spectra_pvt_noee@claude-sonnet-5-5 H-schmitt-00                       s1 budget_exhausted   tt=True pvt=False calls=4 sims=293 $0.09 299s
+spectra_pvt_noee@claude-sonnet-5-5 H-filter-02                        s2 success            tt=True pvt=True calls=3 sims=171 $0.06 318s
+/usr/local/lib/python3.13/site-packages/cma/s.py:17: UserWarning: Could not import matplotlib.pyplot, therefore ``cma.plot()`` etc. is not available
+  _warnings.warn('Could not import matplotlib.pyplot, therefore'
+/usr/local/lib/python3.13/site-packages/cma/s.py:17: UserWarning: Could not import matplotlib.pyplot, therefore ``cma.plot()`` etc. is not available
+  _warnings.warn('Could not import matplotlib.pyplot, therefore'
+spectra_pvt_noee@claude-sonnet-5-5 H-opamp_app-02                     s0 success            tt=True pvt=True calls=1 sims=57 $0.03 47s
+spectra_pvt_noee@claude-sonnet-5-5 H-opamp_app-00                     s2 success            tt=True pvt=True calls=2 sims=166 $0.04 74s
+spectra_pvt_noee@claude-sonnet-5-5 H-schmitt-01                       s2 budget_exhausted   tt=True pvt=False calls=4 sims=298 $0.07 191s
+spectra_pvt_noee@claude-sonnet-5-5 H-schmitt-02                       s1 budget_exhausted   tt=True pvt=True calls=5 sims=291 $0.09 146s
+spectra_pvt_noee@claude-sonnet-5-5 H-opamp_app-01                     s1 budget_exhausted   tt=True pvt=False calls=4 sims=295 $0.09 87s
+/usr/local/lib/python3.13/site-packages/cma/s.py:17: UserWarning: Could not import matplotlib.pyplot, therefore ``cma.plot()`` etc. is not available
+  _warnings.warn('Could not import matplotlib.pyplot, therefore'
+spectra_pvt_noee@claude-sonnet-5-5 H-opamp_app-02                     s2 success            tt=True pvt=True calls=3 sims=181 $0.08 76s
