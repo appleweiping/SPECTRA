@@ -99,3 +99,12 @@ Attach `spec_card.png`, `program_snippet.png`, `lut_gmid_nfet.png`, `bode.png`, 
 
 Check the result against the list under "Checks before delivery" and that every inset is pixel-identical to its
 source file; regenerate otherwise.
+
+## Shipped figure (2026-11-30)
+`paper/shared/figs/framework.{pdf,png}` (drawn by `scripts/make_framework_figure.py`) is the figure in all three
+submission PDFs and satisfies every check above: white background; identical 1 pt dark-grey borders and corner radius
+on every box; eight different flat line icons, each used once (document, braces, table, waveform, magnifier, wrench,
+checkerboard, shield); the only text is the eight module names, the diagnosis channel numbers 1-4 and the arrow labels
+Edit, Refine, verify; every inset is a real artifact of the held-out run recorded in `paper/figs/assets/PROVENANCE.json`
+(no generated imagery); the code inset shows four lines so it stays legible at print size. A redraw from the prompt
+above is an optional polish; it must keep the module names, the flow and the insets.
