@@ -353,7 +353,10 @@ def main():
     macros["NHeldDegenerate"] = str(len(sep["degenerate_opamp_app"]))
     macros["NHeldFlagged"] = str(len(flagged))
     (ROOT / "results" / "h27_analyses.json").write_text(json.dumps(out, indent=1, default=str))
-    (ROOT / "results" / "h27_extra_numbers.json").write_text(json.dumps(macros, indent=1))
+    extra = ROOT / "results" / "h27_extra_numbers.json"
+    kept = {k: v for k, v in (json.loads(extra.read_text()) if extra.exists() else {}).items()
+            if k.startswith("Sbx")}           # written by scripts/sandbox_secondary.py compare; keep them
+    extra.write_text(json.dumps({**kept, **macros}, indent=1))
     print(json.dumps({k: v for k, v in out.items() if k != "failures_and_verification"}, indent=1, default=str)[:4000])
 
 
