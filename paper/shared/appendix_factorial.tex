@@ -1,0 +1,13 @@
+% Shared appendix: Addendum F factorial (scripts/factorial_f.py; tables/pvt_factorial.tex).
+\section{What Makes Corner Exchange Work}
+\label{app:factorial}
+This experiment separates the two ways in which corner exchange differs from TT-gated full verification: verification in batches of four that stops at the first failing batch (early exit), and promotion of failed conditions into the active set on which the search runs. A $2\times2$ factorial on \sys crosses the two on the \NHeldRobust{} robust tasks with seeds 0--2 and the budget of the main runs. No cell uses the guard band, so the full-exchange cell is the no-guard-band ablation. The design and its analysis were fixed before any of its new cells ran, after the third round of internal review (Addendum~F of the pre-specified protocol): the four simple effects are tested with the exact task-level Wilcoxon signed-rank test on per-task PVT closure and Holm-adjusted over the four.
+
+\begin{table}[ht]
+\centering
+\caption{Factorial on the robust tasks, seeds 0--2, no guard band: PVT closure (\%) with mean units per run in parentheses. Top left is corner exchange; bottom right is TT-gated full verification.}
+\label{tab:app-factorial}
+{\small\input{../shared/tables/pvt_factorial}}
+\end{table}
+
+Promotion raises PVT closure with early exit (\FacFPromWithEarlyExitDiff{} points, 95\% template-bootstrap interval \FacFPromWithEarlyExitCI{}, $p_{\mathrm{H}}$ \FacFPromWithEarlyExitP{}, wins/losses \FacFPromWithEarlyExitWL{}) and without it (\FacFPromNoEarlyExitDiff{} points, \FacFPromNoEarlyExitCI{}, $p_{\mathrm{H}}$ \FacFPromNoEarlyExitP{}, \FacFPromNoEarlyExitWL{}). Early exit raises it when the active set is static (\FacFEarlyExitNoPromDiff{} points, \FacFEarlyExitNoPromCI{}, $p_{\mathrm{H}}$ \FacFEarlyExitNoPromP{}, \FacFEarlyExitNoPromWL{}) and adds \FacFEarlyExitWithPromDiff{} points on top of promotion (\FacFEarlyExitWithPromCI{}, $p_{\mathrm{H}}$ \FacFEarlyExitWithPromP{}, not significant). The unadjusted main effects are \FacFMainEarlyExitDiff{} points for early exit and \FacFMainPromDiff{} for promotion, and the interaction, \FacFInteractionDiff{} points (\FacFInteractionCI{}), is not significant. Both parts therefore contribute and add up roughly independently. Searching at TT and verifying with early exit, without promotion, closes \FacFEEOnlyPvt{}, so the gain of the exchange over that arm comes from the active set and not from cheaper early search alone.
