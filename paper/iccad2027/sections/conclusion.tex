@@ -1,7 +1,7 @@
 \section{Conclusion}
 \label{sec:conclusion}
 We presented \sys, a training-free sizing agent in which a language model writes an executable $g_m/I_D$ design-intent program and a numerical search fits it under a hard simulation budget.
-In comparisons added after the main analysis, its lazy corner exchange beats TT-gated and full-grid checking for every fixed-topology searcher that ran them, and a five-corner set for \sys on three seeds but not on two.
+In comparisons that include arms added after the main analysis, its lazy corner exchange beats TT-gated and full-grid checking for every fixed-topology searcher that ran them, and a five-corner set for \sys on three seeds but not on two.
 A factorial fixed before its runs credits both parts, roughly additively: moving failed conditions into the search set helps whether or not verification exits early, and early exit adds a non-significant amount once failures are promoted.
 Early-exit checks around a search at TT close only \FacFEEOnlyPvt{} of runs against \FacFPromEEPvt{} for exchange, and neither the order nor the guard band has a significant effect, though an order effect as large as the five-corner gap cannot be excluded.
 On the fixed topology \sys beats three of nine baselines, and end to end a direct generator that verifies on the full grid closes more tasks and more robust runs.

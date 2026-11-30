@@ -56,7 +56,13 @@
 \newcommand{\pending}[1]{\textbf{[pending: #1]}}
 % Inputs a generated table and renames the row label "industrial five-corner set" (scripts/h27_tables.py) to
 % "five-corner set"; the numbers are untouched. A no-op once the generator uses the new label.
+% \nozero{\Macro}: prints a generated value with a signed zero (-0.0, +0.0) as 0.0; everything else is unchanged.
 \ExplSyntaxOn
+\NewDocumentCommand{\nozero}{m}{
+  \tl_set:Ne \l_tmpa_tl {#1}
+  \regex_replace_all:nnN { (\A|[\[\(\s,]) [\-\+] (0\.0+) (\D|\Z) } { \1 \2 \3 } \l_tmpa_tl
+  \tl_use:N \l_tmpa_tl
+}
 \NewDocumentCommand{\inputtablerenamed}{m}{
   \file_get:nnN {#1.tex} {} \l_tmpa_tl
   \tl_replace_all:Nnn \l_tmpa_tl {industrial~five-corner~set} {five-corner~set}

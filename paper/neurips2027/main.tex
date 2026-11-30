@@ -36,10 +36,12 @@
 \newcommand{\pRaw}{$p={}$}
 \let\pctsign\%
 \newcommand{\nopct}{\def\%{}}
-% Signed result macros (differences, intervals) carry ASCII hyphens; \sgn prints them with a minus sign.
+% Signed result macros (differences, intervals) carry ASCII hyphens; \sgn prints them with a minus sign and a
+% signed zero (-0.0, +0.0) as 0.0.
 \ExplSyntaxOn
 \NewDocumentCommand{\sgn}{m}{
   \tl_set:Ne \l_tmpa_tl {#1}
+  \regex_replace_all:nnN { (\A|[\[\(\s,]) [\-\+] (0\.0+) (\D|\Z) } { \1 \2 \3 } \l_tmpa_tl
   \tl_replace_all:Nnn \l_tmpa_tl {-} {\ensuremath{-}}
   \tl_use:N \l_tmpa_tl
 }

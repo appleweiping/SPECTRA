@@ -34,7 +34,7 @@ This section gives the full corner-protocol tables behind \cref{sec:cx-exp}. \Cr
 
 \begin{table}[ht]
 \centering
-\caption{Exploratory corner-protocol study (Addenda~C--E; robust tasks, seeds 0--1; five-corner and TT-gated arms added after the main analysis): PVT closure (\%) per protocol, and for exchange against the fixed set the difference in points (exchange minus fixed set), task-level wins/ties/losses and $p_{\mathrm{Holm}}$ over the nine external rows. The \sys row is its own ablation arms, whose fixed-set arm keeps a verified-failing candidate at score 0; the external rows rank such a candidate by its verified violation.}
+\caption{Exploratory corner-protocol study (Addenda~C--E; robust tasks, seeds 0--1; five-corner and TT-gated arms added after the main analysis): PVT closure (\%) per protocol, and for exchange against the fixed set the difference in points (exchange minus fixed set), task-level wins/ties/losses and $p_{\mathrm{Holm}}$ over all rows of the table, \sys included. The \sys row is its own ablation arms, whose fixed-set arm keeps a verified-failing candidate at score 0; the external rows rank such a candidate by its verified violation.}
 \label{tab:app-proto}
 \input{../shared/tables/protocol_study}
 \end{table}
@@ -103,13 +103,13 @@ This section reports what each method spends, so that closure can be read agains
 \label{fig:app-verify}
 \end{figure}
 
-\Cref{tab:app-cost} shows that the three fixed-topology rows with the highest closure spend similar numbers of units and differ in model calls, from \FixGlovaCalls{} (GLOVA-style) to \FixAdoLlmCalls{} (ADO-LLM-style). ADO-LLM-style spends fewer units per run than \sys (\FixAdoLlmSims{} against \FixSpectraSims{}). End to end, \sys spends several times the units of the AnalogCoder-style generator (\EteSpectraSims{} against \EteDirectSims{}) and closes fewer tasks. In \cref{fig:app-anytime}, ADO-LLM-style stays ahead of \sys over the whole unit budget on the fixed topology, GLOVA-style reaches its final closure after its single model call, and the AnalogCoder-style generator leads end to end from the first tens of units. The held-out matrices used \NRunCells{} cells, \NLLMCallsTotal{} model calls, \NTokensTotal{} tokens and \NSimUnitsTotal{} condition units in \NWallHoursTotal{} cell-hours.
+\Cref{tab:app-cost} shows that the three fixed-topology rows with the highest closure spend similar numbers of units and differ in model calls, from \FixGlovaCalls{} (GLOVA-style) to \FixAdoLlmCalls{} (ADO-LLM-style). ADO-LLM-style spends fewer units per run than \sys (\FixAdoLlmSims{} against \FixSpectraSims{}). End to end, \sys spends several times the units of the AnalogCoder-style generator (\EteSpectraSims{} against \EteDirectSims{}) and closes fewer tasks. In \cref{fig:app-anytime}, ADO-LLM-style stays ahead of \sys over almost the whole unit budget on the fixed topology, GLOVA-style reaches its final closure after its single model call, and the AnalogCoder-style generator leads end to end from the first tens of units. The main, ablation and backbone matrices on \benchH, with the cells that Addenda~D--F added to them, used \NRunCells{} cells, \NLLMCallsTotal{} model calls, \NTokensTotal{} tokens and \NSimUnitsTotal{} condition units in \NWallHoursTotal{} cell-hours.
 
 \section{Unfavourable Results}
 \label{app:unfavourable}
 Every pre-specified endpoint is reported in the main text, and each unfavourable secondary result has one sentence there. This section collects the details: comparisons \sys does not win, ablation arms that match or beat the full method, and results under the frozen sandbox.
 
-\textbf{Primary endpoints.} On the fixed topology the superiority criterion is met against three of nine rows and missed against six, including ADO-LLM-style, whose closure is higher (\FixAdoLlmClosure{} against \FixSpectraClosure{}), and GLOVA-style, whose PVT closure is higher (\FixGlovaPvtsuccess{} against \FixSpectraPvtsuccess{}); task-level wins/ties/losses against GLOVA-style are \FixGlovaTaskWTL{}. End to end, the AnalogCoder-style generator is significantly ahead on closure and on PVT closure, and Gen+TPE on PVT closure (\cref{sec:e2e}). Unadjusted Wilcoxon $p$ values and exact sign tests for every comparison are in the result summaries released with the code.
+\textbf{Primary endpoints.} On the fixed topology the superiority criterion is met against three of nine rows and missed against six, including ADO-LLM-style, whose closure is higher (\FixAdoLlmClosure{} against \FixSpectraClosure{}), and GLOVA-style, whose PVT closure is higher (\FixGlovaPvtsuccess{} against \FixSpectraPvtsuccess{}); task-level wins/ties/losses against GLOVA-style are \FixGlovaTaskWTL{}. End to end, the AnalogCoder-style generator is significantly ahead on closure, and both it and Gen+TPE on PVT closure, a secondary endpoint there (\cref{sec:e2e}). Unadjusted Wilcoxon $p$ values and exact sign tests for every comparison are in the result summaries released with the code.
 
 \textbf{Cost.} ADO-LLM-style closes with fewer units than \sys (median \FixAdoLlmSimsSucc{} against \FixSpectraSimsSucc{} per closed run), and so does AnaFlow-style (\FixAnaFlowSimsSucc{}); GLOVA-style is not separated from \sys with \FixGlovaCalls{} model call per run against \sys's \FixSpectraCalls{}.
 
@@ -117,7 +117,7 @@ Every pre-specified endpoint is reported in the main text, and each unfavourable
 
 \begin{table}[ht]
 \centering
-\caption{Ablations with seeds 0--1, as pre-specified. Left: components, fixed topology. Right: condition policies, robust tasks. Columns as in \cref{tab:ablation,tab:cx}.}
+\caption{Ablations with seeds 0--1, as pre-specified. Left: components, fixed topology. Right: condition policies, robust tasks. Columns as in \cref{tab:ablation,tab:cx}; the right half is Holm-adjusted over the pre-specified mechanism arms, as in \cref{tab:app-mech}.}
 \label{tab:app-abl2}
 \resizebox{0.49\textwidth}{!}{\input{../shared/tables/ablation}}\hfill
 \resizebox{0.49\textwidth}{!}{\input{../shared/tables/pvt_mech}}

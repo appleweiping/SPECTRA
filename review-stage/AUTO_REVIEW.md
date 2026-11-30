@@ -222,3 +222,10 @@ manuscripts. Reports: `review-stage/round3_{icml,iccad,neurips}_reviewer.md`.
 ### Open (user decisions)
 - Dual submission (ICML and ICCAD share the headline; NeurIPS reports the same protocol study as exploratory).
 - Root LICENSE, upload of the anonymized archive, final framework figure (docs/FIGURE_BRIEF.md).
+### Claims audit after Round 4 (2026-11-30)
+A fresh-context audit traced every quantitative claim of the three main bodies and >=15 appendix claims each
+(`review-stage/round4_claims_audit.md`): 3 errors per paper (stale compute totals predating Addendum F; end-to-end
+PVT called co-primary in ICML; pre-specified vs post hoc analyses swapped in NeurIPS; Holm family size in a caption;
+static-protocol count; seed/backbone scope; an unreported sensitivity reference) and 35 minor imprecisions. All
+were fixed (compute totals regenerated; 12/19/13 text fixes); signed zeros now print as 0.0 at the generator. Final
+builds: 0 errors, 0 overfull boxes, 0 undefined references; main bodies end on pages 8/8/9.

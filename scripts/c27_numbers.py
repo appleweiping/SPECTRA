@@ -52,6 +52,12 @@ def num(v, d=2):
     return str(Decimal(repr(float(v))).quantize(Decimal(1).scaleb(-d), rounding=ROUND_HALF_UP))
 
 
+def sgn(x):
+    """Signed one-decimal number; a value that rounds to zero prints as 0.0 (no signed zero)."""
+    t = f"{x:+.1f}"
+    return "0.0" if t in ("+0.0", "-0.0") else t
+
+
 def intf(v):
     return MISSING if v is None else f"{int(round(v)):,}".replace(",", "{,}")
 
@@ -264,10 +270,10 @@ def main():
                 ok = a.allow_incomplete or (complete(r) and complete(summ["rows"].get("spectra") or {}))
                 d, ci_ = t.get("mean_task_diff"), t.get("diff_ci")
                 al = ALIASES.get(m, macro_name(m))
-                lines.append(f"\\newcommand{{\\{prefix}{al}Diff}}{{{f'{100 * float(d):+.1f}' if d is not None and ok else MISSING}}}")
+                lines.append(f"\\newcommand{{\\{prefix}{al}Diff}}{{{f'{sgn(100 * float(d))}' if d is not None and ok else MISSING}}}")
                 if ci_ and ci_[0] is not None:
                     lines.append(f"\\newcommand{{\\{prefix}{al}DiffCI}}"
-                                 f"{{{f'[{100 * ci_[0]:+.1f}, {100 * ci_[1]:+.1f}]' if ok else MISSING}}}")
+                                 f"{{{f'[{sgn(100 * ci_[0])}, {sgn(100 * ci_[1])}]' if ok else MISSING}}}")
         if summ and prefix in ("Fix", "Ete", "Gym", "GymRegex"):
             # strongest non-SPECTRA row by closure (SPECTRA-min is our own variant and is excluded); undefined
             # while any baseline row is incomplete
@@ -316,7 +322,7 @@ def main():
                 if val is not None or key != "Full":
                     lines.append(f"\\newcommand{{\\Proto{a_}{key}}}{{{(pct(val) if val is not None and ok else MISSING)}}}")
             d_ = r.get("delta")       # percentage points, without a percent sign
-            lines.append(f"\\newcommand{{\\Proto{a_}Delta}}{{{f'{100 * d_:+.1f}' if d_ is not None and ok else MISSING}}}")
+            lines.append(f"\\newcommand{{\\Proto{a_}Delta}}{{{f'{sgn(100 * d_)}' if d_ is not None and ok else MISSING}}}")
             q = r.get("p_holm")
             lines.append(f"\\newcommand{{\\Proto{a_}PHolm}}{{{pval(q) if q is not None and ok else MISSING}}}")
             lines.append(f"\\newcommand{{\\Proto{a_}WTL}}{{{r['wins']}/{r['ties']}/{r['losses']}}}")
@@ -355,14 +361,14 @@ def main():
             lines.append(f"\\newcommand{{\\FacF{names[k]}Units}}{{{units_}}}")
         for name, e in (ff.get("effects") or {}).items():
             ci = e.get("ci")
-            lines += [f"\\newcommand{{\\FacF{name}Diff}}{{{100 * e['diff']:+.1f}}}",
-                      f"\\newcommand{{\\FacF{name}CI}}{{{f'[{100 * ci[0]:+.1f}, {100 * ci[1]:+.1f}]' if ci else MISSING}}}",
+            lines += [f"\\newcommand{{\\FacF{name}Diff}}{{{sgn(100 * e['diff'])}}}",
+                      f"\\newcommand{{\\FacF{name}CI}}{{{f'[{sgn(100 * ci[0])}, {sgn(100 * ci[1])}]' if ci else MISSING}}}",
                       f"\\newcommand{{\\FacF{name}P}}{{{pval(e['p_holm'])}}}",
                       f"\\newcommand{{\\FacF{name}WL}}{{{e['wins']}/{e['losses']}}}"]
         for name, e in (ff.get("secondary") or {}).items():
             ci = e.get("ci")
-            lines += [f"\\newcommand{{\\FacF{name}Diff}}{{{100 * e['diff']:+.1f}}}",
-                      f"\\newcommand{{\\FacF{name}CI}}{{{f'[{100 * ci[0]:+.1f}, {100 * ci[1]:+.1f}]' if ci else MISSING}}}",
+            lines += [f"\\newcommand{{\\FacF{name}Diff}}{{{sgn(100 * e['diff'])}}}",
+                      f"\\newcommand{{\\FacF{name}CI}}{{{f'[{sgn(100 * ci[0])}, {sgn(100 * ci[1])}]' if ci else MISSING}}}",
                       f"\\newcommand{{\\FacF{name}P}}{{{pval(e['p'])}}}"]
     # secondary analyses (scripts/h27_analyses.py)
     an = load("h27_analyses")
