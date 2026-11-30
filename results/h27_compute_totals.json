@@ -8,13 +8,13 @@
   "H27_FIXABL_A",
   "H27_FIXABL_P"
  ],
- "cells": 5337,
- "calls": 21726,
- "tokens": 153268834,
- "sims": 1306823,
- "sims_search": 1145745,
- "sims_verify": 161078,
- "verify_tt_ngspice_jobs": 7594,
- "wall_hours": 580.4697499999995,
+ "cells": 5547,
+ "calls": 23008,
+ "tokens": 160382438,
+ "sims": 1367276,
+ "sims_search": 1196538,
+ "sims_verify": 170738,
+ "verify_tt_ngspice_jobs": 7894,
+ "wall_hours": 606.5563333333338,
  "note": "cells of results/raw/{H27_BB_E2E,H27_BB_FT,H27_E2E,H27_E2EABL,H27_FIX,H27_FIXABL_A,H27_FIXABL_P} only (no dev, pilot, Monte Carlo or transfer runs; sims = budget-charged condition units (sims_search) + verifier condition units (sims_verify: 1 TT + 45 PVT per robust cell, from verify.n_sims); verify_tt_ngspice_jobs = sum of verify.n_sims (TT testbench runs; PVT runs are not recorded per job); wall_hours = per-cell wall-clock (SPECTRA and its variants batch 4 simulations in parallel, baseline rows simulate one candidate at a time; cells record no simulator-seconds)"
 }
