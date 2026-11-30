@@ -63,19 +63,25 @@ venue's review unless this brief overrides it; keep the senior-author structure 
   fixed3` / `--sandbox-check ast` printed with spaces; 253 sandbox cells are a superset of the affected cells;
   supply profile), the 2026 footer, minor items 2-15 of the review.
 
-## Addendum F (factorial; cells still running when this pass starts)
-Write it only through the generated macros, without interpreting the direction (the lead fills in the interpretive
-clause after aggregation):
-- Appendix (shared, ICML agent: add to `paper/shared/appendix_profiles.tex` or a new shared file
-  `appendix_factorial.tex` with label `app:factorial`): purpose sentence; design (2x2, no guard band in any cell,
-  35 robust tasks, seeds 0-2, pre-specified as Addendum F before any cell ran, after the Round 3 internal review);
-  `\input{../shared/tables/pvt_factorial}` (rows promotion / no promotion, columns early exit / no early exit, PVT
-  closure % with mean units in parentheses); the four simple effects with
-  `\FacF<Name>Diff` (points), `\FacF<Name>CI`, `\FacF<Name>P` (Holm over four), `\FacF<Name>WL`, for Name in
-  EarlyExitNoProm, EarlyExitWithProm, PromNoEarlyExit, PromWithEarlyExit; main effects and interaction
-  (`\FacFMainEarlyExitDiff/CI/P`, `\FacFMainPromDiff/CI/P`, `\FacFInteractionDiff/CI/P`); arm closures
-  `\FacF{PromEE,EEOnly,PromOnly,Neither}{Pvt,Units}`. End the subsection with the marker line
-  `% FACTORIAL-INTERPRETATION` on its own line.
-- Main text (each paper): in the corner-exchange results, one sentence placeholder
-  `% FACTORIAL-MAINTEXT` on its own line where the mechanism is discussed, and remove any sentence that attributes
-  the gain to a specific part (early exit, promotion, active set) without a test. Leave room (about 3 lines).
+## Addendum F result (complete: 210/210 new cells, no crash)
+2x2 factorial, SPECTRA, 35 robust tasks, seeds 0-2, no guard band in any cell; pre-specified before any cell ran
+(after the Round 3 internal review). PVT closure (mean units): promotion+early exit \FacFPromEEPvt{}
+(\FacFPromEEUnits{}), early exit only \FacFEEOnlyPvt{} (\FacFEEOnlyUnits{}), promotion only \FacFPromOnlyPvt{}
+(\FacFPromOnlyUnits{}), neither (TT-gated) \FacFNeitherPvt{} (\FacFNeitherUnits{}). Simple effects, Holm over four:
+- early exit without promotion \FacFEarlyExitNoPromDiff{} points \FacFEarlyExitNoPromCI{}, p_H \FacFEarlyExitNoPromP{} (W/L \FacFEarlyExitNoPromWL{});
+- early exit with promotion \FacFEarlyExitWithPromDiff{} \FacFEarlyExitWithPromCI{}, p_H \FacFEarlyExitWithPromP{} (n.s.);
+- promotion without early exit \FacFPromNoEarlyExitDiff{} \FacFPromNoEarlyExitCI{}, p_H \FacFPromNoEarlyExitP{};
+- promotion with early exit \FacFPromWithEarlyExitDiff{} \FacFPromWithEarlyExitCI{}, p_H \FacFPromWithEarlyExitP{}.
+Secondary (unadjusted): main effect of early exit \FacFMainEarlyExitDiff{} (p \FacFMainEarlyExitP{}), of promotion
+\FacFMainPromDiff{} (p \FacFMainPromP{}), interaction \FacFInteractionDiff{} \FacFInteractionCI{} (n.s.).
+**Reading (use this):** both parts contribute and add up roughly independently. Promoting failed conditions into
+the search raises PVT closure whether or not verification exits early; early exit raises it significantly when
+the active set is static and adds a further, not significant \FacFEarlyExitWithPromDiff{} points on top of
+promotion. Searching at TT with early-exit verification but no promotion (the "cheaper early search" alternative
+raised by the reviewers) closes \FacFEEOnlyPvt{}, \FacFPromWithEarlyExitDiff{} points below the exchange
+(p_H \FacFPromWithEarlyExitP{}). This replaces every untested attribution; the factorial has no guard band, so
+it does not speak to the guard band (whose own ablation shows no significant effect).
+Where to put it: a shared appendix `paper/shared/appendix_factorial.tex` (label `app:factorial`, ICML agent writes
+it; table `\input{../shared/tables/pvt_factorial}` = PVT closure % with mean units in parentheses) and one or two
+main-text sentences in each paper's corner-exchange section (ICCAD: also the abstract's mechanism sentence and the
+conclusion; ICML: the contribution bullet on lazy corner exchange; NeurIPS: one sentence in the protocol section).

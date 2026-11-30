@@ -133,3 +133,11 @@ level with most, behind AutoSizer-style numerically).
 Unfavourable results (end-to-end loss, AnalogGym rank, null component and forecast ablations, frozen-sandbox
 numbers, per-family deficits) are reported: the pre-registered endpoints in the main text, the details in the
 appendix of each paper.
+
+### 2.9 Addendum F: what makes the exchange work (final)
+2x2 factorial on SPECTRA (35 robust tasks, seeds 0-2, no guard band): promotion + early exit 50.5%, early exit only
+37.1%, promotion only 41.9%, neither (TT-gated) 23.8%. Promotion helps with early exit (+13.3, p_H 0.031) and
+without (+18.1, p_H 0.029); early exit helps without promotion (+13.3, p_H 0.002, 12 wins / 0 losses) and adds +8.6
+with promotion (p_H 0.10). Main effects +11.0 (early exit) and +15.7 (promotion), interaction -4.8 (n.s.).
+Reading: both parts of the exchange contribute and add roughly independently; the active set is not a by-product of
+cheaper early search, since TT search with early-exit verification and no promotion closes 37.1%.

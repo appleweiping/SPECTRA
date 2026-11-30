@@ -1,7 +1,7 @@
 {
  "note": "Addendum F factorial; robust held-out tasks, seeds 0-2, no guard band in any cell",
  "expected_cells": 105,
- "complete": false,
+ "complete": true,
  "arms": {
   "PE": {
    "method": "spectra_noguard",
@@ -21,20 +21,100 @@
   },
   "E": {
    "method": "spectra_pvt_ttgate_ee",
-   "cells": 0,
-   "complete": false,
-   "pvt": null,
-   "units": null,
-   "units_closed_median": null
+   "cells": 105,
+   "complete": true,
+   "pvt": 0.37142857142857144,
+   "units": 239.74285714285713,
+   "units_closed_median": 125.0
   },
   "P": {
    "method": "spectra_pvt_noee",
-   "cells": 0,
-   "complete": false,
-   "pvt": null,
-   "units": null,
-   "units_closed_median": null
+   "cells": 105,
+   "complete": true,
+   "pvt": 0.41904761904761906,
+   "units": 244.0,
+   "units_closed_median": 173.0
   }
  },
- "effects": {}
+ "effects": {
+  "EarlyExitNoProm": {
+   "with": "E",
+   "without": "N",
+   "diff": 0.1333333333333333,
+   "ci": [
+    0.0707,
+    0.2033
+   ],
+   "wins": 12,
+   "losses": 0,
+   "p": 0.00048828125,
+   "p_holm": 0.001953125
+  },
+  "EarlyExitWithProm": {
+   "with": "PE",
+   "without": "P",
+   "diff": 0.08571428571428572,
+   "ci": [
+    0.0202,
+    0.1616
+   ],
+   "wins": 8,
+   "losses": 5,
+   "p": 0.10009765625,
+   "p_holm": 0.10009765625
+  },
+  "PromNoEarlyExit": {
+   "with": "P",
+   "without": "N",
+   "diff": 0.18095238095238092,
+   "ci": [
+    0.023,
+    0.3423
+   ],
+   "wins": 14,
+   "losses": 3,
+   "p": 0.0098114013671875,
+   "p_holm": 0.0294342041015625
+  },
+  "PromWithEarlyExit": {
+   "with": "PE",
+   "without": "E",
+   "diff": 0.13333333333333333,
+   "ci": [
+    0.0123,
+    0.2564
+   ],
+   "wins": 8,
+   "losses": 1,
+   "p": 0.015625,
+   "p_holm": 0.03125
+  }
+ },
+ "secondary": {
+  "MainEarlyExit": {
+   "diff": 0.10952380952380951,
+   "ci": [
+    0.0606,
+    0.1667
+   ],
+   "p": 0.0029811859130859375
+  },
+  "MainProm": {
+   "diff": 0.15714285714285717,
+   "ci": [
+    0.0287,
+    0.2928
+   ],
+   "p": 0.002368927001953125
+  },
+  "Interaction": {
+   "diff": -0.047619047619047616,
+   "ci": [
+    -0.1313,
+    0.043
+   ],
+   "p": 0.5033531188964844
+  }
+ },
+ "tasks_paired": 35
 }

@@ -336,11 +336,23 @@
    "timeout": 0,
    "verify_units_per_robust_cell": 0.0
   },
+  "H27_FIXABL_P/spectra_pvt_noee@claude-sonnet-5-5": {
+   "cells": 105,
+   "crash": 0,
+   "timeout": 0,
+   "verify_units_per_robust_cell": 62.80952380952381
+  },
   "H27_FIXABL_P/spectra_pvt_ttgate@claude-sonnet-5-5": {
    "cells": 105,
    "crash": 0,
    "timeout": 0,
    "verify_units_per_robust_cell": 199.04761904761904
+  },
+  "H27_FIXABL_P/spectra_pvt_ttgate_ee@claude-sonnet-5-5": {
+   "cells": 105,
+   "crash": 0,
+   "timeout": 0,
+   "verify_units_per_robust_cell": 86.93333333333334
   },
   "H27_FIXABL_P/spectra_randorder@claude-sonnet-5-5": {
    "cells": 105,
@@ -856,7 +868,7 @@
   },
   "classical_tpe": {
    "templates": 21,
-   "mean_template_diff": 0.22328042328042325,
+   "mean_template_diff": 0.2232804232804233,
    "p": 0.00843,
    "p_holm": 0.05901
   },
@@ -1106,7 +1118,7 @@
  "template_test_e2e": {
   "direct": {
    "templates": 27,
-   "mean_template_diff": -0.05185185185185184,
+   "mean_template_diff": -0.05185185185185185,
    "p": 0.35872,
    "p_holm": 0.92073
   },
@@ -1118,7 +1130,7 @@
   },
   "amsgen": {
    "templates": 27,
-   "mean_template_diff": 0.08641975308641975,
+   "mean_template_diff": 0.08641975308641976,
    "p": 0.30691,
    "p_holm": 0.92073
   },
@@ -1317,6 +1329,17 @@
   "spearman_p": 0.046640478311539134,
   "kendall": 0.4598004898717029,
   "kendall_p": 0.07023607428919339,
+  "model_rows": [
+   "spectra",
+   "analogcoder",
+   "ado_llm",
+   "anaflow",
+   "artisan",
+   "autosizer",
+   "glova"
+  ],
+  "spearman_model_rows": 0.20909090909090908,
+  "spearman_model_rows_p": 0.6527444269181033,
   "leader_fix": "ado_llm",
   "leader_gym": "autosizer"
  },
@@ -1334,8 +1357,8 @@
    "usd": 105.16
   },
   "H27_FIXABL_P": {
-   "cells": 735,
-   "usd": 79.33
+   "cells": 945,
+   "usd": 116.98
   },
   "H27_E2EABL": {
    "cells": 295,
@@ -1357,6 +1380,14 @@
    "cells": 140,
    "usd": 1.58
   },
+  "H27_NATCLASSIC": {
+   "cells": 210,
+   "usd": 9.9
+  },
+  "H27_NATTTGATE": {
+   "cells": 210,
+   "usd": 8.14
+  },
   "AG_FIX": {
    "cells": 930,
    "usd": 185.27
@@ -1364,6 +1395,14 @@
   "AG_FIX_AST": {
    "cells": 93,
    "usd": 27.76
+  },
+  "H27_SBX_FT": {
+   "cells": 166,
+   "usd": 22.91
+  },
+  "H27_SBX_E2E": {
+   "cells": 87,
+   "usd": 22.99
   }
  }
 }

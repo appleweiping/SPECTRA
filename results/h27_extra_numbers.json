@@ -5,6 +5,9 @@
  "TopFailCondPct": "77\\%",
  "SuiteSpearman": "0.64",
  "SuiteKendall": "0.46",
+ "SuiteSpearmanP": "0.047",
+ "SuiteSpearmanModelRows": "0.21",
+ "SuiteNModelRows": "7",
  "AllPairsFixSeparated": "16",
  "AllPairsFixPairs": "45",
  "FixClosedByNone": "4",
@@ -15,8 +18,9 @@
  "EteClosedByNone": "6",
  "EteClosedByAll": "2",
  "TmplUnflaggedEteAhead": "0",
- "UsdHeldOut": "857",
+ "UsdHeldOut": "959",
  "UsdFix": "125",
+ "UsdAll": "1172",
  "UsdEte": "228",
  "SpectraClosedIntentPct": "87\\%",
  "SpectraClosedAfterPolishPct": "12\\%",
@@ -25,10 +29,5 @@
  "NHeldDominated": "9",
  "NHeldNearVOne": "5",
  "NHeldDegenerate": "4",
- "NHeldFlagged": "13",
- "SbxCells": "253",
- "SbxDiverged": "227",
- "SbxGained": "17",
- "SbxLost": "16",
- "SbxMissing": "0"
+ "NHeldFlagged": "13"
 }

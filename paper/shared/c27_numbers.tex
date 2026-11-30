@@ -2034,17 +2034,42 @@
 \newcommand{\ProtoCmaesWTL}{8/24/3}
 \newcommand{\ProtoExtMeanExchange}{34.8\%}
 \newcommand{\ProtoExtMeanFixed}{28.1\%}
-\newcommand{\NCacheResponses}{31{,}205}
+\newcommand{\NCacheResponses}{32{,}482}
 \newcommand{\NCacheToolMarkup}{3}
 \newcommand{\NCacheScratchpad}{5}
 \newcommand{\FacFPromEEPvt}{50.5\%}
 \newcommand{\FacFPromEEUnits}{223}
 \newcommand{\FacFNeitherPvt}{23.8\%}
 \newcommand{\FacFNeitherUnits}{265}
-\newcommand{\FacFEEOnlyPvt}{\textbf{??}}
-\newcommand{\FacFEEOnlyUnits}{\textbf{??}}
-\newcommand{\FacFPromOnlyPvt}{\textbf{??}}
-\newcommand{\FacFPromOnlyUnits}{\textbf{??}}
+\newcommand{\FacFEEOnlyPvt}{37.1\%}
+\newcommand{\FacFEEOnlyUnits}{240}
+\newcommand{\FacFPromOnlyPvt}{41.9\%}
+\newcommand{\FacFPromOnlyUnits}{244}
+\newcommand{\FacFEarlyExitNoPromDiff}{+13.3}
+\newcommand{\FacFEarlyExitNoPromCI}{[+7.1, +20.3]}
+\newcommand{\FacFEarlyExitNoPromP}{0.002}
+\newcommand{\FacFEarlyExitNoPromWL}{12/0}
+\newcommand{\FacFEarlyExitWithPromDiff}{+8.6}
+\newcommand{\FacFEarlyExitWithPromCI}{[+2.0, +16.2]}
+\newcommand{\FacFEarlyExitWithPromP}{0.100}
+\newcommand{\FacFEarlyExitWithPromWL}{8/5}
+\newcommand{\FacFPromNoEarlyExitDiff}{+18.1}
+\newcommand{\FacFPromNoEarlyExitCI}{[+2.3, +34.2]}
+\newcommand{\FacFPromNoEarlyExitP}{0.029}
+\newcommand{\FacFPromNoEarlyExitWL}{14/3}
+\newcommand{\FacFPromWithEarlyExitDiff}{+13.3}
+\newcommand{\FacFPromWithEarlyExitCI}{[+1.2, +25.6]}
+\newcommand{\FacFPromWithEarlyExitP}{0.031}
+\newcommand{\FacFPromWithEarlyExitWL}{8/1}
+\newcommand{\FacFMainEarlyExitDiff}{+11.0}
+\newcommand{\FacFMainEarlyExitCI}{[+6.1, +16.7]}
+\newcommand{\FacFMainEarlyExitP}{0.003}
+\newcommand{\FacFMainPromDiff}{+15.7}
+\newcommand{\FacFMainPromCI}{[+2.9, +29.3]}
+\newcommand{\FacFMainPromP}{0.002}
+\newcommand{\FacFInteractionDiff}{-4.8}
+\newcommand{\FacFInteractionCI}{[-13.1, +4.3]}
+\newcommand{\FacFInteractionP}{0.503}
 \newcommand{\TmplFixAnalogCoderP}{2.4e-04}
 \newcommand{\TmplFixAdoLlmP}{0.796}
 \newcommand{\TmplFixAnaFlowP}{0.018}
@@ -2145,7 +2170,9 @@
 \newcommand{\VerUnitsPvtArmNoGuard}{30}
 \newcommand{\VerUnitsPvtArmPvtClassic}{20}
 \newcommand{\VerUnitsPvtArmPvtFixed}{44}
+\newcommand{\VerUnitsPvtArmPvtNoEE}{63}
 \newcommand{\VerUnitsPvtArmPvtTTGate}{199}
+\newcommand{\VerUnitsPvtArmPvtTTGateEE}{87}
 \newcommand{\VerUnitsPvtArmRandOrder}{31}
 \newcommand{\VerUnitsProtoFixedAdoLlm}{53}
 \newcommand{\VerUnitsProtoFixedAnaFlow}{62}
@@ -2240,6 +2267,9 @@
 \newcommand{\TopFailCondPct}{77\%}
 \newcommand{\SuiteSpearman}{0.64}
 \newcommand{\SuiteKendall}{0.46}
+\newcommand{\SuiteSpearmanP}{0.047}
+\newcommand{\SuiteSpearmanModelRows}{0.21}
+\newcommand{\SuiteNModelRows}{7}
 \newcommand{\AllPairsFixSeparated}{16}
 \newcommand{\AllPairsFixPairs}{45}
 \newcommand{\FixClosedByNone}{4}
@@ -2250,8 +2280,9 @@
 \newcommand{\EteClosedByNone}{6}
 \newcommand{\EteClosedByAll}{2}
 \newcommand{\TmplUnflaggedEteAhead}{0}
-\newcommand{\UsdHeldOut}{857}
+\newcommand{\UsdHeldOut}{959}
 \newcommand{\UsdFix}{125}
+\newcommand{\UsdAll}{1172}
 \newcommand{\UsdEte}{228}
 \newcommand{\SpectraClosedIntentPct}{87\%}
 \newcommand{\SpectraClosedAfterPolishPct}{12\%}
@@ -2261,9 +2292,9 @@
 \newcommand{\NHeldNearVOne}{5}
 \newcommand{\NHeldDegenerate}{4}
 \newcommand{\NHeldFlagged}{13}
-\newcommand{\SbxCells}{253}
-\newcommand{\SbxDiverged}{227}
-\newcommand{\SbxGained}{17}
-\newcommand{\SbxLost}{16}
-\newcommand{\SbxMissing}{0}
 % placeholders for macros that are referenced but not yet available
+\providecommand{\SbxCells}{\textbf{??}}
+\providecommand{\SbxDiverged}{\textbf{??}}
+\providecommand{\SbxGained}{\textbf{??}}
+\providecommand{\SbxLost}{\textbf{??}}
+\providecommand{\SbxMissing}{\textbf{??}}
