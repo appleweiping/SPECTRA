@@ -274,3 +274,4 @@ spectra_pvt_ttgate_ee@claude-sonnet-5-5 H-schmitt-02                       s1 bu
 spectra_pvt_ttgate_ee@claude-sonnet-5-5 H-opamp_app-02                     s0 success            tt=True pvt=True calls=6 sims=130 $0.16 131s
 spectra_pvt_ttgate_ee@claude-sonnet-5-5 H-opamp_app-02                     s2 success            tt=True pvt=True calls=3 sims=86 $0.08 71s
 spectra_pvt_ttgate_ee@claude-sonnet-5-5 H-opamp_app-01                     s1 success            tt=True pvt=True calls=11 sims=253 $0.25 187s
+run_bench pass 1 exited with code 0
