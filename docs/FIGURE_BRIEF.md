@@ -41,6 +41,12 @@ is AI-generated, and none may be replaced by a generated picture.
 8. **Verified Netlist** (output). Icon: shield with check mark. Embed
    `paper/figs/assets/netlist_snippet.png` (real SKY130 subcircuit excerpt).
 
+## Legibility at print size
+The draft's code and netlist insets are unreadable at column width (Round 3 review). Crop `program_snippet.png`
+and `netlist_snippet.png` to their first three or four lines and the spec card to three lines, so that inset text is
+at least 6 pt at the final 7.0 in width; keep the gm/Id and Bode insets as plots without axis-tick text if needed.
+Cropping is allowed; editing the content is not.
+
 ## Checks before delivery
 
 - Module names exactly: Specification; Design-Intent Program; gm/Id LUT Sizing + ERC; SPICE

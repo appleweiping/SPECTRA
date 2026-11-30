@@ -27,7 +27,7 @@
 % ../shared/appendix_repro.tex must be anonymized.
 \newsavebox{\mainfixbox}\newsavebox{\mainetebox}\newlength{\maintabw}
 \newif\ifwithappendix
-\withappendixtrue
+\ifdefined\SPECTRASUBMISSION\withappendixfalse\else\withappendixtrue\fi   % submission build: latexmk -usepretex="\\def\\SPECTRASUBMISSION{}"
 \newcommand{\appref}[1]{\ifwithappendix Appendix~\ref{#1}\else the supplementary material\fi}
 
 % Macros of analyses that are still running (corner-forecast evaluation, mismatch Monte Carlo, sandbox
