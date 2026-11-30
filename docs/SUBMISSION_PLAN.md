@@ -8,7 +8,7 @@ substantially the same work while it is under review elsewhere. Typical windows 
 ICML submission late January, decisions early May; ICCAD submission mid April; NeurIPS submission mid May;
 DAC submission mid November.
 
-## Recommendation
+## Plan of record (adopted unless the authors decide otherwise)
 1. **ICML 2027 (January): the method paper** (`paper/submission/spectra_icml2027.pdf`). Primary claim: lazy corner
    exchange as lazy constraint generation with a charged, early-exit oracle; the factorial identifies both parts.
 2. **NeurIPS 2027 Evaluations & Datasets (May): the benchmark paper**

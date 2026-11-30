@@ -64,12 +64,13 @@ def spec_card(task, out):
     text_card(lines, out)
 
 
-def program_snippet(program, out, n=7):
+def program_snippet(program, out, n=4, width=44):
+    """A few lines around the first lookup-table call, clipped so the text stays legible at column width."""
     rows = [ln.rstrip() for ln in program.splitlines() if ln.strip() and not ln.strip().startswith("#")]
     key = [i for i, ln in enumerate(rows) if re.search(r"lut\.size|size\(|gm_id", ln)]
-    start = max(0, (key[0] - 2) if key else 0)
+    start = max(0, (key[0] - 1) if key else 0)
     sel = textwrap.dedent("\n".join(rows[start:start + n])).splitlines()
-    sel = [ln if len(ln) <= 60 else ln[:57] + "..." for ln in sel]
+    sel = [ln if len(ln) <= width else ln[:width - 3] + "..." for ln in sel]
     text_card(sel, out, width_in=2.6, mono=True, highlight=r"size\(|gm_id")
 
 
