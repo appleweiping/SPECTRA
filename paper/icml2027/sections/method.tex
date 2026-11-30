@@ -21,18 +21,18 @@ that builds a netlist through device lookup tables and predicts every specified 
 
 \subsection{Lazy Corner Exchange}
 \label{sec:cx}
-Simulating all of $\mathcal{C}$ for each candidate multiplies the cost of search by $|\mathcal{C}|$. Corner exchange keeps an active set $A\subseteq\mathcal{C}$, initialized to $\{c_{\mathrm{TT}}\}$ and capped at six, simulates search candidates on $A$ only, and treats every other condition as a constraint that is generated when a candidate violates it.
+Simulating all of $\mathcal{C}$ for each candidate multiplies the cost of search by $|\mathcal{C}|$. Corner exchange is lazy constraint generation over the finite set $\mathcal{C}$ with a charged separation oracle. It keeps an active set $A\subseteq\mathcal{C}$, initialized to $\{c_{\mathrm{TT}}\}$ and capped at six, simulates search candidates on $A$ only, and treats every other condition as a constraint that is generated when a candidate violates it.
 
 \textbf{Early-exit separation oracle.} A candidate with $V_A(\theta)=0$ is simulated on $\mathcal{C}\setminus A$ in an order $\pi$, in batches of $b=4$, and the oracle stops at the first batch that contains a violation. If no batch fails, the candidate is accepted. Otherwise the violated conditions join $A$. When $A$ is full, $c_{\mathrm{TT}}$ and the new failures stay and the members with the lowest forecast violation leave. Every verification simulation is charged.
 
 \begin{proposition}[Oracle cost]
 \label{prop:cost}
-Let a candidate violate a nonempty set $F$ of the $n$ conditions it has not been simulated on, and let $r_\pi=\min_{c\in F}\mathrm{rank}_\pi(c)$. The oracle simulates at most $b\lceil r_\pi/b\rceil\le r_\pi+b-1$ conditions before rejecting the candidate and exactly $n$ before accepting a feasible one. If $\pi$ is uniformly random, $\mathbb{E}[r_\pi]=(n+1)/(|F|+1)$.
+Let a candidate violate a nonempty set $F$ of the $n$ conditions it has not been simulated on, and let $r_\pi=\min_{c\in F}\mathrm{rank}_\pi(c)$. The oracle simulates at most $\min\{n,\,b\lceil r_\pi/b\rceil\}\le r_\pi+b-1$ conditions before rejecting the candidate and exactly $n$ before accepting a feasible one. If $\pi$ is uniformly random, $\mathbb{E}[r_\pi]=(n+1)/(|F|+1)$.
 \end{proposition}
 
-The proof is in \cref{app:proofs}. Early exit alone divides the expected cost of a rejection by about $|F|+1$ relative to a full sweep, whatever the order, while an accepted design always pays for every remaining condition. A better order can only save the remainder, which is small when failing designs violate many conditions.
+The proof is in \cref{app:proofs}. With $b=1$, early exit divides the expected cost of a rejection by about $|F|+1$ relative to a full sweep, whatever the order; with batches of $b$ a rejection costs at least $b$ conditions, so the factor is at most $n/b$. An accepted design always pays for every remaining condition, and a better order can only save the remainder of a rejection, which is small when failing designs violate many conditions.
 
-\textbf{Order and guard band.} A main-effects ridge model of each metric's shift from $c_{\mathrm{TT}}$, with process, temperature and supply terms fitted to every non-typical simulation of the run (\cref{app:cxmodel}), forecasts a candidate's violation $\hat V_c(\theta)$ at every condition from its typical-condition metrics. The oracle visits conditions in decreasing $\hat V_c$, and before the first fit and for ties it follows a fixed designer prior that ranks low supply first, then slow and skewed process corners, then temperature extremes. The search scores a candidate by
+\textbf{Order and guard band.} A main-effects ridge model of each metric's shift from $c_{\mathrm{TT}}$, with process, temperature and supply terms fitted to every non-typical simulation of the run (\cref{app:cxmodel}), forecasts a candidate's violation $\hat V_c(\theta)$ at every condition from its typical-condition metrics. The oracle visits conditions in decreasing $\hat V_c$, and before the first fit and for ties it follows a fixed designer prior that ranks low supply first, then slow and skewed process corners, then temperature extremes. The forecast is often zero everywhere (in \CxAllZeroEight{} to \CxAllZeroTwo{} of the draws of \cref{app:forecast}), and the prior then sets the whole order. The search scores a candidate by
 \begin{equation}
 J_A(\theta)=\max\Big\{V_A(\theta),\ \lambda\max_{c\notin A}\hat V_c(\theta)\Big\},
 \label{eq:restricted}
@@ -44,7 +44,7 @@ whose second term is a guard band ($\lambda=0.7$, so a simulated failure ranks a
 If the active set is uncapped, $\lambda=0$, and the inner search returns a $\theta$ with $V_A(\theta)=0$ whenever one exists in $\Theta_P$, the loop either returns a $\theta$ with $V_{\mathcal{C}}(\theta)=0$ or certifies that none exists in $\Theta_P$ after at most $|\mathcal{C}|-1$ rejections.
 \end{proposition}
 
-This is the classical exchange argument~\cite{blankenship1976infinitely,hettich1993semi}, and the practical loop relaxes each assumption. End to end, exchange starts once a design passes $c_{\mathrm{TT}}$, and a design that enters it from a model step is re-checked on $\mathcal{C}\setminus\{c_{\mathrm{TT}}\}$.
+This is the classical exchange argument~\cite{blankenship1976infinitely,hettich1993semi}. It covers the idealized loop only: the loop we run caps $A$, keeps $\lambda=0.7$ and searches inexactly. End to end, exchange starts once a design passes $c_{\mathrm{TT}}$, and a design that enters it from a model step is re-checked on $\mathcal{C}\setminus\{c_{\mathrm{TT}}\}$.
 
 \subsection{Design-Intent Program and gm/Id LUT Sizing}
 \label{sec:intent}

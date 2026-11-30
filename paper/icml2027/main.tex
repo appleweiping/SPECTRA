@@ -26,25 +26,66 @@
 
 \input{../shared/c27_numbers}
 % Number formatting for macros of ../shared/c27_numbers.tex (the macro file itself is generated and not edited):
-% \nm{\Macro} typesets e-notation as a power of ten and leading signs as math signs; \np{\Macro} drops a "\%".
+% \nm{\Macro} typesets e-notation as a power of ten and leading signs as math signs, and prints a signed zero as 0.0;
+% \nmneg{\Macro} does the same after negating a signed difference (an interval [a, b] becomes [-b, -a]), so that
+% differences the macro file gives as SPECTRA minus arm are printed as arm minus SPECTRA, the convention of the tables;
+% \nmabs{\Macro} drops the leading sign; \np{\Macro} drops a "\%".
 \ExplSyntaxOn
 \tl_new:N \l__spectra_num_tl
+\cs_new_protected:Npn \__spectra_num_use:
+  {
+    \regex_replace_all:nnN { ([0-9.]+) e \- 0* ([0-9]+) }
+      { \cM\$ \1 \c{times} 10 \cU\^ \cB\{ - \2 \cE\} \cM\$ } \l__spectra_num_tl
+    \regex_replace_all:nnN { (\A|[\[\(\s,]) [\-\+] (0\.0+) (\D|\Z) } { \1 \2 \3 } \l__spectra_num_tl
+    \regex_replace_all:nnN { (\A|[\[\(\s,]) ([\-\+]) ([0-9]) } { \1 \cM\$ \2 \cM\$ \3 } \l__spectra_num_tl
+    \tl_use:N \l__spectra_num_tl
+  }
 \NewDocumentCommand{\nm}{m}{
   \tl_set:No \l__spectra_num_tl {#1}
-  \regex_replace_all:nnN { ([0-9.]+) e \- 0* ([0-9]+) }
-    { \cM\$ \1 \c{times} 10 \cU\^ \cB\{ - \2 \cE\} \cM\$ } \l__spectra_num_tl
-  \regex_replace_all:nnN { (\A|[\[\(\s,]) ([\-\+]) ([0-9]) } { \1 \cM\$ \2 \cM\$ \3 } \l__spectra_num_tl
-  \tl_use:N \l__spectra_num_tl
+  \__spectra_num_use:
+}
+\NewDocumentCommand{\nmneg}{m}{
+  \tl_set:No \l__spectra_num_tl {#1}
+  \regex_replace_all:nnN { (\A|[\[\(\s,]) \- ([0-9]) } { \1 Q \2 } \l__spectra_num_tl
+  \regex_replace_all:nnN { (\A|[\[\(\s,]) \+ ([0-9]) } { \1 \- \2 } \l__spectra_num_tl
+  \regex_replace_all:nnN { Q } { \+ } \l__spectra_num_tl
+  \regex_replace_once:nnN { \A \[ ([^,]*) , \s* ([^\]]*) \] \Z } { \[ \2 , \  \1 \] } \l__spectra_num_tl
+  \__spectra_num_use:
+}
+\NewDocumentCommand{\nmabs}{m}{
+  \tl_set:No \l__spectra_num_tl {#1}
+  \regex_replace_all:nnN { (\A|[\[\(\s,]) [\-\+] ([0-9]) } { \1 \2 } \l__spectra_num_tl
+  \__spectra_num_use:
 }
 \NewDocumentCommand{\np}{m}{
   \tl_set:No \l__spectra_num_tl {#1}
   \tl_remove_all:Nn \l__spectra_num_tl { \% }
   \tl_use:N \l__spectra_num_tl
 }
-% \inputrelabel{file}{old}{new}: input a generated table with one row label replaced.
+% \inputrelabel{file}{old}{new}: input a generated table with one row label replaced;
+% \inputrelabels[spec]{file}{{old1}{new1}{old2}{new2}...}: the same with several replacements, applied in order and
+% outside brace groups; the optional spec replaces the column specification of the tabular.
 \NewDocumentCommand{\inputrelabel}{mmm}{
   \file_get:nnN {#1} {} \l__spectra_num_tl
   \tl_replace_once:Nnn \l__spectra_num_tl {#2} {#3}
+  \tl_use:N \l__spectra_num_tl
+}
+\cs_new_protected:Npn \__spectra_relabel:nn #1#2
+  {
+    \quark_if_recursion_tail_stop:n {#1}
+    \tl_replace_once:Nnn \l__spectra_num_tl {#1} {#2}
+    \__spectra_relabel:nn
+  }
+\tl_new:N \l__spectra_spec_tl
+\NewDocumentCommand{\inputrelabels}{O{}mm}{
+  \file_get:nnN {#2} {} \l__spectra_num_tl
+  \tl_if_empty:nF {#1}
+    {
+      \tl_set:Nn \l__spectra_spec_tl {#1}
+      \regex_replace_once:nnN { (\c{begin} \cB. tabular \cE.) \cB. [^\}]* \cE. }
+        { \1 \cB\{ \u{l__spectra_spec_tl} \cE\} } \l__spectra_num_tl
+    }
+  \__spectra_relabel:nn #3 \q_recursion_tail \q_recursion_tail \q_recursion_stop
   \tl_use:N \l__spectra_num_tl
 }
 \ExplSyntaxOff
@@ -104,6 +145,7 @@ This paper presents work whose goal is to advance machine learning for engineeri
 \input{../shared/appendix_repro}
 \input{../shared/appendix_limitations}
 \input{../shared/appendix_profiles}
+\input{../shared/appendix_factorial}
 \input{sections/appendix}
 
 \end{document}
