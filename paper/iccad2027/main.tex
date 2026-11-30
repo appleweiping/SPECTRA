@@ -25,6 +25,7 @@
 % references then point to the supplementary material.
 % Before any double-blind build that includes the appendix, the commit hashes printed by
 % ../shared/appendix_repro.tex must be anonymized.
+\newsavebox{\mainfixbox}\newsavebox{\mainetebox}\newlength{\maintabw}
 \newif\ifwithappendix
 \withappendixtrue
 \newcommand{\appref}[1]{\ifwithappendix Appendix~\ref{#1}\else the supplementary material\fi}

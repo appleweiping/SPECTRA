@@ -41,12 +41,15 @@ This comparison tests the first pre-specified endpoint: whether \sys closes more
 \caption{Pre-specified comparison on \benchH (\NHeld{} tasks, \NHeldRobust{} robust, seeds 0--2); top: fixed topology, bottom: end to end. Closure (\%) with 95\% template-bootstrap interval; TT and PVT success; Viol.: mean violation (Eq.~\eqref{eq:viol}) on all \NPVT{} conditions over robust runs; units and model calls per run; tasks on which \sys closes more/equally many/fewer seeds (W/T/L); Holm-adjusted Wilcoxon $p$ for closure and PVT success. Bold: best TT/PVT success; underlined: strongest baseline. $^\dagger$Privileged topology access.}
 \label{tab:main}
 \small
+% both panels at the width of the narrower one
+\sbox{\mainfixbox}{\input{../shared/tables/main_fix}}\sbox{\mainetebox}{\input{../shared/tables/main_e2e}}%
+\ifdim\wd\mainfixbox<\wd\mainetebox\setlength{\maintabw}{\wd\mainfixbox}\else\setlength{\maintabw}{\wd\mainetebox}\fi
 \begin{tabular}{@{}c@{}}
 \textit{Fixed topology} \\[1pt]
-\input{../shared/tables/main_fix}
+\resizebox{\maintabw}{!}{\usebox{\mainfixbox}}
 \\[6pt]
 \textit{End to end} \\[1pt]
-\input{../shared/tables/main_e2e}
+\resizebox{\maintabw}{!}{\usebox{\mainetebox}}
 \end{tabular}
 \end{table*}
 
