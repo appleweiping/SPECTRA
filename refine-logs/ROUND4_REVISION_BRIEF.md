@@ -63,5 +63,19 @@ venue's review unless this brief overrides it; keep the senior-author structure 
   fixed3` / `--sandbox-check ast` printed with spaces; 253 sandbox cells are a superset of the affected cells;
   supply profile), the 2026 footer, minor items 2-15 of the review.
 
-## Addendum F result (filled in after aggregation)
-(see below)
+## Addendum F (factorial; cells still running when this pass starts)
+Write it only through the generated macros, without interpreting the direction (the lead fills in the interpretive
+clause after aggregation):
+- Appendix (shared, ICML agent: add to `paper/shared/appendix_profiles.tex` or a new shared file
+  `appendix_factorial.tex` with label `app:factorial`): purpose sentence; design (2x2, no guard band in any cell,
+  35 robust tasks, seeds 0-2, pre-specified as Addendum F before any cell ran, after the Round 3 internal review);
+  `\input{../shared/tables/pvt_factorial}` (rows promotion / no promotion, columns early exit / no early exit, PVT
+  closure % with mean units in parentheses); the four simple effects with
+  `\FacF<Name>Diff` (points), `\FacF<Name>CI`, `\FacF<Name>P` (Holm over four), `\FacF<Name>WL`, for Name in
+  EarlyExitNoProm, EarlyExitWithProm, PromNoEarlyExit, PromWithEarlyExit; main effects and interaction
+  (`\FacFMainEarlyExitDiff/CI/P`, `\FacFMainPromDiff/CI/P`, `\FacFInteractionDiff/CI/P`); arm closures
+  `\FacF{PromEE,EEOnly,PromOnly,Neither}{Pvt,Units}`. End the subsection with the marker line
+  `% FACTORIAL-INTERPRETATION` on its own line.
+- Main text (each paper): in the corner-exchange results, one sentence placeholder
+  `% FACTORIAL-MAINTEXT` on its own line where the mechanism is discussed, and remove any sentence that attributes
+  the gain to a specific part (early exit, promotion, active set) without a test. Leave room (about 3 lines).
