@@ -46,7 +46,7 @@ with $g_s=\log_{10}$ for scale quantities (bandwidth, power, delay, noise) and $
 V_{C}(N)=\max_{c\in C}\;\textstyle\sum_{s\in\mathcal{S}} v_s\big(m_{s,c}(N)\big),
 \label{eq:viol}
 \end{equation}
-and a design passes exactly when $V_{\mathcal{C}}(N)=0$. Far from feasibility the capped shortfall is flat, so on frozen topologies the search score adds $\tfrac14\max_c\sum_s\log\!\big(1+[\tilde v_{s,c}-2]_+\big)$, with $\tilde v$ the uncapped shortfall; pass and fail are always decided by Eq.~\eqref{eq:viol}.
+and a design passes exactly when $V_{\mathcal{C}}(N)=0$. We write $V_C(\theta)$ for $V_C(N(\theta))$ and $V_c$ for $V_{\{c\}}$. Far from feasibility the capped shortfall is flat, so on frozen topologies the search score adds $\tfrac14\max_c\sum_s\log\!\big(1+[\tilde v_{s,c}-2]_+\big)$, with $\tilde v$ the uncapped shortfall; pass and fail are always decided by Eq.~\eqref{eq:viol}.
 
 \subsection{Four-Channel Diagnosis}
 \label{sec:diag}
@@ -59,7 +59,7 @@ Seventeen rules map region flags, failing constraints and functional checks such
 
 \subsection{Hierarchical Repair}
 \label{sec:repair}
-Repair acts on three levels: the program (\textsc{Edit}), the box of its parameters (\textsc{Refine}) and, after a stall, the raw template values. On a frozen topology the model is consulted after every search tranche; it reads the diagnosis, family knowledge cards retrieved by the diagnosis and the last six steps of the search trace, and chooses one action. \textsc{Edit} rewrites the program: another bias network, current budget or intent parameterization. The new program gets a short TPE trial of at most $\min(8|A|,R/4)$ units, with $|A|$ active conditions and $R$ units remaining, and is kept only if its trial incumbent beats the old incumbent; otherwise the old program and incumbent are restored. \textsc{Refine} keeps the program, may move its bounds or initial values, and searches $\theta$. A global stage runs multivariate Tree-structured Parzen Estimation (TPE)~\cite{bergstra2011tpe,akiba2019optuna} over the whole box, with the incumbent enqueued, on the first tranche and after a stall far from feasibility. Local stages run CMA-ES~\cite{hansen2016cma} inside a box trust region of radius $r$ around the incumbent, starting from $r=0.32$ and updated after every tranche as
+Repair acts on three levels: the program (\textsc{Edit}), the box of its parameters (\textsc{Refine}) and, after a stall, the raw template values. On a frozen topology the model is consulted after every search tranche. It reads the diagnosis, family knowledge cards retrieved by the diagnosis and the last six steps of the search trace, and chooses one action. \textsc{Edit} rewrites the program: another bias network, current budget or intent parameterization. The new program gets a short TPE trial of at most $\min(8|A|,R/4)$ units, with $|A|$ active conditions and $R$ units remaining, and is kept only if its trial incumbent beats the old incumbent; otherwise the old program and incumbent are restored. \textsc{Refine} keeps the program, may move its bounds or initial values, and searches $\theta$. A global stage runs multivariate Tree-structured Parzen Estimation (TPE)~\cite{bergstra2011tpe,akiba2019optuna} over the whole box, with the incumbent enqueued, on the first tranche and after a stall far from feasibility. Local stages run CMA-ES~\cite{hansen2016cma} inside a box trust region of radius $r$ around the incumbent, starting from $r=0.32$ and updated after every tranche as
 \begin{equation}
 r\leftarrow
 \begin{cases}
@@ -69,11 +69,11 @@ r\leftarrow
 \end{cases}
 \label{eq:tr}
 \end{equation}
-where $J$ is the incumbent's search score and an improvement is a drop of more than 10\% or a verification round. After two tranches without improvement, or when a quarter of the budget is left, the search moves to the raw box around the lifted incumbent (the \emph{raw polish}), which reaches small corrections that the program's equations exclude, such as a mirror ratio slightly off the branch-current ratio; later repair calls propose raw values. Raw proposals are also the fallback when the first lifting program still fails after its repair calls. End to end, the model is consulted after every evaluation, an \textsc{Edit} may change the topology, and \textsc{Refine} runs CMA-ES over the four most attributed intent variables (\appref{app:impl}).
+where $J$ is the incumbent's search score and an improvement is a drop of more than 10\% or a verification round. After two tranches without improvement, or when a quarter of the budget is left, the search moves to the raw box around the lifted incumbent (the \emph{raw polish}), which reaches small corrections that the program's equations exclude, such as a mirror ratio slightly off the branch-current ratio. Later repair calls propose raw values. Raw proposals are also the fallback when the first lifting program still fails after its repair calls. End to end, the model is consulted after every evaluation, an \textsc{Edit} may change the topology, and \textsc{Refine} runs CMA-ES over the four most attributed intent variables (\appref{app:impl}).
 
 \subsection{Lazy Corner Exchange}
 \label{sec:cx}
-PVT closure asks for $\theta$ with $V_{\mathcal{C}}(N(\theta))=0$ over \NPVT{} conditions. Scoring every candidate on the full grid costs \NPVT{} units, which leaves about six candidates in a \BudgetSims{}-unit budget, while screening on a fixed subset can miss the conditions that bind. We treat the grid as the constraint index set of a finite minimax program and solve it with the exchange scheme of Blankenship and Falk for semi-infinite programs~\cite{blankenship1976infinitely,hettich1993semi}, adapted to a hard simulation budget. The loop has an active set that grows lazily, as in cutting-plane methods~\cite{mutapcic2009cutting}, an early-exit separation oracle, and a per-run forecast; the risk order is one ingredient, in that the oracle simulates unseen conditions in forecast order, and the forecast also adds a guard band. \S\ref{sec:cx-exp} credits early exit and the lazily grown active set; the order and the guard band contribute little.
+PVT closure asks for $\theta$ with $V_{\mathcal{C}}(\theta)=0$ over \NPVT{} conditions. Scoring every candidate on the full grid costs \NPVT{} units, which leaves about six candidates in a \BudgetSims{}-unit budget, while screening on a fixed subset can miss the conditions that bind. We treat the grid as the constraint index set of a finite minimax program and approach it with the exchange scheme of Blankenship and Falk for semi-infinite programs~\cite{blankenship1976infinitely,hettich1993semi}, adapted to a hard simulation budget. The loop has an active set that grows lazily, as in cutting-plane methods~\cite{mutapcic2009cutting}, an early-exit separation oracle, and a per-run forecast; the oracle simulates unseen conditions in forecast order, and the forecast also adds a guard band. In \S\ref{sec:cx-exp}, promotion into the active set raises PVT closure, early exit raises it significantly only when the set stays at TT, and neither the order nor the guard band has a significant effect.
 
 \textbf{Active set.} Candidates are simulated only on an active set $A$, initialized to $\{c_{\mathrm{TT}}\}$ and capped at six conditions. A condition enters $A$ only when a candidate that passed $A$ fails it in verification.
 
@@ -86,10 +86,10 @@ g_s\!\big(m_{s,c}\big)-g_s\!\big(m_{s,\mathrm{TT}}\big)\;\approx\;a_s[\mathrm{pr
 \end{equation}
 with eight coefficients per constraint, fitted by ridge regression to every non-TT condition simulated so far in the run, pooled over candidates. A TT measurement and Eq.~\eqref{eq:shift} give a forecast $\hat V_c(\theta)$ for any condition. The oracle visits conditions in decreasing order of $\hat V_c$; ties, and the order before any data exist, follow a designer prior that ranks low supply first, then slow and skewed corners, then temperature extremes. The search scores candidates by
 \begin{equation}
-J_A(\theta)=\max\Big(\max_{c\in A}V_{\{c\}}(\theta),\;\lambda\max_{c\notin A}\hat V_c(\theta)\Big),\qquad \lambda=0.7,
+J_A(\theta)=\max\Big(\max_{c\in A}V_{c}(\theta),\;\lambda\max_{c\notin A}\hat V_c(\theta)\Big),\qquad \lambda=0.7,
 \label{eq:restricted}
 \end{equation}
-so the forecast acts as a guard band fitted during the run, and $\lambda<1$ ranks a simulated failure above an equally large forecast. As implemented, the first term runs over every condition simulated for the candidate, and unsimulated active conditions are forecast. Algorithm~\ref{alg:cx} summarizes the loop; proofs of two properties are in \appref{app:proofs}.
+so the forecast acts as a guard band fitted during the run, and $\lambda<1$ ranks a simulated failure above an equally large forecast. As implemented, the first term runs over every condition simulated for the candidate, and unsimulated active conditions are forecast. Algorithm~\ref{alg:cx} summarizes the loop, and proofs of two properties are in \appref{app:proofs}.
 
 \begin{proposition}[Oracle cost]
 \label{prop:cost}
@@ -98,10 +98,10 @@ Let a candidate violate a nonempty set $F$ of the $n$ unsimulated conditions and
 
 \begin{proposition}[Finite termination]
 \label{prop:term}
-If $A$ is uncapped, $\lambda=0$ and the inner search finds a $\theta$ with $V_A(\theta)=0$ or proves that none exists, the loop returns a $\theta$ with $V_{\mathcal{C}}(\theta)=0$ or certifies infeasibility after at most $|\mathcal{C}|-1$ rejections.
+With $A$ uncapped, $\lambda=0$ and an exact inner search, the loop returns a feasible $\theta$ or certifies infeasibility after at most $|\mathcal{C}|-1$ rejections.
 \end{proposition}
 
-By Proposition~\ref{prop:cost} a rejection is cheap whenever failing conditions are common ($|F|$ large) or ranked early, whatever produces the order. Proposition~\ref{prop:term} is the classical exchange argument; the deployed loop departs from its assumptions.
+By Proposition~\ref{prop:cost} a rejection is cheap whenever failing conditions are common ($|F|$ large) or ranked early, whatever produces the order. Proposition~\ref{prop:term} is the classical exchange argument, and the deployed loop does not meet its assumptions.
 
 \begin{algorithm}[t]
 \caption{Lazy corner exchange inside \textsc{Refine}}
@@ -110,11 +110,11 @@ By Proposition~\ref{prop:cost} a rejection is cheap whenever failing conditions 
 \begin{algorithmic}[1]
 \State $A\gets\{c_{\mathrm{TT}}\}$; shift model fitted on all simulated conditions
 \While{budget remains}
-  \State search $\theta$ on $J_A$ (TPE or trust-region CMA-ES); refit shifts after each simulation
+  \State search $\theta$ on $J_A$ (TPE or CMA-ES); refit shifts
   \If{a candidate $\theta$ has $V_A(\theta)=0$}
     \State order $\mathcal{C}\setminus A$ by $\hat V_c(\theta)$; simulate in batches of $b=4$
     \If{no batch fails} \Return $N(\theta)$ \EndIf
-    \State $A\gets A\cup\{\text{failing conditions}\}$; evict lowest-risk members while $|A|>6$
+    \State $A\gets A\cup\{\text{failing conditions}\}$; evict while $|A|>6$
   \EndIf
 \EndWhile
 \end{algorithmic}

@@ -45,7 +45,11 @@ def pct(v, d=1):
 
 
 def num(v, d=2):
-    return MISSING if v is None else f"{v:.{d}f}"
+    """Round half up (a median of 146.5 units prints as 147), unlike Python's round-half-even formatting."""
+    if v is None:
+        return MISSING
+    from decimal import ROUND_HALF_UP, Decimal
+    return str(Decimal(repr(float(v))).quantize(Decimal(1).scaleb(-d), rounding=ROUND_HALF_UP))
 
 
 def intf(v):

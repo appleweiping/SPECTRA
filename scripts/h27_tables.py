@@ -31,7 +31,7 @@ NAME = {"spectra": r"\sys (ours)", "analogcoder": "AnalogCoder-style", "ado_llm"
         "spectra_randorder": "random oracle order", "spectra_noforecast": "prior order, no forecast",
         "spectra_pvt_fixed3": "fixed 3 screening corners", "spectra_pvt_fullgrid": "full 45-condition grid",
         "spectra_pvt_adaptive": "v1 adaptive corners",
-        "spectra_pvt_classic5": "industrial five-corner set", "spectra_pvt_ttgate": "TT-gated full verification",
+        "spectra_pvt_classic5": "five-corner set", "spectra_pvt_ttgate": "TT-gated full verification",
         "spectra_pvt_ttgate_ee": "TT search, early-exit verification", "spectra_pvt_noee": "exchange without early exit",
         "spectra_pvt_prior5": "prior-ranked five conditions"}
 REF = "spectra"
@@ -136,6 +136,11 @@ def main_table(s, cols, fname, robust_col=True, allow_incomplete=False):
     (OUT / fname).write_text("\n".join(lines) + "\n")
 
 
+def half_up(v):
+    """Integer rounding half up (a median of 146.5 units prints as 147), matching scripts/c27_numbers.py."""
+    from decimal import ROUND_HALF_UP, Decimal
+    return str(Decimal(repr(float(v))).quantize(Decimal(1), rounding=ROUND_HALF_UP))
+
 def delta_table(s, fname, metrics, allow_incomplete=False):
     rows = s["rows"]
     ref = rows.get(REF)
@@ -148,7 +153,7 @@ def delta_table(s, fname, metrics, allow_incomplete=False):
         vals = [mark(NAME.get(m, m.replace("_", "\\_")) if m != REF else "full \\sys", r)]
         for k, _ in metrics:
             vals.append(fmt(r, k, pct if k in ("closure", "pvt_success", "tt_success", "nominal_closure")
-                            else lambda v: f"{v:.0f}", show[m]))
+                            else half_up, show[m]))
         if m != REF and not (show[m] and show.get(REF)):
             vals += [MISSING, MISSING]
         elif m == REF or ref is None or r.get("closure") is None or ref.get("closure") is None:

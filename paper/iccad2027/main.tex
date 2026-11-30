@@ -54,6 +54,15 @@
 \providecommand{\SbxLost}{\textbf{??}}
 % A sentence that waits for a change in ../shared or for a missing macro.
 \newcommand{\pending}[1]{\textbf{[pending: #1]}}
+% Inputs a generated table and renames the row label "industrial five-corner set" (scripts/h27_tables.py) to
+% "five-corner set"; the numbers are untouched. A no-op once the generator uses the new label.
+\ExplSyntaxOn
+\NewDocumentCommand{\inputtablerenamed}{m}{
+  \file_get:nnN {#1.tex} {} \l_tmpa_tl
+  \tl_replace_all:Nnn \l_tmpa_tl {industrial~five-corner~set} {five-corner~set}
+  \tl_use:N \l_tmpa_tl
+}
+\ExplSyntaxOff
 
 \begin{document}
 
