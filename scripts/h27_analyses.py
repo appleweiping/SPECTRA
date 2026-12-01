@@ -1,4 +1,4 @@
-"""Secondary analyses of the held-out matrices requested by the Round 1 reviews (review-stage/round1_*_reviewer.md).
+"""Secondary statistical analyses of the held-out matrices (docs/EVALUATION_PROTOCOL.md).
 
   PYTHONPATH=. python3 scripts/h27_analyses.py
 

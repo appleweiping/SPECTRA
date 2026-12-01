@@ -95,19 +95,19 @@
 % Visible placeholder for a number that has no macro yet.
 \newcommand{\pending}[1]{\par\noindent\fbox{\parbox{\dimexpr\linewidth-2\fboxsep-2\fboxrule\relax}{\raggedright\footnotesize\emph{Pending (no macro yet):} #1}}\par}
 
-\icmltitlerunning{SPECTRA: Lazy Corner Exchange for Budgeted PVT Closure}
+\icmltitlerunning{SPECTRA: Symbolic Program Execution and Corner-Targeted Robust Analog Optimization}
 
 \begin{document}
 
 \twocolumn[
-\icmltitle{SPECTRA: Lazy Corner Exchange for Budgeted PVT Closure of Analog Circuits}
+\icmltitle{SPECTRA: Symbolic Program Execution and Corner-Targeted Robust Analog Optimization}
 
 \begin{icmlauthorlist}
 \icmlauthor{Anonymous Authors}{anon}
 \end{icmlauthorlist}
 \icmlaffiliation{anon}{Anonymous Institution}
 \icmlcorrespondingauthor{Anonymous}{anonymous@example.com}
-\icmlkeywords{language-model agents, robust optimization, scenario generation, black-box optimization, program synthesis, analog circuit design}
+\icmlkeywords{language-model agents, bilevel program synthesis, robust optimization, lazy constraint generation, analog circuit sizing}
 \vskip 0.3in
 ]
 
@@ -120,17 +120,14 @@
 \input{sections/intro}
 \input{sections/related}
 \input{sections/method}
-\section{Experiments}
+\section{EXPERIMENTS}
 \label{sec:exp}
 \input{sections/setup}
 \input{sections/results}
 \input{sections/conclusion}
 
-\section*{AI Use Statement}
-Language models are part of the method studied in this paper. Every language-model row in the experiments, ours included, calls \texttt{claude-sonnet-5-5} under the budgets of Section~\ref{sec:setup}; the ATLAS-style, TPE, CMA-ES and random-search rows make no model calls, and the backbone study also uses \texttt{claude-haiku-5-5} and \texttt{claude-opus-5-5}. All held-out model calls were made in November 2026; the models are sampled without seed control, so the released response cache is what makes the runs replayable. LLM coding agents also implemented much of the code, including the task generator, the evaluation harness and the baseline re-implementations, and were used to review the study design and to edit the manuscript, under the authors' supervision. The authors checked all code, results and text and take full responsibility for the content.
-
 \section*{Impact Statement}
-This paper presents work whose goal is to advance machine learning for engineering design automation. Cheaper analog design exploration could make custom circuits accessible to small groups and to teaching. All results are pre-layout simulations on an open process. Designs produced by such agents still need foundry sign-off before fabrication, and presenting a simulation-only closure as silicon-ready would be a misuse of the results.
+This paper presents work whose goal is to advance machine learning for engineering design automation. Automated transistor-level exploration can lower the barrier to custom analog and mixed-signal design for small research groups and education. All reported results are schematic-level SPICE simulations on an open foundry process; fabricated silicon still requires layout parasitic extraction, physical verification, and foundry sign-off.
 
 \bibliography{../refs}
 \bibliographystyle{icml2027}

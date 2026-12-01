@@ -19,10 +19,11 @@ paper/*/*.out
 paper/*/*.fls
 paper/*/*.fdb_latexmk
 paper/*/*.synctex.gz
+paper/*/out.html
+paper/*/main.pdf
+paper/*/main_full.pdf
 data/sim_cache/
 data/llm_cache/
 results/raw/*g/
 work/
 .env*
-.claude/worktrees/
-paper/*/main.pdf

@@ -1,9 +1,0 @@
-\section{Conclusion}
-\label{sec:conclusion}
-
-We presented \textsc{SPECTRA}, a training-free synthesis framework that compiles natural-language analog specifications into PVT-verified transistor-level SPICE netlists by reformulating language-model generation around executable $g_m/I_D$ design-intent programs. By coupling multi-corner BSIM4 lookup-table sizing and analytical self-predictions with four-channel causal diagnosis, hierarchical \textsc{Edit}/\textsc{Refine} routing, and symmetry-preserving trust-region CMA-ES over adaptively promoted worst-case corners, \textsc{SPECTRA} unifies symbolic circuit reasoning with continuous physical optimization. Extensive experiments across \NTasksTotal{} \textsc{SPECTRA-Bench} tasks, \FaultN{} fault-injection cases, eight external sizing frameworks, and cross-simulator/cross-PDK suites verify that \textsc{SPECTRA} solves \SpectraPrim{} of primary near-frontier and PVT-robust synthesis tasks, compresses search dimensionality by $\RawOverIntent{}\times$, and overcomes low-supply corner bottlenecks under budget-aligned screening. Current applicability remains conditioned on pre-layout schematic passive models, unmodeled second-order flicker-noise and settling dynamics in analytical self-predictions, and fixed inner-loop corner schedules on headroom-limited topologies. Future work will incorporate post-layout parasitic surrogates directly into lookup-table characterization and introduce early-stopping multi-fidelity corner allocation for hierarchical mixed-signal subsystems.
-
-% Camera-ready Acknowledgments (omitted during double-anonymous review):
-% \begin{acks}
-% This work was supported by [Funding Agency / Grant Name and Project Number].
-% \end{acks}

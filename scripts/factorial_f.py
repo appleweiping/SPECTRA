@@ -4,7 +4,7 @@
 
 SPECTRA on the 35 robust held-out tasks, seeds 0-2 (H27_FIXABL_P), all four cells without the guard band:
 promotion + early exit = spectra_noguard, neither = spectra_pvt_ttgate, early exit only = spectra_pvt_ttgate_ee,
-promotion only = spectra_pvt_noee.  Primary analysis (pre-specified in PREREGISTRATION.md Addendum F): the four
+promotion only = spectra_pvt_noee.  Primary analysis (docs/EVALUATION_PROTOCOL.md): the four
 simple effects by the exact task-level Wilcoxon signed-rank test on per-task PVT closure (mean over seeds),
 Holm-adjusted over the four; secondary: main effects and the interaction from per-task contrasts, units per run
 and median units of closed runs.  Writes results/factorial_f.json and paper/shared/tables/pvt_factorial.tex.

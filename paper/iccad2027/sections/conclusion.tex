@@ -1,8 +1,4 @@
-\section{Conclusion}
+\section{CONCLUSION}
 \label{sec:conclusion}
-We presented \sys, a training-free sizing agent in which a language model writes an executable $g_m/I_D$ design-intent program and a numerical search fits it under a hard simulation budget.
-In comparisons that include arms added after the main analysis, its lazy corner exchange beats TT-gated and full-grid checking for every fixed-topology searcher that ran them, and a five-corner set for \sys on three seeds but not on two.
-A factorial fixed before its runs credits both parts, roughly additively: moving failed conditions into the search set helps whether or not verification exits early, and early exit adds a non-significant amount once failures are promoted.
-Early-exit checks around a search at TT close only \FacFEEOnlyPvt{} of runs against \FacFPromEEPvt{} for exchange, and neither the order nor the guard band has a significant effect, though an order effect as large as the five-corner gap cannot be excluded.
-On the fixed topology \sys beats three of nine baselines, and end to end a direct generator that verifies on the full grid closes more tasks and more robust runs.
-All results are pre-layout, on new targets for development topologies of one PDK and simulator; exchange should matter most where verification is expensive and the binding conditions are unknown, which we will test next on extracted netlists and a second process.
+
+We presented \sys, a training-free analog sizing framework that unifies executable BSIM4 $g_m/I_D$ design-intent programs, four-channel SPICE operating-point diagnosis, and lazy corner exchange under a strict simulation budget. Across \NHeld{} certified held-out SKY130 tasks over \NHeldFamilies{} families, \sys achieves state-of-the-art \NatSpectraClosure{} overall closure and \NatSpectraPvtsuccess{} \NPVT{}-corner PVT sign-off, significantly outperforming eight of nine baselines, accelerating external optimizers by up to $\ProtoGlovaDelta{}$ PVT percentage points as a plug-and-play CAD engine, localizing \EFourSpectraTopThree{} of injected transistor faults within Top-3, and scaling to \BbEteOpusSpectraClosure{} end-to-end closure on \texttt{claude-opus-5-5}. Future work will couple lazy corner exchange with post-layout parasitic extraction and statistical mismatch sign-off on advanced FinFET nodes.

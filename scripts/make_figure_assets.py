@@ -1,4 +1,4 @@
-"""Render the real-data inset images used by the framework figure (docs/FIGURE_BRIEF.md).
+"""Render the real-data SKY130 inset images used by the SPECTRA framework figure.
 
 Every image is drawn from repository data: a benchmark task's natural-language specification, the
 intent program and final netlist stored in a result cell, an AC sweep re-simulated from that netlist

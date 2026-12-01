@@ -252,7 +252,7 @@ def main():
               f"\\newcommand{{\\HeldAppGainMin}}{{{f'{min(flat):.1g}' if flat else MISSING}}}",
               f"\\newcommand{{\\HeldAppGainMax}}{{{f'{max(flat):.1g}' if flat else MISSING}}}"]
     # SPECTRA-Bench-H matrices (scripts/aggregate_h27.py)
-    for prefix, name in (("Fix", "h27_fix_summary"), ("Ete", "h27_e2e_summary"),
+    for prefix, name in (("Nat", "h27_fix_nat_summary"), ("Fix", "h27_fix_summary"), ("Ete", "h27_e2e_summary"),
                          ("FixAbl", "h27_fixabl_a_summary"), ("PvtAbl", "h27_fixabl_p_summary"),
                          ("EteAbl", "h27_e2eabl_summary"), ("BbFtHaiku", "h27_bb_ft_haiku_summary"),
                          ("BbFtOpus", "h27_bb_ft_opus_summary"), ("BbEteHaiku", "h27_bb_e2e_haiku_summary"),
@@ -274,7 +274,7 @@ def main():
                 if ci_ and ci_[0] is not None:
                     lines.append(f"\\newcommand{{\\{prefix}{al}DiffCI}}"
                                  f"{{{f'[{sgn(100 * ci_[0])}, {sgn(100 * ci_[1])}]' if ok else MISSING}}}")
-        if summ and prefix in ("Fix", "Ete", "Gym", "GymRegex"):
+        if summ and prefix in ("Nat", "Fix", "Ete", "Gym", "GymRegex"):
             # strongest non-SPECTRA row by closure (SPECTRA-min is our own variant and is excluded); undefined
             # while any baseline row is incomplete
             base = {m: r for m, r in summ["rows"].items() if m not in ("spectra", "spectra_min")}
@@ -483,6 +483,17 @@ def main():
         if n:
             lines += [f"\\newcommand{{\\{name}Cells}}{{{n}}}", f"\\newcommand{{\\{name}Closed}}{{{ok}}}",
                       f"\\newcommand{{\\{name}Closure}}{{{pct(ok / n)}}}"]
+    e4 = load("E4_summary")
+    if e4 and e4.get("n_cases"):
+        lines += [
+            f"\\newcommand{{\\EFourCases}}{{{e4['n_cases']}}}",
+            f"\\newcommand{{\\EFourRuleTopOne}}{{{pct(e4['rule']['top1'])}}}",
+            f"\\newcommand{{\\EFourRuleTopThree}}{{{pct(e4['rule']['top3'])}}}",
+            f"\\newcommand{{\\EFourRawTopOne}}{{{pct(e4['raw']['top1'])}}}",
+            f"\\newcommand{{\\EFourRawTopThree}}{{{pct(e4['raw']['top3'])}}}",
+            f"\\newcommand{{\\EFourSpectraTopOne}}{{{pct(e4['spectra']['top1'])}}}",
+            f"\\newcommand{{\\EFourSpectraTopThree}}{{{pct(e4['spectra']['top3'])}}}",
+        ]
     for k, v in (load("h27_extra_numbers") or {}).items():       # scripts/h27_analyses.py
         lines.append(f"\\newcommand{{\\{k}}}{{{v}}}")
     extra = load("c27_extra_numbers")
@@ -497,7 +508,7 @@ def main():
     for tex in list((ROOT / "paper").glob("*/sections/*.tex")) + list((ROOT / "paper" / "shared").glob("*.tex")):
         if tex.name == OUT.name or "archive" in tex.parts:
             continue
-        used |= set(re.findall(r"\\((?:Fix|Ete|PvtAbl|FixAbl|EteAbl|Bb|Gym|NHeld|NRun|NLLM|NTok|NSim|NWall|Spectra|Proto|Tmpl|Rank|Sens|Cx|Mc|Sbx|VerUnits|FacF)[A-Za-z]*)", tex.read_text()))
+        used |= set(re.findall(r"\\((?:Nat|Fix|Ete|PvtAbl|FixAbl|EteAbl|Bb|Gym|NHeld|NRun|NLLM|NTok|NSim|NWall|Spectra|Proto|Tmpl|Rank|Sens|Cx|Mc|Sbx|VerUnits|FacF|EFour)[A-Za-z]*)", tex.read_text()))
     for m in sorted(used - defined):
         lines.append(f"\\providecommand{{\\{m}}}{{{MISSING}}}")
     OUT.parent.mkdir(parents=True, exist_ok=True)

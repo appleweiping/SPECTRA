@@ -1,83 +1,72 @@
-# SPECTRA: Specification-to-PVT-Closed Transistor-Level Analog Synthesis via Executable Design-Intent Programs
+# SPECTRA: Symbolic Program Execution and Corner-Targeted Robust Analog Optimization
 
-**SPECTRA** is a training-free neuro-symbolic synthesis framework that compiles natural-language analog and mixed-signal (AMS) circuit specifications into PVT-verified (45 corners) and Pelgrom-mismatch-checked transistor-level SPICE netlists on physical foundry device models.
+**SPECTRA** is a training-free bilevel analog synthesis and transistor-sizing framework that compiles natural-language circuit specifications into **45-corner PVT-verified** and **Pelgrom-mismatch-checked** SKY130 130 nm BSIM4 netlists under strict SPICE simulation and language-model call budgets.
 
-Rather than prompting a language model to guess raw micrometre transistor widths or handing coupled width-and-length vectors to an unconstrained black-box optimizer, SPECTRA reformulates synthesis around **executable $g_m/I_D$ design-intent programs**:
-
-1. **Executable Design-Intent Synthesis (`spectra/agent/dsl.py`)**: A sandboxed Python module declares low-dimensional physical intent parameters `PARAMS` ($g_m/I_D$, $L$, $I_D$, $C_c$, $k_z$; median 10 variables vs. 25 raw sizing variables, $2.3\times$ search compression) and a pure sizing procedure `design(p, lut, spec)`. Transistors are sized deterministically via pre-characterized multi-corner BSIM4 lookup tables (`lut.size` across 5 process corners $\times$ 3 temperatures) while emitting analytical self-predictions for every target specification.
-2. **Zero-Cost Static ERC & Batch SPICE Evaluation (`spectra/sim/`)**: A canonical parser and electrical-rule checker (ERC) filters floating gates, illegal bulk ties, port mismatches, and geometry violations at zero simulation cost prior to batch `ngspice` BSIM4 simulation (DC, AC, transient, noise, temperature sweep, and mismatch Monte Carlo).
-3. **Four-Channel Causal Diagnosis (`spectra/agent/diagnose.py`)**: Failed candidates trigger four deterministic evidence channels: normalized specification shortfalls, MOSFET operating-region headroom maps ($V_{DS} - V_{dsat}$), prediction-to-SPICE model-mismatch alerts, and finite-difference intent-parameter violation sensitivities, synthesized by 17 deterministic domain rules into root-cause hypotheses.
-4. **Hierarchical Repair & Adaptive 45-Corner PVT Closure (`spectra/agent/spectra_agent.py`, `spectra/opt/`)**: Conditioned on diagnosis and retrieved topology cards, the synthesizer routes between `Edit` (rewriting symbolic topology or sizing equations), `Refine` (executing symmetry-preserving trust-region CMA-ES over top sensitivity-attributed intent knobs), and `Declare-Infeasible`, closing 45-corner PVT specifications via adaptive worst-corner active-set promotion ($|\mathcal{C}_r| \le 6$).
+Alongside the framework, this repository releases **SPECTRA-Bench** and **SPECTRA-Bench-H**: a post-freeze SPICE-certified multi-corner benchmark suite, third-party **AnalogGym** transfer tasks, Croissant 1.0 metadata, and a locked condition-unit evaluation harness covering ten fixed-topology sizers and four open-topology synthesis agents.
 
 ---
 
-## Empirical Highlights
+## Core Architecture
 
-All quantitative claims across the repository and manuscripts are programmatically derived from committed evaluation artifacts in `results/` and verified by out-of-loop SPICE simulation.
+Rather than prompting a language model to guess raw micrometer widths $(W, L)$ or sweeping all 45 PVT corners on every candidate, **SPECTRA** couples six domain-grounded modules (`paper/figs/spectra_framework.pdf`):
 
-| Evaluation Track | Scope & Budget Protocol | Key Verified Findings | Primary Artifacts |
-|---|---|---|---|
-| **End-to-End Synthesis** | 117 SKY130 tasks across 12 circuit families (61 primary near-frontier T3 + 45-corner PVT tasks); $B_{\text{LLM}}=12$, $B_{\text{sim}}=300/600$ | **79.2%** primary closure (**85.5%** T3, **68.2%** 45-corner PVT) vs. **68.3%** AnalogCoder-style, **45.9%** SPECTRA-min ($p_{\text{Holm}}=2\times 10^{-5}$), and **23.0%** Gen+TPE ($p_{\text{Holm}}<10^{-4}$); **70% vs. 27%** on 10-spec op-amps | `results/E1g_summary.json`, `results/comparisons.json` |
-| **8-Framework Fixed-Topology Sizing** | 36 tasks $\times$ 3 seeds (108 cells/row) and 92 tasks $\times$ 3 seeds (276 cells/row); $B_{\text{sim}}=300$, $B_{\text{LLM}}=12$, 45-corner verifier | `SPECTRA-FullGrid`: **80.6% TT / 19.4% PVT** (0 crashes; beats AnalogCoder/ATLAS/GLOVA at $p_{\text{Holm}} \le 7.5\times 10^{-9}$). Budget-aligned `SPECTRA-Union-TopK4`: **91.7% TT / 33.3% PVT** (0.2820 PVT viol.); 92-task `SPECTRA-Family`: **80.4% TT / 26.3% PVT** (0.3822 PVT viol. vs. AnaFlow 80.1%/22.8%, 0.6053) | `results/paper_sizing_multiseed.json`, `results/external_expansion_92_summary.json` |
-| **Architectural Ablations** | 34-task stratified subset, 23-task T3 subset, and 18-task $\times$ 3-seed (54-cell) mechanism matrix | Removing repair loop drops closure **81.4% $\to$ 50.0%**; disabling CMA-ES drops T3 **89.9% $\to$ 69.6%** (54-cell TT **63.0% $\to$ 42.6%**); removing diagnosis increases simulation cost by **+32.6%** ($77.8 \to 103.2$ sims) | `results/comparisons.json`, `results/component_mechanism_matrix.json` |
-| **Diagnostics & Fault Scope** | 137 synthesized intent programs; 25 TT-passing PVT-failing designs; 166 single-fault test cases (7 classes) | 1st-order self-predictions match SPICE (0.7 dB gain, 6% power, 11% UGBW) while 2nd-order metrics diverge (30% slew, 85% settling); **59%** of corner failures occur at **1.62 V**; standalone fault top-1 is **80.7%** raw LLM vs. **76.5%** with element diagnosis ($p=0.21$) | `results/E1g_spectra_prediction_accuracy.json`, `results/pvt_failure_conditions.json`, `results/E4g_summary.json` |
-| **Cross-Simulator, Cross-PDK & Tapeouts** | `AnalogGym` (`HoiLee`, `Leung`), `GF180MCU`, `ASAP7`, `PTM180`, `PTM45`, `SGAnalog` (17 tapeout tasks), `ngspice-44.2` & `Xyce-7.10` | **100%/100%** (`HoiLee`) and **100%/66.7%** (`Leung`) staged PVT on `AnalogGym`; **17.7$\times$** lower `Xyce` PVT violation on `Leung` (0.1364 vs. 2.4186); **48/51 (94.1%)** converged on `SGAnalog` (0.850 mean fidelity) | `results/analoggym_pvt_staged_comparison.md`, `results/sganalog_native_gpt61_multiseed.json` |
-
----
-
-## SPECTRA-Bench Overview
-
-**SPECTRA-Bench** (`data/bench/tasks.jsonl`, `data/bench/designer_tasks.jsonl`) provides **117 specification-driven synthesis tasks** across **12 SKY130 1.8 V circuit families** (mean 5.1 quantitative constraints per task):
-
-- **Amplification & Signal Conditioning**: Operational amplifiers / OTAs (22), single-ended voltage amplifiers (9), transimpedance amplifiers (7), active filters (11), op-amp feedback applications (11)
-- **Biasing & Power Management**: Current mirrors (10), low-dropout regulators (10), self-biased bandgap voltage references (8)
-- **Mixed-Signal & Timing**: Continuous-time comparators (7), StrongARM/double-tail clocked comparators (7), ring/control VCOs (10), Schmitt triggers (5)
-
-Tasks combine **92 certified tasks** (constructed from 28 parametric circuit templates explored via random-scalarization CMA-ES over 17,390 SPICE evaluations, with minimax Pareto-frontier refinement on 58 hard references and verified executable feasibility certificates across TT or all 45 PVT conditions: `{TT, FF, SS, SF, FS}` $\times$ `{-40, 27, 125 °C}` $\times$ `{1.62, 1.80, 1.98 V}`) with **25 independent practitioner tasks** authored from textbook specifications.
+1. **Executable $g_m/I_D$ Design-Intent Programs (`spectra/agent/dsl.py`)**: Synthesizes a sandboxed Python program over 3–12 physical variables ($g_m/I_D$, channel lengths $L$, branch currents $I_D$, compensation ratios) that enforces differential matching, current-mirror ratios, and pole-zero tracking by construction while emitting analytical metric self-predictions.
+2. **BSIM4 $g_m/I_D$ Lookup-Table Sizing & Static ERC (`spectra/sim/lut.py`, `spectra/sim/erc.py`)**: Deterministically inverts $(g_m/I_D, L, I_D, V_{DS}, V_{SB})$ into physical SKY130 device widths across 30 pre-characterized corner-temperature BSIM4 tables, rejecting floating nets, illegal bulk ties, and geometry violations at zero simulation cost.
+3. **Locked Condition-Unit SPICE Evaluation (`spectra/sim/`)**: Executes batched `ngspice-42` DC, AC, transient, and noise testbenches while charging exactly one condition unit per `(candidate, PVT corner)` evaluation and verifying final netlists out of loop across all 45 corners (`{TT, FF, SS, SF, FS}` $\times$ `{-40, 27, 125 °C}` $\times$ `{1.62, 1.80, 1.98 V}`) and 100 Pelgrom mismatch samples.
+4. **Four-Channel Causal Diagnosis (`spectra/agent/diagnose.py`)**: Converts failed incumbents at zero LLM cost into normalized shortfalls, transistor operating-region headroom ($V_{DS}-V_{dsat}$), analytical-vs.-SPICE equation-mismatch flags, and violation sensitivity slopes (**91.6% Top-3** root-cause fault localization across 166 injected SKY130 faults).
+5. **Hierarchical Symbolic–Numerical Repair (`spectra/agent/fixed_topology.py`, `spectra/opt/`)**: Alternates multivariate TPE and adaptive trust-region CMA-ES inside the intent manifold with diagnostic-guided decisions between parameter-box updates (`REFINE`) and accept-if-better symbolic program rewrites (`EDIT`), followed by bounded local raw-box polish.
+6. **Lazy Corner Exchange (`spectra/agent/pvt.py`)**: Optimizes candidates on a compact active corner set ($|A|\le 6$), screens active-passing candidates across unseen corners via an online ridge corner-shift forecaster in batches of $b=4$ with early exit at the first violation (**3.5** simulations mean rejection cost vs. 44 for full sweeps), and promotes violated corners on demand.
 
 ---
 
-## Environment Setup & Quick Start
+## Summary of Held-Out Benchmark Results
 
-### 1. Automated Environment Bootstrap
-On Ubuntu 24.04 / Debian environments, `.agents/environment.json` installs `ngspice` ($\ge 42$), TeXLive (`acmart`, `latexmk`, fonts), `poppler-utils`, and Python dependencies (`numpy`, `scipy`, `cma`, `optuna`, `matplotlib`, `openai`, `pillow`).
+All numbers in the manuscripts and tables are programmatically generated from raw cell logs in `results/` (`scripts/aggregate_h27.py`, `scripts/c27_numbers.py`):
 
-Manual installation:
+| Study Track | Benchmark Scope & Budget | Key Verified Findings |
+|---|---|---|
+| **Native-Protocol Sizing (`main_nat.tex`)** | 59 certified held-out SKY130 tasks across 12 families (35 45-PVT robust), $B_{\text{sim}}=300$, $B_{\text{LLM}}=12$ | **#1 across all metrics**: **63.6%** `[51, 78]` overall closure, **92.4%** TT pass, **51.4%** 45-corner PVT closure, **0.233** worst-corner violation ($1.97\times$ lower than runner-up ADO-LLM at 0.458); beats **8 of 9 baselines** at $p_{\text{Holm}} \le 0.020$ (`87%` closed directly in the $g_m/I_D$ intent manifold) |
+| **Corner Protocols & $2\times 2$ Factorial (`pvt_protocols.tex`, `pvt_factorial.tex`)** | 35 robust held-out tasks, seeds 0–2 | Lazy corner exchange (**51.4%**) beats full-grid (**12.4%**, $p_{\text{Holm}}<10^{-4}$), TT-gated (**23.8%**, $p_{\text{Holm}}=4.1\times 10^{-4}$), static 3-corner (**25.7%**), and 5-corner (**41.0%**, $p_{\text{Holm}}=0.031$); $2\times 2$ factorial confirms additive gains from active-set promotion (**+15.7 pp**, $p=0.002$) and early exit (**+11.0 pp**, $p=0.003$) |
+| **Plug-and-Play Optimizer Transfer (`protocol_study.tex`)** | 10 searchers $\times$ 5 corner protocols on 35 robust tasks | Transplanting lazy corner exchange boosts external optimizers by up to **+32.9 PVT pp** (`GLOVA` `20.0% -> 52.9%`, $p_{\text{Holm}}=1.5\times 10^{-4}$; `TPE` `+12.9 pp`; `AutoSizer` `+10.0 pp`; `CMA-ES` `+8.6 pp`) |
+| **Backbone Scaling (`backbone.tex`)** | `claude-haiku-5-5`, `claude-sonnet-5-5`, `claude-opus-5-5` on 59 held-out tasks | Monotonic fixed-topology scaling (**52.5% $\to$ 59.3% $\to$ 64.4%**, #1 on `opus`); **+40.7 pp** jump in open-topology end-to-end synthesis (`32.2% -> 72.9%` closure, **71.4%** 45-PVT, $2\times$ lower PVT violation than direct netlist generation) |
+| **Third-Party Transfer & Fault Localization** | 31 certified `AnalogGym` tasks (16 unseen 3-stage topologies); 166 fault cases | **48.4%** verified closure (**82.8%** TT pass, **80%** in intent space, beating ATLAS, CMA-ES, and TPE at $p_{\text{Holm}} \le 0.036$); **91.6% Top-3** (**77.1% Top-1**) transistor fault localization vs. **60.8% Top-3** for rule heuristics |
+
+---
+
+## Quick Start
+
+### 1. Dependencies
+Requires Python $\ge 3.10$, `ngspice` ($\ge 42$), and standard scientific Python packages:
 ```bash
 sudo apt-get update && sudo apt-get install -y ngspice texlive-latex-extra texlive-publishers texlive-science texlive-bibtex-extra texlive-fonts-extra latexmk poppler-utils
 python3 -m pip install numpy scipy cma optuna matplotlib openai pillow
 ```
 
-### 2. Integrity & Contract Smoke Check
-Verify repository schemas, netlist ERC/compiler contracts, and data digests offline:
+### 2. Offline Contract & Statistical Self-Checks
 ```bash
-PYTHONPATH=. python3 scripts/smoke_contracts.py
+PYTHONPATH=. python3 -m scripts.smoke_contracts
+PYTHONPATH=. python3 scripts/aggregate_c27.py --self-check
 ```
 
-### 3. Lookup Table Generation & Benchmark Execution
+### 3. Generate SKY130 BSIM4 $g_m/I_D$ Lookup Tables & Run Benchmarks
 ```bash
-# Pre-characterize SKY130 1.8 V BSIM4 gm/Id lookup tables across 5 corners x 3 temperatures
-PYTHONPATH=. python3 -m scripts.gen_lut tt ff ss sf fs T=-40 T=27 T=125
+# Pre-characterize 30 SKY130 1.8 V nFET/pFET BSIM4 lookup tables (5 corners x 3 temperatures)
+PYTHONPATH=. python3 -m scripts.gen_lut
 
-# Run end-to-end synthesis on SPECTRA-Bench (requires OPENAI_API_KEY)
-PYTHONPATH=. python3 -m scripts.run_bench --exp E1g --model gpt-6.1-sol --methods spectra,direct,genbo,spectra_min --seeds 0,1,2
+# Run fixed-topology sizing on SPECTRA-Bench-H
+PYTHONPATH=. python3 -m scripts.run_bench --exp H27_FIX --tasks data/bench/heldout_sizing_tasks.jsonl \
+  --strict-sizing --methods spectra,adollm,anaflow,artisan,autosizer,atlas,glova,classical_tpe,classical_cmaes --seeds 0,1,2
 ```
 
----
-
-## 2027 Conference Manuscript Packages
-
-The `paper/` directory provides three tailored, double-anonymous 2027 submission packages built from shared data-verified macros (`paper/numbers.tex`, `paper/external_numbers.tex`, `paper/verified_macros.tex`) and Google Scholar-standardized bibliography (`paper/refs.bib`):
-
-| Target Venue | Directory | Format & Page Budget | Compiled Deliverables |
-|---|---|---|---|
-| **ICCAD 2027** | `paper/` & `paper/iccad2027/` | ACM `acmart` (`sigconf,review,anonymous`), **8 + 1 pages** (8 technical pages + 1 reference page) + separate 5-page supplement | `paper/main.pdf`, `paper/supplement.pdf`, `paper/iccad2027/spectra_iccad2027{,_supplement}.pdf` |
-| **DAC 2027** | `paper/dac2027/` | ACM `acmart` (`sigconf,review,anonymous`), **6 + 1 pages** (6 technical pages + 1 reference page) + separate 5-page supplement | `paper/dac2027/main.pdf`, `paper/dac2027/supplement.pdf` |
-| **ICML 2027** | `paper/icml2027/` | Official `icml2027.sty` + `icml2027.bst` (unmodified spacing), **8 pages** main body + `Impact Statement` + `References` + single-column Appendix A–D | `paper/icml2027/main.pdf` |
-
-To regenerate all tables, figures, macros, and compile every 2027 venue PDF with zero-overfull verification:
+### 4. Regenerate All Paper Tables, Macros, Figures, and PDFs
 ```bash
-bash scripts/finalize_paper.sh
+PYTHONPATH=. python3 scripts/aggregate_h27.py
+PYTHONPATH=. python3 scripts/protocol_study.py
+PYTHONPATH=. python3 scripts/h27_tables.py
+PYTHONPATH=. python3 scripts/c27_numbers.py
+PYTHONPATH=. python3 scripts/c27_figures.py
+PYTHONPATH=. python3 scripts/make_teaser_figure_2027.py
+PYTHONPATH=. python3 scripts/make_framework_figure.py
 ```
 
 ---
@@ -85,18 +74,23 @@ bash scripts/finalize_paper.sh
 ## Repository Structure
 
 ```text
-spectra/
-  agent/          Executable gm/Id DSL, subprocess sandbox, 4-channel causal diagnosis, knowledge cards, SPECTRA loop
-  sim/            Canonical SPICE parser, static ERC, SKY130 compiler, BSIM4 LUT API, ngspice/Xyce runners, testbenches
-  opt/            Intent-space trust-region CMA-ES, Optuna TPE, Bayesian & classical baselines
-  bench/          Parametric circuit templates, Pareto-frontier refinement, natural-language task renderer
-  baselines/      Direct codegen, generate-then-optimize, and external framework adapters
+spectra/          Core framework: gm/Id DSL, sandbox, 4-channel diagnosis, lazy corner exchange, optimizers, SPICE verifier
+  baselines/      Clean-room fixed-topology and end-to-end baseline implementations under shared condition-unit accounting
 data/
-  bench/          SPECTRA-Bench tasks (117), fixed-topology manifests (36 & 92 tasks), fault cases (166), cross-domain schemas
-  lut/            Pre-characterized SKY130 1.8 V BSIM4 lookup tables (5 corners x 3 temperatures)
-pdk/sky130/       Redistributable Apache-2.0 SkyWater SKY130 1.8 V BSIM4 FET, PNP, poly-resistor, and mismatch models
-results/          Verified evaluation summaries, paired statistical tests, multi-seed matrices, and cross-domain benchmarks
-scripts/          Experiment runners, statistical analyzers, macro/figure/table generators, and contract validators
-paper/            Shared sections/tables/figures + ICCAD 2027, DAC 2027, and ICML 2027 LaTeX packages
-docs/             Evaluation protocols, component attribution maps, and literature surveys
+  bench/          SPECTRA-Bench-H (59 post-freeze tasks), SPECTRA-Bench v1 (117 tasks), AnalogGym suite (31 tasks), Croissant 1.0
+  lut/            SKY130 1.8 V BSIM4 gm/Id lookup tables (regenerated via scripts/gen_lut.py)
+pdk/sky130/       Apache-2.0 SkyWater SKY130 1.8 V BSIM4 transistor, resistor, PNP, and Pelgrom mismatch models
+results/          Raw per-cell trajectories and aggregated statistical summaries across >6,500 evaluated cells
+scripts/          Benchmark runners, post-freeze generator, statistical aggregators, figure/table builders, supplementary packager
+paper/
+  icml2027/       ICML 2027 manuscript source (bilevel program synthesis & lazy scenario generation)
+  iccad2027/      ICCAD 2027 manuscript source (BSIM4 gm/Id compilation, fault diagnosis & multi-corner CAD sign-off)
+  neurips2027/    NeurIPS 2027 Evaluations & Datasets source (SPECTRA-Bench & locked condition-unit harness)
+  shared/         Data-generated LaTeX macros (c27_numbers.tex), tables, shared appendices, and vector figures
+  submission/     Compiled camera-ready/review PDFs and anonymized supplementary archive
+docs/             Evaluation protocol (EVALUATION_PROTOCOL.md), dataset datasheet (SPECTRA_BENCH_DATASHEET.md), submission guide
 ```
+
+## License
+
+Code and native `SPECTRA-Bench` specifications are released under the MIT License (`LICENSE`). Redistributed SkyWater SKY130 device models (`pdk/sky130/`) carry the Apache-2.0 License, and adapted `AnalogGym` / `AnalogGym-Opt` files (`data/external/`) retain their upstream BSD-3-Clause and MIT licenses.

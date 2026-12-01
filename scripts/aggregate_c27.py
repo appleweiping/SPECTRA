@@ -9,7 +9,7 @@ Definitions (all on the independent out-of-loop verifier record):
 * TT success: TT pass on every task; PVT success: 45-condition pass on robust tasks only.
 * violation: capped normalized violation from the verifier (0 = satisfied).
 Closure, TT and PVT intervals are 95% bootstrap intervals that resample templates (tasks sharing a template,
-and all seeds of a task, move together).  Paired tests (refine-logs/PREREGISTRATION.md): a task's score is its
+and all seeds of a task, move together).  Paired tests (docs/EVALUATION_PROTOCOL.md): a task's score is its
 rate over the seeds both rows have, computed as an exact fraction; two-sided Wilcoxon signed-rank test on the
 per-task differences (zero differences dropped, mid-ranks for ties, exact null over all sign flips), exact sign
 test on task wins/losses alongside, Holm within a family (WILCOXON / holm_family below).  Closure is tested on
@@ -197,16 +197,22 @@ def _mean(x):
 def summarize(exp, tasks, methods, seeds, model, ref, budgets=(25, 50, 100, 150, 200, 300, 450, 600), load=record):
     rows, cells = {}, {}
     src = {}
-    for spec in methods:                       # "method" or "method:EXP" (paired reference from another matrix)
+    for spec in methods:                       # "method", "method:EXP", or "method:NOM_EXP/ROB_EXP"
         name, _, other = spec.partition(":")
-        src[name] = other or exp
+        if "/" in other:
+            nom_exp, rob_exp = other.split("/", 1)
+            src[name] = (nom_exp or exp, rob_exp or exp)
+        else:
+            src[name] = (other or exp, other or exp)
     methods = list(src)
     for m in methods:
         mm = model
+        nom_exp, rob_exp = src[m]
         recs = {}
         for tid in tasks:
+            use_exp = rob_exp if tasks[tid].get("robust") else nom_exp
             for s in seeds:
-                r = load(src[m], m, mm, tid, s)
+                r = load(use_exp, m, mm, tid, s)
                 if r is not None:
                     recs[(tid, s)] = r
         cells[m] = recs
@@ -221,8 +227,9 @@ def summarize(exp, tasks, methods, seeds, model, ref, budgets=(25, 50, 100, 150,
         succ_sims = sorted(r.get("sims", 0) or 0 for k, r in recs.items() if clos[k])
         anytime = {b: (sum(1 for x in succ_sims if x <= b) / len(recs) if recs else None) for b in budgets}
         expected = len(tasks) * len(seeds)
+        src_label = nom_exp if nom_exp == rob_exp else f"{nom_exp}/{rob_exp}"
         rows[m] = {
-            "method": m, "source_exp": src[m], "cells": len(recs), "expected": expected,
+            "method": m, "source_exp": src_label, "cells": len(recs), "expected": expected,
             "complete": len(recs) == expected,
             "closure": _mean(list(clos.values())),
             "closure_ci": template_ci(tasks, task_rates(tasks, clos)),

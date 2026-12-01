@@ -25,8 +25,7 @@ A sizing point is a small text artefact produced by the template builder::
     ...
 
 and :func:`evaluate_external` turns it into decks derived from AnalogGym's
-``TB_Amplifier_ACDC.cir`` / ``TB_Amplifier_Tran.cir`` with the caveats of
-docs/refs/REPO_ANALYSIS.md section 1.6 fixed:
+``TB_Amplifier_ACDC.cir`` / ``TB_Amplifier_Tran.cir`` with standard ngspice-42 compatibility fixes:
 
 * one deck per (corner, temperature, supply) condition; the supply is the condition VDD and the
   input common mode keeps the deck's ``VCM_ratio`` = 0.25 (VCM = 0.25 * VDD);

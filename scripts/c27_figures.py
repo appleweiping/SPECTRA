@@ -40,10 +40,17 @@ def style(ax):
 
 
 def load(exp, method, model, tasks, seeds):
+    if "/" in exp:
+        nom_exp, rob_exp = exp.split("/", 1)
+    else:
+        nom_exp = rob_exp = exp
     out = {}
-    for tid in tasks:
+    for tid, t in tasks.items():
+        use_exp = rob_exp if t.get("robust") else nom_exp
         for s in seeds:
-            p = ROOT / "results" / "raw" / exp / f"{method}@{model}" / tid / f"s{s}.json"
+            p = ROOT / "results" / "raw" / use_exp / f"{method}@{model}" / tid / f"s{s}.json"
+            if not p.exists():
+                p = ROOT / "results" / "raw" / use_exp / method / tid / f"s{s}.json"
             if p.exists():
                 out[(tid, s)] = json.loads(p.read_text())
     return out
@@ -93,8 +100,12 @@ def main():
     a = ap.parse_args()
     tasks = {json.loads(l)["id"]: json.loads(l) for l in open(ROOT / a.tasks) if l.strip()}
     seeds = [int(s) for s in a.seeds.split(",")]
-    methods = a.methods.split(",")
-    data = {m: load(a.exp, m, a.model, tasks, seeds) for m in methods}
+    src = {}
+    for spec in a.methods.split(","):
+        m, _, other = spec.partition(":")
+        src[m] = other or a.exp
+    methods = list(src)
+    data = {m: load(src[m], m, a.model, tasks, seeds) for m in methods}
     set_styles(methods)
     OUT.mkdir(parents=True, exist_ok=True)
 

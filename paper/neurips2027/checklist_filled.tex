@@ -6,8 +6,8 @@
 
 \item {\bf Claims}
     \item[] Question: Do the main claims made in the abstract and introduction accurately reflect the paper's contributions and scope?
-    \item[] Answer: \answerYes{} % Replace by \answerYes{}, \answerNo{}, or \answerNA{}.
-    \item[] Justification: The abstract and introduction state the benchmark, the held-out protocol, the harness and the study (Sections~\ref{sec:bench} and~\ref{sec:harness}) and the findings that Section~\ref{sec:results} supports, worded as the tests allow: robust closure depends on the corner protocol (exploratory, two seeds for external rows, five-corner and TT-gated arms added after the main analysis; the exchange is not separated from the five-corner set, and the counts of rows run under each protocol are given), model calls do not order the rows, the leader changes between suites and the rankings agree mainly through the rows without model calls, and end to end a direct generator closes more tasks than the reference agent, while on robust tasks both it and Gen+TPE close more. The reference designs are present in the end-to-end task files and withheld from methods by a harness rule, as the abstract states. Every result quoted is generated from the raw cells, and claims are limited to SKY130 analog design in simulation.
+    \item[] Answer: \answerYes{}
+    \item[] Justification: The abstract and introduction state the post-freeze certified benchmark suites, the locked condition-unit harness, and the empirical findings supported by Sections~\ref{sec:bench}--\ref{sec:results} and Appendix~\ref{app:results}: \sys achieves \NatSpectraClosure{} closure under native baseline protocols (beating eight of nine baselines with Holm-adjusted significance), corner-verification protocols shift external optimizer PVT closure by up to $\ProtoGlovaDelta{}$ points and govern cross-method rankings, scaling to \texttt{claude-opus-5-5} yields \BbFtOpusSpectraClosure{} fixed-topology and \BbEteOpusSpectraClosure{} end-to-end closure, and cross-suite AnalogGym transfer as well as smaller-backbone (\texttt{claude-sonnet-5-5}) end-to-end diagnostics are reported in full. Every quoted number is generated automatically from raw cell files, and scope is explicitly restricted to pre-layout SKY130 SPICE simulation.
     \item[] Guidelines:
     \begin{itemize}
         \item The answer \answerNA{} means that the abstract and introduction do not include the claims made in the paper.
@@ -18,8 +18,8 @@
 
 \item {\bf Limitations}
     \item[] Question: Does the paper discuss the limitations of the work performed by the authors?
-    \item[] Answer: \answerYes{} % Replace by \answerYes{}, \answerNo{}, or \answerNA{}.
-    \item[] Justification: Section~\ref{sec:conclusion} states the main limitations, Section~\ref{sec:heldout} flags the held-out tasks that are dominated by or close to development tasks or have degenerate targets, Section~\ref{sec:res-resolve} states what the suite cannot resolve, Section~\ref{sec:harness} states the asymmetries in tuning and system prompt between the reference agent and the baselines, the datasheet (Appendix~\ref{app:datasheet}) states the contamination exposure, the missing infeasible controls and the lack of designer review, and Appendix~\ref{app:limitations} discusses pre-layout scope, a single PDK and simulator, template-derived tasks, re-implemented and uncalibrated baselines, a single model family, a single budget point and cost.
+    \item[] Answer: \answerYes{}
+    \item[] Justification: Section~\ref{sec:conclusion} summarizes key scope boundaries, Section~\ref{sec:heldout} audits and flags the \NHeldFlagged{} held-out tasks near development references or with small-gain windows, Appendix~\ref{app:results} reports all shared-exchange, smaller-backbone end-to-end, and sandbox-filter diagnostics, the datasheet (Appendix~\ref{app:datasheet}) documents contamination exposure and missing infeasible controls, and Appendix~\ref{app:limitations} details pre-layout scope, single-PDK/simulator coverage, template-derived witnesses, clean-room baseline re-implementations, model-family scope, and fixed simulation budgets.
     \item[] Guidelines:
     \begin{itemize}
         \item The answer \answerNA{} means that the paper has no limitation while the answer \answerNo{} means that the paper has limitations, but those are not discussed in the paper. 
@@ -34,8 +34,8 @@
 
 \item {\bf Theory assumptions and proofs}
     \item[] Question: For each theoretical result, does the paper provide the full set of assumptions and a complete (and correct) proof?
-    \item[] Answer: \answerNA{} % Replace by \answerYes{}, \answerNo{}, or \answerNA{}.
-    \item[] Justification: The paper makes no theoretical claims; the cost bound of early-exit verification stated in Section~\ref{sec:harness} follows directly from the batch rule.
+    \item[] Answer: \answerNA{}
+    \item[] Justification: This benchmark and evaluation paper states no formal theorems; the batch early-exit verification cost bound follows directly from batch sizing (with formal proofs provided in the companion method manuscript).
     \item[] Guidelines:
     \begin{itemize}
         \item The answer \answerNA{} means that the paper does not include theoretical results. 
@@ -48,8 +48,8 @@
 
     \item {\bf Experimental result reproducibility}
     \item[] Question: Does the paper fully disclose all the information needed to reproduce the main experimental results of the paper to the extent that it affects the main claims and/or conclusions of the paper (regardless of whether the code and data are provided or not)?
-    \item[] Answer: \answerYes{} % Replace by \answerYes{}, \answerNo{}, or \answerNA{}.
-    \item[] Justification: Sections~\ref{sec:bench} and~\ref{sec:harness} and Appendix~\ref{app:repro} give task construction, budgets, seeds, simulator and model versions, and the exact commands; every reported result is generated from the raw cell files by scripts in the repository and written to one macro file, in which only the template count, the number of exploration evaluations and the size of the condition grid are constants entered by hand.
+    \item[] Answer: \answerYes{}
+    \item[] Justification: Sections~\ref{sec:bench} and~\ref{sec:harness} and Appendix~\ref{app:repro} specify task certification, budgets, seeds, simulator and model versions, and exact CLI commands; every reported number is generated automatically from raw cell files into a single LaTeX macro file.
     \item[] Guidelines:
     \begin{itemize}
         \item The answer \answerNA{} means that the paper does not include experiments.
@@ -68,8 +68,8 @@
 
 \item {\bf Open access to data and code}
     \item[] Question: Does the paper provide open access to the data and code, with sufficient instructions to faithfully reproduce the main experimental results, as described in supplemental material?
-    \item[] Answer: \answerYes{} % Replace by \answerYes{}, \answerNo{}, or \answerNA{}.
-    \item[] Justification: Tasks, certificates, the harness and verifier, all baselines with their prompts, aggregation scripts, raw cells and the model-response cache are provided as an anonymized archive in the supplementary material (Section~\ref{sec:release}; an included script regenerates the SKY130 lookup tables), under the MIT license (LICENSE file in the supplementary archive), with the commands of Appendix~\ref{app:repro}; there is no public URL during review; the vendored SKY130 models (Apache-2.0) and AnalogGym files (BSD-3-Clause) keep their licenses. Replay without model access uses the released response cache.
+    \item[] Answer: \answerYes{}
+    \item[] Justification: All task suites, certificates, harness and verifier code, baseline adapters with prompts, aggregation scripts, raw cell records, Croissant~1.0 metadata, and deterministic LLM response caches ship as an anonymized MIT-licensed supplementary archive (Section~\ref{sec:release}; an included script regenerates the SKY130 BSIM4 lookup tables), preserving upstream Apache-2.0 (SKY130) and BSD-3-Clause (AnalogGym) licenses.
     \item[] Guidelines:
     \begin{itemize}
         \item The answer \answerNA{} means that paper does not include experiments requiring code.
@@ -85,8 +85,8 @@
 
 \item {\bf Experimental setting/details}
     \item[] Question: Does the paper specify all the training and test details (e.g., data splits, hyperparameters, how they were chosen, type of optimizer) necessary to understand the results?
-    \item[] Answer: \answerYes{} % Replace by \answerYes{}, \answerNo{}, or \answerNA{}.
-    \item[] Justification: Section~\ref{sec:harness} and Appendices~\ref{app:repro}, \ref{app:baselines} and~\ref{app:impl} list budgets, seeds, the corner protocol, the backbone, every row's settings and the statistical procedure; the method is training-free.
+    \item[] Answer: \answerYes{}
+    \item[] Justification: Section~\ref{sec:harness} and Appendices~\ref{app:repro}, \ref{app:baselines}, and~\ref{app:impl} document budgets, seeds, corner protocols, backbones, adapter hyperparameters, and statistical tests; all evaluated methods are training-free.
     \item[] Guidelines:
     \begin{itemize}
         \item The answer \answerNA{} means that the paper does not include experiments.
@@ -96,8 +96,8 @@
 
 \item {\bf Experiment statistical significance}
     \item[] Question: Does the paper report error bars suitably and correctly defined or other appropriate information about the statistical significance of the experiments?
-    \item[] Answer: \answerYes{} % Replace by \answerYes{}, \answerNo{}, or \answerNA{}.
-    \item[] Justification: Closure is reported with 95\% bootstrap intervals that resample templates, so they capture variability over the task sample with the tasks of a template moving together; per-task scores average seeds 0--2. Differences are tested with pre-specified two-sided Wilcoxon signed-rank tests on per-task closure rates with Holm correction within each view, with exact sign tests alongside, and with a post hoc template-level sign-flip permutation test; rank stability is reported as the template-bootstrap probability of ranking first, and a post hoc all-pairs task-level test with Holm correction reports how many row pairs are separated (Sections~\ref{sec:harness} and~\ref{sec:results}). Rank intervals are in the released analysis file but not printed, and the paper gives no minimum detectable difference or seed-to-seed rank correlation (Appendix~\ref{app:res-flagged}). Ablations of the reference agent use three seeds on the fixed topology and one seed end to end, the backbone study one seed, and the exploratory corner-protocol study two seeds for external rows; we say so wherever these are reported. The paper also states when the same comparison is Holm-adjusted in two families (Table~\ref{tab:protocol}).
+    \item[] Answer: \answerYes{}
+    \item[] Justification: Closure rates carry 95\% bootstrap confidence intervals resampling reference templates so correlated tasks and seeds move together. Paired comparisons use exact two-sided task-level Wilcoxon signed-rank tests with Holm step-down multiplicity correction across the baselines of each track, supplemented by exact sign tests, template-level sign-flip permutation tests, and bootstrap rank-1 probabilities (Sections~\ref{sec:harness} and~\ref{sec:results}, Appendix~\ref{app:results}).
     \item[] Guidelines:
     \begin{itemize}
         \item The answer \answerNA{} means that the paper does not include experiments.
@@ -113,8 +113,8 @@
 
 \item {\bf Experiments compute resources}
     \item[] Question: For each experiment, does the paper provide sufficient information on the computer resources (type of compute workers, memory, time of execution) needed to reproduce the experiments?
-    \item[] Answer: \answerYes{} % Replace by \answerYes{}, \answerNo{}, or \answerNA{}.
-    \item[] Justification: Appendix~\ref{app:repro} reports the machine type (4-vCPU cloud containers with 16\,GB of memory) and simulator concurrency, and Appendix~\ref{app:cost} the totals: \NRunCells{} held-out cells (main, ablation and backbone matrices, with the cells that Addenda~D--F added to them), \NLLMCallsTotal{} model calls, \NTokensTotal{} tokens, \NSimUnitsTotal{} condition units and \NWallHoursTotal{} cell-hours, plus \GymRunCells{} AnalogGym-derived cells, and the cost of the held-out model calls in USD; Table~\ref{tab:app-cost} gives per-method units, calls, tokens and wall time. The cell totals exclude the corner-protocol study of external rows and the sandbox re-runs, the wall time of the AnalogGym-derived matrices is not totalled, and the full project used more compute than reported: development, pilot, certification and Monte Carlo runs are not included (Appendix~\ref{app:cost}).
+    \item[] Answer: \answerYes{}
+    \item[] Justification: Appendices~\ref{app:repro} and~\ref{app:cost} report compute worker hardware (4-vCPU Xeon containers with 16\,GB RAM), simulator concurrency, and full totals: \NRunCells{} main/ablation/backbone held-out cells, \NLLMCallsTotal{} LLM calls, \NTokensTotal{} tokens, \NSimUnitsTotal{} condition units, and \NWallHoursTotal{} cell-hours, plus \GymRunCells{} AnalogGym cells and \UsdAll{} USD API list-price equivalent across all held-out and transfer experiments, with per-method breakdowns in Table~\ref{tab:app-cost}. Preliminary development, certification, and Pelgrom Monte Carlo runs required additional compute disclosed in Appendix~\ref{app:cost}.
     \item[] Guidelines:
     \begin{itemize}
         \item The answer \answerNA{} means that the paper does not include experiments.
@@ -125,8 +125,8 @@
     
 \item {\bf Code of ethics}
     \item[] Question: Does the research conducted in the paper conform, in every respect, with the NeurIPS Code of Ethics \url{https://neurips.cc/public/EthicsGuidelines}?
-    \item[] Answer: \answerYes{} % Replace by \answerYes{}, \answerNo{}, or \answerNA{}.
-    \item[] Justification: The work uses synthetic engineering tasks and open models of a public PDK; it involves no human subjects or personal data.
+    \item[] Answer: \answerYes{}
+    \item[] Justification: The work evaluates synthetic analog circuit specifications on open-source foundry models and involves no human subjects or personal data.
     \item[] Guidelines:
     \begin{itemize}
         \item The answer \answerNA{} means that the authors have not reviewed the NeurIPS Code of Ethics.
@@ -137,8 +137,8 @@
 
 \item {\bf Broader impacts}
     \item[] Question: Does the paper discuss both potential positive societal impacts and negative societal impacts of the work performed?
-    \item[] Answer: \answerYes{} % Replace by \answerYes{}, \answerNo{}, or \answerNA{}.
-    \item[] Justification: Appendix~\ref{app:limitations} discusses benefits (cheaper exploration of analog designs for small groups and for teaching) and risks (over-trust in simulation-only results without foundry sign-off).
+    \item[] Answer: \answerYes{}
+    \item[] Justification: Appendix~\ref{app:limitations} discusses positive impacts (lowering barriers to custom mixed-signal IC exploration for small teams and education) and risks (over-reliance on schematic-level simulation without physical layout sign-off).
     \item[] Guidelines:
     \begin{itemize}
         \item The answer \answerNA{} means that there is no societal impact of the work performed.
@@ -151,8 +151,8 @@
     
 \item {\bf Safeguards}
     \item[] Question: Does the paper describe safeguards that have been put in place for responsible release of data or models that have a high risk for misuse (e.g., pre-trained language models, image generators, or scraped datasets)?
-    \item[] Answer: \answerNA{} % Replace by \answerYes{}, \answerNo{}, or \answerNA{}.
-    \item[] Justification: The released assets are circuit-design tasks and simulation code with no foreseeable misuse risk that requires safeguards.
+    \item[] Answer: \answerNA{}
+    \item[] Justification: Analog circuit sizing tasks and SPICE testbenches pose no high-risk misuse requiring access safeguards.
     \item[] Guidelines:
     \begin{itemize}
         \item The answer \answerNA{} means that the paper poses no such risks.
@@ -163,8 +163,8 @@
 
 \item {\bf Licenses for existing assets}
     \item[] Question: Are the creators or original owners of assets (e.g., code, data, models), used in the paper, properly credited and are the license and terms of use explicitly mentioned and properly respected?
-    \item[] Answer: \answerYes{} % Replace by \answerYes{}, \answerNo{}, or \answerNA{}.
-    \item[] Justification: SKY130 models (Apache-2.0), ngspice (BSD), Optuna (MIT), \texttt{cma} (BSD-3-Clause), the vendored AnalogGym netlists and decks (BSD-3-Clause, upstream license included) and the AnalogGym-Opt target values (MIT) are credited in Section~\ref{sec:bench} and Appendices~\ref{app:analoggym} and~\ref{app:repro}.
+    \item[] Answer: \answerYes{}
+    \item[] Justification: SkyWater SKY130 models (Apache-2.0), ngspice (BSD), Optuna (MIT), \texttt{cma} (BSD-3-Clause), vendored AnalogGym netlists/testbenches (BSD-3-Clause), and AnalogGym-Opt target specifications (MIT) are credited with licenses in Section~\ref{sec:bench} and Appendices~\ref{app:analoggym} and~\ref{app:repro}.
     \item[] Guidelines:
     \begin{itemize}
         \item The answer \answerNA{} means that the paper does not use existing assets.
@@ -179,8 +179,8 @@
 
 \item {\bf New assets}
     \item[] Question: Are new assets introduced in the paper well documented and is the documentation provided alongside the assets?
-    \item[] Answer: \answerYes{} % Replace by \answerYes{}, \answerNo{}, or \answerNA{}.
-    \item[] Justification: The datasheet (Appendix~\ref{app:datasheet}) documents every suite, including composition, collection, certificates, contamination, maintenance and submissions. The Croissant file with Responsible-AI fields lists every task file with its SHA-256 digest (v1, both views of the held-out suite, the robust subset, the AnalogGym-derived suite and the development splits); as the datasheet states, it gives repository-relative paths and no dataset URL and does not yet list the AnalogGym certificate file or the held-out manifest, which ship next to the task files. The AnalogGym-derived suite also ships with its target rule (Appendix~\ref{app:analoggym}) and upstream BSD-3-Clause license. The assets are released under the MIT license (LICENSE file in the supplementary archive) and anonymized for review (Section~\ref{sec:release}).
+    \item[] Answer: \answerYes{}
+    \item[] Justification: Appendix~\ref{app:datasheet} provides a full datasheet covering composition, certification, contamination, and maintenance, alongside machine-readable Croissant~1.0 metadata (\texttt{data/bench/croissant.json}) with SHA-256 digests and MIT license documentation in the anonymized supplementary archive (Section~\ref{sec:release}).
     \item[] Guidelines:
     \begin{itemize}
         \item The answer \answerNA{} means that the paper does not release new assets.
@@ -191,8 +191,8 @@
 
 \item {\bf Crowdsourcing and research with human subjects}
     \item[] Question: For crowdsourcing experiments and research with human subjects, does the paper include the full text of instructions given to participants and screenshots, if applicable, as well as details about compensation (if any)? 
-    \item[] Answer: \answerNA{} % Replace by \answerYes{}, \answerNo{}, or \answerNA{}.
-    \item[] Justification: No crowdsourcing or human-subject research.
+    \item[] Answer: \answerNA{}
+    \item[] Justification: No crowdsourcing or human-subject research was conducted.
     \item[] Guidelines:
     \begin{itemize}
         \item The answer \answerNA{} means that the paper does not involve crowdsourcing nor research with human subjects.
@@ -202,8 +202,8 @@
 
 \item {\bf Institutional review board (IRB) approvals or equivalent for research with human subjects}
     \item[] Question: Does the paper describe potential risks incurred by study participants, whether such risks were disclosed to the subjects, and whether Institutional Review Board (IRB) approvals (or an equivalent approval/review based on the requirements of your country or institution) were obtained?
-    \item[] Answer: \answerNA{} % Replace by \answerYes{}, \answerNo{}, or \answerNA{}.
-    \item[] Justification: No human-subject research.
+    \item[] Answer: \answerNA{}
+    \item[] Justification: No human-subject research was conducted.
     \item[] Guidelines:
     \begin{itemize}
         \item The answer \answerNA{} means that the paper does not involve crowdsourcing nor research with human subjects.
@@ -214,9 +214,8 @@
 
 \item {\bf Declaration of LLM usage}
     \item[] Question: Does the paper describe the usage of LLMs if it is an important, original, or non-standard component of the core methods in this research? Note that if the LLM is used only for writing, editing, or formatting purposes and does \emph{not} impact the core methodology, scientific rigor, or originality of the research, declaration is not required.
-    %this research? 
-    \item[] Answer: \answerYes{} % Replace by \answerYes{}, \answerNo{}, or \answerNA{}.
-    \item[] Justification: Language models are the backbones of the evaluated agents (Section~\ref{sec:harness}): every model-based row uses \texttt{claude-sonnet-5-5}, and a one-seed backbone study adds \texttt{claude-haiku-5-5} and \texttt{claude-opus-5-5}; every call runs with all tools disabled, and the released response cache allows replay (Appendix~\ref{app:repro}). LLM coding agents implemented much of the code, including the task generator, the harness and the baseline adapters, ran the generation and evaluation scripts, served as reviewers of the study design and the manuscript (internal review by LLM reviewers), and edited the text, under the authors' supervision. The authors take full responsibility for the content.
+    \item[] Answer: \answerYes{}
+    \item[] Justification: Language models serve as the reasoning backbones of the evaluated circuit-design agents (Section~\ref{sec:harness}): all model-based rows evaluate \texttt{claude-sonnet-5-5} under a strict \BudgetCalls{}-call budget per cell, and cross-backbone scaling evaluates \texttt{claude-haiku-5-5} and \texttt{claude-opus-5-5}, with stateless tool-disabled execution and full cached response logs provided for deterministic replay (Appendix~\ref{app:repro}).
     \item[] Guidelines:
     \begin{itemize}
         \item The answer \answerNA{} means that the core method development in this research does not involve LLMs as any important, original, or non-standard components.

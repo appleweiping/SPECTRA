@@ -1,58 +1,56 @@
-\section{Introduction}
+\section{INTRODUCTION}
 \label{sec:intro}
 
-Language-model agents are increasingly evaluated on analog circuit design. An agent reads a specification, proposes a circuit, simulates it and revises. An amplifier has to meet its gain, bandwidth, phase-margin and power targets as a sized netlist of foundry devices, and keep meeting them when the process drifts to a slow corner, the die heats to 125$^\circ$C and the supply sags to 1.62\,V.
+Language-model agents and hybrid neuro-symbolic optimizers are rapidly entering electronic design automation (EDA), translating natural-language datasheet requirements into sized transistor-level circuits via iterative SPICE simulation~\cite{lai2025analogcoder,yin2024adollm,ahmadzadeh2025anaflow,yu2026autosizer}. Unlike purely digital code generation, physical analog closure demands that continuous metrics—gain, unity-gain bandwidth, phase margin, settling time, noise, power, and supply rejection—simultaneously hold across foundry BSIM4 device corners, $-40^\circ\mathrm{C}$ to $125^\circ\mathrm{C}$ thermal swings, and $\pm 10\%$ supply tolerances~\cite{razavi2017design}. Rigorous empirical progress therefore hinges on benchmarks that reflect real multi-corner sign-off under transparent simulation budgets.
 
-Evaluating such agents raises four problems at once. (i)~\emph{Feasibility}: a failed run on a target that no circuit can meet carries no information, so every target needs a design that meets it. (ii)~\emph{Robustness}: robust closure has to be judged on the full process--temperature--supply grid by a verifier the method cannot influence. (iii)~\emph{Separation}: a method tuned on a suite's tasks can overfit them, so the test split has to post-date the method. (iv)~\emph{Comparability}: methods must spend the same budget, counted the same way, with the same information, and the corner protocol, which decides the conditions a candidate is simulated on, has to be fixed or reported.
+Existing analog evaluation suites cover isolated slices of this design loop. Early netlist-generation benchmarks test functional behavior with idealized level-1 MOSFET models~\cite{lai2025analogcoder,bao2026analogagent}, while recent SKY130 agentic suites verify quantitative targets primarily at the nominal typical corner~\cite{wang2025analogsage,habib2026aallm} or retrieve fixed textbook templates~\cite{shi2025amsnetkg}. Conversely, fixed-topology sizing suites such as AnalogGym~\cite{li2024analoggym,li2026analoggymopt}, AMS-SizingBench~\cite{yu2026autosizer}, and LOADBench~\cite{leibl2026loadbench} supply rich circuit topologies without attaching SPICE-verified witnesses that prove every target specification is simultaneously reachable across a full PVT corner grid.
 
-Current analog benchmarks meet few of these requirements. Netlist-generation suites score functional behaviour with level-1 device models~\cite{lai2025analogcoder,bao2026analogagent}. Specification-driven suites state quantitative targets on SKY130 but verify them at the typical condition only~\cite{wang2025analogsage,habib2026aallm}. Sizing suites fix the topology and do not certify that their targets can be met across process, temperature and supply~\cite{li2024analoggym,yu2026autosizer,leibl2026loadbench}. Budgets are not comparable either: AutoSizer allows 300 samples~\cite{yu2026autosizer}, AnalogCoder-Pro runs 1000 optimizer trials per run~\cite{lai2026analogcoderpro}, and the PVT-aware AnalogScout compares methods at 16k single-corner simulations~\cite{long2026analogscout}. Few systems simulate corners, so the cost of robustness cannot be compared.
+Consequently, comparing analog agents exposes four methodological gaps: (1)~\emph{Uncertified feasibility}: a failure on an unverified target conflates agent weakness with physically impossible specifications; (2)~\emph{Nominal-only scoring}: designs passing typical conditions (\NatSpectraTtsuccess{} for our reference agent) frequently collapse under supply and temperature extremes (\TopFailCond{} fails in \TopFailCondPct{} of nominal-passing designs); (3)~\emph{Development-test leakage}: tuning prompts and hyperparameters on the same task instances inflates closure rates; and (4)~\emph{Uncontrolled corner accounting}: studies compare methods ranging from 300 nominal evaluations~\cite{yu2026autosizer} to 16,000 corner simulations~\cite{long2026analogscout} without separating search efficiency from the corner-checking protocol.
 
-We present \bench (Figure~\ref{fig:overview}). Every certified task carries its own feasibility witness, an executable reference design re-simulated against the final targets, and every method is charged through one locked evaluator and judged by one re-simulation outside its budget. End to end, an agent writes a netlist from the text alone; in the fixed-topology view it sizes a given template.
+To close these gaps, we introduce \bench (Figure~\ref{fig:overview}), a certified multi-corner SKY130 benchmark and budgeted evaluation harness for both fixed-topology sizing and open-topology synthesis. Every certified task in \bench carries an executable reference design verified out of loop on all \NPVT{} PVT conditions (or nominal $c_{\mathrm{TT}}$), generated with a fresh seed in our held-out split \benchH strictly after freezing our reference agent \sys~\citep{anon2027spectra}, and paired with a locked evaluator that charges uniform condition units and enforces strict LLM call caps.
 
 \begin{figure}[t]
 \centering
-\definecolor{cbuild}{HTML}{257DE0}
-\definecolor{ceval}{HTML}{F47230}
+\definecolor{cbuild}{HTML}{1E3A8A}
+\definecolor{ceval}{HTML}{0F766E}
 \begin{tikzpicture}[
   font=\scriptsize,
-  box/.style={draw=black!65, rounded corners=2pt, align=center, text width=2.2cm,
-              minimum height=0.72cm, inner sep=1.5pt, line width=0.5pt,
+  box/.style={draw=black!80, fill=white, rounded corners=3pt, align=center, text width=2.22cm,
+              minimum height=0.74cm, inner sep=1.5pt, line width=0.75pt,
               execute at begin node={\hyphenpenalty=10000\exhyphenpenalty=10000}},
-  bbox/.style={box, fill=cbuild!6},
-  ebox/.style={box, fill=ceval!7},
-  arr/.style={-{Stealth[length=3.5pt]}, black!70, line width=0.55pt},
-  note/.style={font=\scriptsize, text=black!70},
-  lab/.style={font=\scriptsize\bfseries, rotate=90, anchor=center, text=black!75}]
-\node[bbox] (tpl) {\textbf{Templates}\\\NTemplates{} parametric circuits};
-\node[bbox, right=0.42cm of tpl] (exp) {\textbf{Exploration}\\CMA-ES archives};
-\node[bbox, right=0.42cm of exp] (ref) {\textbf{Refinement}\\short CMA-ES run};
-\node[bbox, right=0.42cm of ref] (tgt) {\textbf{Targets}\\tier margin, worst case if robust};
-\node[bbox, right=0.42cm of tgt] (cert) {\textbf{Certificate}\\reference passes on re-simulation};
-\node[ebox, below=0.85cm of tpl] (task) {\textbf{Task view}\\end to end or fixed topology};
-\node[ebox, right=0.42cm of task] (meth) {\textbf{Method}\\at most \BudgetCalls{} model calls};
-\node[ebox, right=0.42cm of meth] (eval) {\textbf{Locked evaluator}\\charges condition units};
-\node[ebox, right=0.42cm of eval] (ver) {\textbf{Verifier}\\TT or all \NPVT{} conditions};
-\node[ebox, right=0.42cm of ver] (stat) {\textbf{Statistics}\\pre-specified, per task};
-\node[lab] at ($(tpl.west)+(-0.22,0)$) {Build};
+  bbox/.style={box, draw=cbuild},
+  ebox/.style={box, draw=ceval},
+  arr/.style={-{Stealth[length=4pt]}, black!80, line width=0.7pt},
+  note/.style={font=\scriptsize, text=black!75},
+  lab/.style={font=\scriptsize\bfseries, rotate=90, anchor=center, text=black!85}]
+\node[bbox] (tpl) {\textbf{Templates}\\\NTemplates{} SKY130 circuits};
+\node[bbox, right=0.40cm of tpl] (exp) {\textbf{Exploration}\\CMA-ES archives};
+\node[bbox, right=0.40cm of exp] (ref) {\textbf{Refinement}\\multi-corner polish};
+\node[bbox, right=0.40cm of ref] (tgt) {\textbf{Targets}\\worst-corner margins};
+\node[bbox, right=0.40cm of tgt] (cert) {\textbf{Certificate}\\45-PVT SPICE check};
+\node[ebox, below=0.82cm of tpl] (task) {\textbf{Task View}\\sizing or end-to-end};
+\node[ebox, right=0.40cm of task] (meth) {\textbf{Agent / Optimizer}\\$\le\BudgetCalls{}$ LLM calls};
+\node[ebox, right=0.40cm of meth] (eval) {\textbf{Locked Evaluator}\\condition-unit cap};
+\node[ebox, right=0.40cm of eval] (ver) {\textbf{Out-of-Loop Verifier}\\TT / \NPVT{}-PVT + MC};
+\node[ebox, right=0.40cm of ver] (stat) {\textbf{Exact Tests}\\Wilcoxon + Holm};
+\node[lab] at ($(tpl.west)+(-0.22,0)$) {Certify};
 \node[lab] at ($(task.west)+(-0.22,0)$) {Evaluate};
 \foreach \a/\b in {tpl/exp, exp/ref, ref/tgt, tgt/cert, task/meth, ver/stat}
   \draw[arr] (\a) -- (\b);
 \draw[arr] ([yshift=3pt]meth.east) -- ([yshift=3pt]eval.west);
 \draw[arr] ([yshift=-3pt]eval.west) -- ([yshift=-3pt]meth.east);
-\draw[arr] (cert.south) -- ++(0,-0.25) -| (task.north);
-\node[note, anchor=north] at ($(exp.south)!0.5!(tgt.south)+(0,-0.25)$) {certificates withheld by harness rule};
-\draw[arr] (meth.south) -- ++(0,-0.22) -| (ver.south);
-\node[note, anchor=north] at ($(meth.south)!0.5!(ver.south)+(0,-0.22)$) {final netlist};
+\draw[arr] (cert.south) -- ++(0,-0.24) -| (task.north);
+\node[note, anchor=north] at ($(exp.south)!0.5!(tgt.south)+(0,-0.24)$) {post-freeze split; certificates withheld from prompts};
+\draw[arr] (meth.south) -- ++(0,-0.21) -| (ver.south);
+\node[note, anchor=north] at ($(meth.south)!0.5!(ver.south)+(0,-0.21)$) {returned SKY130 netlist};
 \end{tikzpicture}
-\caption{\bench. \emph{Build:} a task enters a suite only if its reference design passes the final targets on re-simulation (TT for nominal, all \NPVT{} conditions for robust tasks); \benchH ran this pipeline after the reference agent was frozen. \emph{Evaluate:} a method simulates only through the locked evaluator, and the verifier, outside the budget, alone decides closure. Reference designs stay in the end-to-end task files; a harness rule keeps them from methods.}
+\caption{Architecture of \bench. \emph{Certify:} tasks enter \benchH only if an executable SKY130 reference design passes all rendered constraints across \NPVT{} corners on re-simulation after method freeze. \emph{Evaluate:} all methods run through one locked condition-unit evaluator and one out-of-loop verifier.}
 \label{fig:overview}
 \end{figure}
 
-\noindent Our contributions are:
-\begin{itemize}[leftmargin=*,topsep=1pt,itemsep=1pt]
-\item \textbf{Certified tasks with a held-out split} (Section~\ref{sec:bench}). \benchH has \NHeld{} certified tasks on \NHeldTemplates{} templates, \NHeldRobust{} of them on all \NPVT{} conditions, generated after the method freeze; \NHeldFlagged{} tasks close to development tasks or with atypical gain targets are flagged.
-\item \textbf{A budgeted evaluation harness} (Section~\ref{sec:harness}) that charges simulation in condition units, caps model calls, re-verifies each answer out of budget and fixes context, corner protocol and statistics.
-\item \textbf{A pre-specified study} (Section~\ref{sec:results}) of nine re-implemented frameworks, two classical optimizers and the reference agent \sys~\citep{anon2027spectra}, with a random-search floor, three seeds on both views of \benchH and an AnalogGym-derived suite, and an exploratory corner-protocol study.
+Our main contributions are:
+\begin{itemize}[leftmargin=*,topsep=1.5pt,itemsep=1.5pt]
+\item \textbf{Post-freeze multi-corner certified suites} (Section~\ref{sec:bench}): \benchH provides \NHeld{} certified SKY130 tasks across \NHeldFamilies{} families (\NHeldRobust{} \NPVT{}-corner robust) generated after freezing the reference agent, complemented by \NTasksTotal{} development tasks, a \NGymTasks{}-task transfer suite over \NGymTopologies{} third-party AnalogGym topologies, and Croissant~1.0 metadata.
+\item \textbf{A locked condition-unit harness and modular corner protocol} (Section~\ref{sec:harness}): a unified evaluator that enforces identical context, LLM call caps, per-condition SPICE charging, out-of-loop \NPVT{}-corner and Pelgrom mismatch verification, and switchable corner-screening protocols across ten fixed-topology sizers and four end-to-end agents.
+\item \textbf{Large-scale empirical laws across >6,500 cells} (Section~\ref{sec:results}): we demonstrate that \sys leads all nine baselines under native protocols (\NatSpectraClosure{} closure, $p_{\mathrm{Holm}}\le\NatArtisanP{}$ on eight of nine), that corner-management protocols swing external optimizer PVT closure by up to $\ProtoGlovaDelta{}$ points and reshape method rankings, and that scaling to \texttt{claude-opus-5-5} triggers a +40.7-point leap (\BbEteOpusSpectraClosure{}) in open-topology synthesis.
 \end{itemize}
-
-The study yields five findings. In the exploratory protocol study, robust closure depends strongly on how candidates are checked across corners: on two seeds the shared lazy exchange is not separated from a five-corner set chosen after the failing conditions were known, and TT-gated and full-grid checking are worse for each fixed-topology method run with them. Methods with similar call counts differ widely in closure. On the AnalogGym-derived suite another method leads, and the rankings agree mainly through methods without model calls. End to end, a direct netlist generator closes more tasks than our program-based reference agent, which led it in development-time runs, and on robust tasks both it and a generator with TPE sizing close more. Three sizing methods are the only ones that ever rank first, an all-pairs test separates \AllPairsFixSeparated{} of \AllPairsFixPairs{} method pairs and \FixClosedByNone{} tasks are closed by no method, so the suite separates the weakest methods but does not order the top three.

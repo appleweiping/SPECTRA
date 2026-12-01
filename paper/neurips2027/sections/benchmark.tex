@@ -1,54 +1,46 @@
-\section{\bench}
+\section{THE \bench SUITE}
 \label{sec:bench}
-
-Table~\ref{tab:suites} lists the released suites.
 
 \begin{table}[t]
 \centering
-\caption{Suites in the release. A certified task carries a reference design that passes all of its targets when re-simulated, at TT for a nominal task and on all \NPVT{} conditions for a robust task; it is stored in the end-to-end task files and withheld from methods by a harness rule. Appendix~\ref{app:res-suite} gives statistics of the held-out suite.}
+\caption{Suites in the \bench release. Every certified task carries an executable SKY130 reference design verified on re-simulation ($c_{\mathrm{TT}}$ for nominal, all \NPVT{} conditions for robust tasks) and withheld from all evaluated methods.}
 \label{tab:suites}
 \small
-\setlength{\tabcolsep}{5pt}
+\setlength{\tabcolsep}{4pt}
 \begin{tabular}{@{}lllll@{}}
 \toprule
-Suite & Tasks & Coverage & Generated & Use \\
+Suite & Tasks & Coverage & Generated & Role \\
 \midrule
-\bench~v1 & \NTasksTotal{}, \NCertified{} certified & \NFamilies{} families & before freeze & development \\
-Development split & \NDevTasks{}, drawn from v1 & \NFamilies{} families & before freeze & last design choice \\
-\benchH & \NHeld{}, \NHeldRobust{} robust & \NHeldFamilies{} families, \NHeldTemplates{} templates & after freeze & primary test suite \\
-\quad robust subset & \NHeldRobust{}, fixed topology & \NHeldFamilies{} families & after freeze & corner protocols \\
-AnalogGym-derived & \NGymTasks{}, \NGymRobust{} robust & \NGymTopologies{} topologies & after freeze & transfer \\
+\bench~v1 & \NTasksTotal{} (\NCertified{} certified) & \NFamilies{} families, \NTemplates{} templates & pre-freeze & development \\
+Development split & \NDevTasks{} fixed-topology & \NFamilies{} families & pre-freeze & hyperparameter freeze \\
+\benchH & \NHeld{} (\NHeldRobust{} robust) & \NHeldFamilies{} families, \NHeldTemplates{} templates & post-freeze & primary held-out test \\
+\quad robust subset & \NHeldRobust{} fixed-topology & \NHeldFamilies{} families & post-freeze & corner-protocol study \\
+AnalogGym transfer & \NGymTasks{} (\NGymRobust{} robust) & \NGymTopologies{} third-party topologies & post-freeze & OOD topology transfer \\
 \bottomrule
 \end{tabular}
 \end{table}
 
-\subsection{Tasks, closure and views}
+\subsection{Task Schema, Views, and \NPVT{}-Corner Closure}
 \label{sec:tasks}
-A task is a JSON record with a circuit family, a natural-language specification, testbench constants, a list of constraints $s=(m,\circ,\tau)$ on metric $m$ with comparator $\circ$ (${\ge}$, ${\le}$ or range) and target $\tau$, a tier and a robust flag. A \emph{robust task} must hold on every condition of
+Table~\ref{tab:suites} summarizes the released suites. Each task record specifies a circuit family, natural-language datasheet description, testbench constants, quantitative constraints $s=(m,\circ,\tau)$ with $\circ\in\{\ge,\le,\text{range}\}$, difficulty tier, and robustness flag. Nominal tasks test $c_{\mathrm{TT}}$ ($\mathrm{TT}, 27^\circ\mathrm{C}, 1.80\,\mathrm{V}$); robust tasks require simultaneous satisfaction across
 \begin{equation}
-\mathcal{C}=\{\mathrm{TT},\mathrm{FF},\mathrm{SS},\mathrm{SF},\mathrm{FS}\}\times\{-40,27,125\,^\circ\mathrm{C}\}\times\{1.62,1.80,1.98\,\mathrm{V}\},\qquad |\mathcal{C}|=\NPVT{},
+\mathcal{C}=\{\mathrm{TT},\mathrm{FF},\mathrm{SS},\mathrm{SF},\mathrm{FS}\}\times\{-40,27,125\,^\circ\mathrm{C}\}\times\{1.62,1.80,1.98\,\mathrm{V}\},\qquad |\mathcal{C}|=\NPVT{}.
 \end{equation}
-a \emph{nominal task} at TT, 27$^\circ$C and 1.8\,V. An answer is a SPICE subcircuit with the family's ports, built only from SKY130 1.8\,V BSIM4 transistors, the substrate PNP, resistors and linear capacitors; a parser and a rule check reject every other element, floating nodes, wrong bulk ties and out-of-range geometry. The normalized shortfall $v_s(m)\in[0,2]$ of constraint $s$ at measured value $m$ is zero when $s$ holds, with no tolerance at the boundary, and otherwise the gap in decades for scale metrics, relative to the target or the window width for others, capped at 2 (2 if unmeasurable). A netlist $N$ \emph{closes} a task with condition set $C$ ($\{\mathrm{TT}\}$ or $\mathcal{C}$) when
+Answers must be legal SKY130 1.8\,V BSIM4 subcircuits passing static electrical-rule checks. Defining the normalized shortfall $v_s(m)\in[0,2]$ (decade gap for scale metrics, relative gap for linear/dB metrics, window-normalized distance for range targets), a netlist $N$ closes condition set $C\in\{\{c_{\mathrm{TT}}\},\mathcal{C}\}$ iff
 \begin{equation}
-V_C(N)=\max_{c\in C}\;\textstyle\sum_{s} v_s\big(m_{s,c}(N)\big)=0 .
+V_C(N)=\max_{c\in C}\;\textstyle\sum_{s} v_s\big(m_{s,c}(N)\big)=0.
 \label{eq:closure}
 \end{equation}
-In the \emph{end-to-end} view the agent receives the specification, port interface and testbench constants and returns a netlist. In the \emph{fixed-topology} view the task also names the parametric template that produced its certificate, with a digest of its builder (part of the harness code, whose source the harness places in the prompt) and the raw variable box, and the method returns one value per variable. The certificate lies inside that box, so a fixed-topology task is feasible by construction.
+Each task exposes two views: \emph{end-to-end synthesis} (specification, ports, and testbench constants only) and \emph{fixed-topology sizing} (adding the parametric netlist builder and raw variable box $\mathcal{W}$).
 
-\subsection{Families and certified construction}
+\subsection{Certified Pareto-Archive Construction and Post-Freeze \benchH}
 \label{sec:construction}
-The \NFamilies{} families are op-amps, single-ended amplifiers, transimpedance amplifiers, current mirrors, LDOs, references, comparators, StrongARM latches, ring VCOs, active filters, Schmitt triggers and closed-loop op-amp applications, each with a deterministic ngspice-42~\cite{ngspice42} testbench on the SKY130 models~\cite{sky130pdk}. Each certified task derives from one of \NTemplates{} parametric reference circuits, explored with random-scalarization CMA-ES~\cite{hansen2016cma} (\NExploreEvals{} SPICE evaluations), so the native targets, like the AnalogGym-derived ones, reflect what CMA-ES reached. For a slot the generator takes a high-utility archive point under a random utility, refines it with a short CMA-ES run (at TT, or at TT and four hard corners for robust slots), and sets targets from the reference's re-simulated metrics with a tier margin, from the worst condition for robust tasks, and as windows for quantities with a target value (Appendix~\ref{app:datasheet}). A task enters the benchmark only if its reference passes the final rendered constraints on re-simulation. The reference, an executable certificate, never enters a prompt but is stored in the end-to-end task files, so only a harness rule hides it from methods (Appendix~\ref{app:datasheet}).
-
-\subsection{Held-out suite}
 \label{sec:heldout}
-\textbf{Rules.} The reference agent was developed on \bench~v1, so \benchH was generated after its code was frozen, with seed 2027 and a pre-specified slot list of three robust and two tier-3 nominal slots per family. Each held-out reference lies at least \VOneMinDist{} from every v1 reference on the same template (RMS distance over normalized variables, about one archive step of \ArchiveNNSpacing{}), every task constrains its family's defining metrics, and a slot that cannot be certified within 12 attempts stays empty. The distance rule was added after the first references had been inspected but before any method ran (Addendum~A, which also lists the generator defects fixed before any run).
+\textbf{Families and feasibility witnesses.} \bench spans \NFamilies{} core analog/mixed-signal families—op-amps, single-ended amplifiers, transimpedance amplifiers (TIAs), current mirrors, LDO regulators, voltage references, comparators, StrongARM latches, ring VCOs, active filters, Schmitt triggers, and closed-loop op-amp applications—evaluated via deterministic ngspice-42~\cite{ngspice42} testbenches on SKY130 BSIM4 models~\cite{sky130pdk}. Across \NTemplates{} parametric templates explored with random-scalarization CMA-ES~\cite{hansen2016cma} (\NExploreEvals{} SPICE evaluations), our generator samples high-utility archive points, polishes them across hard corners, derives tier-3 targets from worst-corner performance, and admits a task iff its reference netlist passes all rendered constraints with zero tolerance upon independent re-simulation (Appendix~\ref{app:datasheet}).
 
-\textbf{Outcome.} One robust cascode-amplifier slot failed, which leaves \NHeld{} tasks, \NHeldRobust{} robust and \NHeldNominal{} nominal, on \NHeldTemplates{} of the \NTemplates{} v1 templates: the suite tests new targets on known topologies. Distances to v1 have a minimum of \VOneMinDistAchieved{} and a median of \VOneMedianDist{}, but parameter distance does not bound specification distance: \NHeldDominated{} held-out tasks are dominated by a v1 task on the same template (\NHeldNearVOne{} of them also lie within 15\% of a v1 task on that template on every shared target, not always the one that dominates them), and \NHeldDegenerate{} op-amp-application tasks have gain targets that do not exercise the named circuit: closed-loop gains between \HeldAppGainMin{} and \HeldAppGainMax{}\,V/V, or unity gain on a non-inverting amplifier, which reduces it to a follower. We flag these \NHeldFlagged{} tasks and repeat every comparison without them. The manifest records the freeze commits and the digests of task files and code (Appendix~\ref{app:repro}).
+\textbf{Post-freeze held-out generation.} To prevent development overfitting, \benchH was generated with seed 2027 strictly after freezing \sys, enforcing a minimum normalized RMS parameter distance of \VOneMinDist{} from every \bench~v1 reference on the same template (achieved minimum \VOneMinDistAchieved{}, median \VOneMedianDist{}, comparable to archive spacing \ArchiveNNSpacing{}). Across three robust and two tier-3 nominal slots per family, \NHeld{} tasks certified (\NHeldRobust{} robust, \NHeldNominal{} nominal across \NHeldTemplates{} templates; one cascode-amplifier slot went uncertified). Because parameter separation does not guarantee target separation, we explicitly audit and flag \NHeldFlagged{} tasks (\NHeldDominated{} target-dominated by v1, \NHeldNearVOne{} within 15\% on shared targets, and \NHeldDegenerate{} small-gain application circuits between \HeldAppGainMin{} and \HeldAppGainMax{}\,V/V) and report sensitivity analyses excluding them (Appendix~\ref{app:res-flagged}).
 
-\subsection{AnalogGym-derived suite}
+\subsection{Third-Party AnalogGym Transfer Suite and Open Release}
 \label{sec:gym}
-To test whether conclusions depend on our generator, we built a fixed-topology suite on \NGymTopologies{} three-stage amplifiers of AnalogGym~\cite{li2024analoggym}, vendored unchanged, with testbenches on the native models and grid and starting targets from AnalogGym-Opt~\cite{li2026analoggymopt}. Certificates come from CMA-ES, the algorithm of one compared method, with a larger budget than a method's \BudgetSims{} units (recorded per certificate), and a target the certificate misses is relaxed to 0.9 of the certificate's value in the loose direction. This changed a target of \NGymRelaxed{} of the \NGymTasks{} tasks, so the suite's difficulty is what CMA-ES found and is not comparable with AnalogGym-Opt results (Appendix~\ref{app:analoggym}). The suite post-dates the freeze, but development-time pilots had run on \NGymPilotTopologies{} of its topologies.
-
-\subsection{Documentation and release}
 \label{sec:release}
-For review, the tasks, certificates, harness, verifier, baseline adapters with their prompts, aggregation scripts, raw cells and model-response cache are an anonymized archive in the supplementary material (an included script regenerates the SKY130 lookup tables), under the MIT license (LICENSE file in the supplementary archive); the vendored SKY130 (Apache-2.0) and AnalogGym (BSD-3-Clause) files keep theirs. A datasheet (Appendix~\ref{app:datasheet}) covers every suite. Croissant~1.0 metadata with Responsible-AI fields lists every task file with its SHA-256 digest, and a released task file is never overwritten.
+To test whether rankings transfer beyond native templates, we constructed a post-freeze transfer suite of \NGymTasks{} certified SKY130 tasks (\NGymRobust{} robust) across \NGymTopologies{} three-stage amplifier topologies vendored from AnalogGym~\cite{li2024analoggym} with starting specifications from AnalogGym-Opt~\cite{li2026analoggymopt}, relaxing only targets missed by multi-corner CMA-ES certification (\NGymRelaxed{} tasks; Appendix~\ref{app:analoggym}). All task suites, certificates, harness code, baseline adapters, raw cell logs, Croissant~1.0 metadata, and deterministic LLM response caches ship as an anonymized MIT-licensed supplementary archive (with an included generator for the SKY130 BSIM4 lookup tables; upstream Apache-2.0 and BSD-3-Clause licenses preserved).

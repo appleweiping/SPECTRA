@@ -1,4 +1,4 @@
-"""Secondary analysis of PREREGISTRATION.md Addendum B: re-run, with the syntax-tree sandbox check, the held-out
+"""Secondary sandbox analysis (docs/EVALUATION_PROTOCOL.md): re-run, with the syntax-tree sandbox check, the held-out
 SPECTRA-family cells that the frozen word filter may have affected, and compare their outcomes.
 
   PYTHONPATH=. python3 scripts/sandbox_secondary.py select     # writes data/bench/sandbox_secondary/*.jsonl

@@ -24,11 +24,14 @@ RAW = ROOT / "results" / "raw"
 OUT = ROOT / "results"
 SIZ, E2E, ROB = str(B / "heldout_sizing_tasks.jsonl"), str(B / "heldout_tasks.jsonl"), str(B / "heldout_sizing_robust.jsonl")
 FT_ROWS = "spectra,analogcoder,ado_llm,anaflow,artisan,autosizer,atlas,glova,classical_tpe,classical_cmaes"
+FT_NAT_ROWS = ("spectra:H27_FIX," +
+               ",".join(f"{m}:H27_FIX/H27_NATPVT" for m in FT_ROWS.split(",")[1:]))
 E2E_ROWS = "spectra,direct,genbo,amsgen,spectra_min"
 SONNET, HAIKU, OPUS = "claude-sonnet-5-5", "claude-haiku-5-5", "claude-opus-5-5"
 
 MATRICES = {
     "fix": dict(exp="H27_FIX", tasks=SIZ, methods=FT_ROWS, seeds="0,1,2", model=SONNET),
+    "fix_nat": dict(exp="H27_NATPVT", tasks=SIZ, methods=FT_NAT_ROWS, seeds="0,1", model=SONNET, derived=True),
     "e2e": dict(exp="H27_E2E", tasks=E2E, methods=E2E_ROWS, seeds="0,1,2", model=SONNET),
     "fixabl_a": dict(exp="H27_FIXABL_A", tasks=SIZ, seeds="0,1", model=SONNET,
                      methods="spectra:H27_FIX,spectra_nointent,spectra_nodiag,spectra_noknow,spectra_norefine,"
@@ -60,7 +63,7 @@ MATRICES = {
     "bb_e2e_sonnet": dict(exp="H27_E2E", tasks=E2E, seeds="0", model=SONNET, methods="spectra,direct"),
     # Third-party transfer suite (AnalogGym testbenches and topologies, added after the freeze); summarized with the
     # same procedure but kept out of the held-out compute totals, which cover the pre-registered matrices only.
-    # The table's SPECTRA row runs with the syntax-tree sandbox check (AG_FIX_AST, PREREGISTRATION.md Addendum B);
+    # The table's SPECTRA row runs with the syntax-tree sandbox check (AG_FIX_AST, docs/EVALUATION_PROTOCOL.md);
     # ag_fix_regex is the same comparison with the default-check SPECTRA cells of AG_FIX, for the appendix.
     "ag_fix": dict(exp="AG_FIX", tasks=str(B / "analoggym_sizing_tasks.jsonl"), seeds="0,1,2", model=SONNET,
                    methods="spectra:AG_FIX_AST," + FT_ROWS.split(",", 1)[1], transfer=True),
@@ -79,7 +82,7 @@ def verify_units(r):
 
 
 def compute_totals(transfer=False):
-    sel = [m for m in MATRICES.values() if bool(m.get("transfer")) == transfer]
+    sel = [m for m in MATRICES.values() if not m.get("derived") and bool(m.get("transfer")) == transfer]
     exps = sorted({m["exp"] for m in sel} | {x.split(":", 1)[1] for m in sel for x in m["methods"].split(",") if ":" in x})
     cells = calls = tokens = sims = vsims = vjobs = 0
     wall = 0.0

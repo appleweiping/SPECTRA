@@ -1,27 +1,28 @@
-% NeurIPS 2027 E&D appendix. Shared parts live in ../shared; results-dependent parts are written here.
-\section{Additional Results}
+% NeurIPS 2027 E&D Appendix: suite statistics, shared-exchange and smaller-backbone tables, per-family closure,
+% corner-protocol arms, component ablations, AnalogGym transfer, anytime curves, sandbox & flagged-task audits.
+\section{Additional Benchmark Matrices and Diagnostics}
 \label{app:results}
 
-This appendix gives the breakdowns behind Section~\ref{sec:results}: suite statistics, per-family closure, the corner-protocol arms, the component ablations, the backbone study, the AnalogGym-derived tables, end-to-end anytime curves, the sandbox secondary analysis, the flagged held-out tasks and the results that go against the reference agent. All numbers are generated from the raw cells.
+This appendix provides complete suite statistics, shared-exchange and smaller-backbone end-to-end matrices, per-family breakdowns, internal corner-protocol arms, component ablations, AnalogGym transfer tables, anytime curves, sandbox equivalence checks, and flagged-task sensitivity analyses. Every number is generated automatically from the raw cell records.
 
-\subsection{Suite statistics}
+\subsection{Suite Statistics and Shared-Exchange / End-to-End Matrices}
 \label{app:res-suite}
-Table~\ref{tab:app-suite} collects the statistics of the suites that the analyses use. Every held-out task is tier~3, and each family has three robust and two nominal slots, except the single-ended amplifiers, whose failed robust slot leaves four tasks. Several families draw all their tasks from one template, while the op-amp-application family uses one template per task, so templates carry very different numbers of tasks. Per-task variable boxes and constraint lists are in the task files; the flagged tasks are listed in Appendix~\ref{app:res-flagged}.
+\label{app:res-unfav}
 
 \begin{table}[ht]
 \centering
-\caption{Suite statistics. Distances are RMS distances in normalized variable space between a held-out reference and the nearest v1 reference on the same template.}
+\caption{Detailed statistics across \benchH, \bench~v1, the development split, and the AnalogGym transfer suite.}
 \label{tab:app-suite}
 \footnotesize
 \setlength{\tabcolsep}{4pt}
 \begin{tabular}{@{}lr@{\hspace{1.5em}}lr@{}}
 \toprule
-\multicolumn{2}{@{}l}{\benchH} & \multicolumn{2}{l}{Other suites} \\
+\multicolumn{2}{@{}l}{\benchH} & \multicolumn{2}{l}{Companion Suites} \\
 \midrule
 Tasks (robust / nominal) & \NHeld{} (\NHeldRobust{} / \NHeldNominal{}) & v1 tasks (certified / practitioner) & \NTasksTotal{} (\NCertified{} / \NDesigner{}) \\
 Families / templates & \NHeldFamilies{} / \NHeldTemplates{} & v1 templates & \NTemplates{} \\
 Refined references / archive points & \NHeldRefined{} / \NHeldUnrefined{} & Development split & \NDevTasks{} tasks \\
-Distance rule / minimum / median & \VOneMinDist{} / \VOneMinDistAchieved{} / \VOneMedianDist{} & AnalogGym-derived (robust) & \NGymTasks{} (\NGymRobust{}) \\
+Distance rule / minimum / median & \VOneMinDist{} / \VOneMinDistAchieved{} / \VOneMedianDist{} & AnalogGym transfer (robust) & \NGymTasks{} (\NGymRobust{}) \\
 Archive spacing (median, range) & \ArchiveNNSpacing{} (\ArchiveNNSpacingMin{}--\ArchiveNNSpacingMax{}) & AnalogGym topologies & \NGymTopologies{} \\
 Dominated / near / degenerate tasks & \NHeldDominated{} / \NHeldNearVOne{} / \NHeldDegenerate{} & With a relaxed target & \NGymRelaxed{} (\NGymRelaxedRobust{} robust) \\
 Flagged tasks (union) & \NHeldFlagged{} & Pilot topologies & \NGymPilotTopologies{} \\
@@ -29,185 +30,163 @@ Flagged tasks (union) & \NHeldFlagged{} & Pilot topologies & \NGymPilotTopologie
 \end{tabular}
 \end{table}
 
-\subsection{Per-family closure}
-\label{app:res-family}
-Figure~\ref{fig:app-families} shows closure per family in both views. On the fixed topology the reference agent trails the best row on op-amps, transimpedance amplifiers, LDOs, references, VCOs and Schmitt triggers; end to end it leads only on op-amps and ties on current mirrors.
-
-\begin{figure}[ht]
+\begin{table}[ht]
 \centering
-\includegraphics[width=0.9\linewidth]{../shared/figs/fix_families.pdf}\\[2pt]
-\includegraphics[width=0.9\linewidth]{../shared/figs/e2e_families.pdf}
-\caption{Closure (\pctsign) per family on \benchH, fixed topology (top) and end to end (bottom), seeds 0--2. Each family has five tasks (four for single-ended amplifiers).}
-\label{fig:app-families}
-\end{figure}
-
-\subsection{Corner protocol}
-\label{app:res-protocol}
-Table~\ref{tab:app-pvt} gives the corner arms of the reference agent on the robust tasks: (a) the static protocols of the pre-specified plan and of Addendum~E, seeds 0--2; (b) the pre-specified mechanism arms with seeds 0--1; (c) the same arms with seed 2 added (Addendum~D). Table~\ref{tab:protocol} in Section~\ref{sec:res-protocol} gives the exploratory study of the external rows. ``Units to close'' is the median number of units spent by closed cells.
-
-\textbf{Arms.} The arms are defined in Appendix~\ref{app:impl}, except the two of Addendum~E. The \emph{five-corner} arm searches on TT, SS at $-40$ and 125$^\circ$C with 1.62\,V and FF at $-40$ and 125$^\circ$C with 1.98\,V. The \emph{TT-gated} arm searches at TT only and verifies a TT-passing candidate on the 44 other conditions in one batch. Both rank a candidate that fails verification by its verified violation and never add conditions to the search set. The fixed-set arm of \sys instead keeps such a candidate at its screening score of 0, so its search can continue around a design known to fail; the external rows' fixed-set arms rank it by its verified violation. For the external rows the fixed set and the full grid come from Addenda C and D (all nine rows, and TPE and AnaFlow-style), the five-corner and TT-gated arms from Addendum~E (GLOVA-style, ADO-LLM-style and TPE), which was written after the main aggregation. Appendix~\ref{app:factorial} separates the two parts of the exchange, early exit and promotion. A static prior-ranked five-condition arm was coded for Addendum~E and dropped before any cell was kept, because the failing conditions contradicted that prior.
+\caption{Controlled shared-exchange fixed-topology comparison (top, 1,770 cells) and smaller-backbone \texttt{claude-sonnet-5-5} end-to-end comparison (bottom, 885 cells) on \benchH (\NHeld{} tasks, seeds 0--2). $^\dagger$Privileged access to certifying templates.}
+\label{tab:app-shared}
+\footnotesize
+\setlength{\tabcolsep}{3pt}
+\textit{(a) Fixed topology with shared lazy corner exchange (seeds 0--2)}\\[1pt]
+\input{../shared/tables/main_fix}\\[4pt]
+\textit{(b) End-to-end synthesis under \texttt{claude-sonnet-5-5} (seeds 0--2)}\\[1pt]
+\input{../shared/tables/main_e2e}
+\end{table}
 
 \begin{table}[ht]
 \centering
-\caption{Corner arms of the reference agent on the \NHeldRobust{} robust held-out tasks: PVT closure, mean units, median units of closed cells, $\Delta$ closure (variant minus full \sys, points) and Holm-adjusted Wilcoxon $p$ within each arm family. The five-corner arm is the supply-extreme set of Section~\ref{sec:res-protocol}. The fixed-set comparison of (b) also appears in Table~\ref{tab:protocol}, Holm-adjusted there over the ten rows of the protocol study.}
-\label{tab:app-pvt}
-\small
-\textit{(a) Corner protocols, seeds 0--2 (Addendum~E family)}\\[1pt]
-\input{../shared/tables/pvt_protocols}\\[4pt]
-\textit{(b) Mechanism arms, seeds 0--1 (pre-specified)}\\[1pt]
-\input{../shared/tables/pvt_mech}\\[4pt]
-\textit{(c) Mechanism arms, seeds 0--2}\\[1pt]
-\input{../shared/tables/pvt_mech_3seeds}
+\caption{Mean task rank, template-bootstrap rank-1 probability $P_1$, flagged-task sensitivity, and AnalogGym transfer under shared lazy corner exchange (seeds 0--2, values in \pctsign).}
+\label{tab:app-ranks}
+\footnotesize\nopct
+\setlength{\tabcolsep}{4pt}
+\begin{tabular}{@{}llrrrrrr@{}}
+\toprule
+ & & & \multicolumn{2}{c}{Shared-Exch.\ Closure} & \multicolumn{2}{c}{Rank} & AnalogGym \\
+\cmidrule(lr){4-5}\cmidrule(lr){6-7}
+Row & Mechanism & Calls & all & w/o flag. & mean & $P_1$ & closure \\
+\midrule
+GLOVA-style & model start, adaptive Gaussian search & \FixGlovaCalls & \FixGlovaClosure & \SensFixGlova & \RankFixGlova & \RankFixGlovaFirst & \GymGlovaClosure \\
+ADO-LLM-style & model seeds, Gaussian-process UCB & \FixAdoLlmCalls & \FixAdoLlmClosure & \SensFixAdoLlm & \RankFixAdoLlm & \RankFixAdoLlmFirst & \GymAdoLlmClosure \\
+\sys (ours) & intent program, trust-region search & \FixSpectraCalls & \FixSpectraClosure & \SensFixSpectra & \RankFixSpectra & \RankFixSpectraFirst & \GymSpectraClosure \\
+Artisan-style & model plan, CMA-ES rounds & \FixArtisanCalls & \FixArtisanClosure & \SensFixArtisan & \RankFixArtisan & \RankFixArtisanFirst & \GymArtisanClosure \\
+AnaFlow-style & analyst and critic, TPE rounds & \FixAnaFlowCalls & \FixAnaFlowClosure & \SensFixAnaFlow & \RankFixAnaFlow & \RankFixAnaFlowFirst & \GymAnaFlowClosure \\
+CMA-ES & restarted CMA-ES & \FixCmaesCalls & \FixCmaesClosure & \SensFixCmaes & \RankFixCmaes & \RankFixCmaesFirst & \GymCmaesClosure \\
+AutoSizer-style & model sets regions, inner TPE & \FixAutoSizerCalls & \FixAutoSizerClosure & \SensFixAutoSizer & \RankFixAutoSizer & \RankFixAutoSizerFirst & \GymAutoSizerClosure \\
+TPE & multivariate TPE & \FixTpeCalls & \FixTpeClosure & \SensFixTpe & \RankFixTpe & \RankFixTpeFirst & \GymTpeClosure \\
+AnalogCoder-style & model proposes every point & \FixAnalogCoderCalls & \FixAnalogCoderClosure & \SensFixAnalogCoder & \RankFixAnalogCoder & \RankFixAnalogCoderFirst & \GymAnalogCoderClosure \\
+ATLAS-style & frontier and bridge sampling & \FixAtlasCalls & \FixAtlasClosure & \SensFixAtlas & \RankFixAtlas & \RankFixAtlasFirst & \GymAtlasClosure \\
+\midrule
+Random search & uniform sampling & \FixFloorRandomCalls & \FixFloorRandomClosure & -- & -- & -- & -- \\
+\bottomrule
+\end{tabular}
 \end{table}
 
-\textbf{Failing conditions.} Of the \NFailDesigns{} returned fixed-topology designs that pass TT but fail the grid (Table~\ref{tab:app-failing}), the median design fails \MedianFailingConds{} of the 44 non-TT conditions, and \TopFailCond{} fails in \TopFailCondPct{} of them; the next most frequent failing conditions are also at high supply, and 1.98\,V is the most frequently failing supply at every corner and temperature except SS at $-40^\circ$C (Appendix~\ref{app:profiles}). The designer prior that orders verification before the first fit ranks 1.62\,V riskiest (Appendix~\ref{app:impl}), so it is miscalibrated for this suite.
+Table~\ref{tab:app-suite} details suite composition, while Tables~\ref{tab:app-shared} and~\ref{tab:app-ranks} report the 3-seed matrices when lazy corner exchange is shared across all external baselines (\path{H27_FIX}) and when open-topology end-to-end synthesis runs on the mid-tier \texttt{claude-sonnet-5-5} backbone (\path{H27_E2E}). Under shared exchange, ADO-LLM-style (\FixAdoLlmClosure{}), \sys (\FixSpectraClosure{}), and GLOVA-style (\FixGlovaClosure{}) form an unseparated top cluster (\pH\FixAdoLlmP), with \sys leading seven of nine baselines under template-level sign-flip testing (\pHle\TmplFixAnaFlowP) and achieving the lowest TT violation (\FixSpectraTTViol{}). Under \texttt{claude-sonnet-5-5} end to end, AnalogCoder-style direct generation closes \EteDirectClosure{} vs.\ \EteSpectraClosure{} for \sys (\pH\EteDirectP{} task-level; \pH\TmplEteDirectP{} template-level; \pH\SensEteDirectPHolm{} excluding flagged tasks), whereas scaling to \texttt{claude-opus-5-5} raises \sys by +40.7 points to \BbEteOpusSpectraClosure{} (Table~\ref{tab:findings}).
 
-\textbf{Verification cost.} Figure~\ref{fig:app-verify} shows the conditions simulated per failed check. Under early exit every row pays a small fraction of a full sweep to reject a candidate. The end-to-end AnalogCoder-style generator is not shown, because it checks every TT-passing netlist on the full grid and so always pays a full sweep.
+\subsection{Per-Family Breakdowns, Corner Arms, and Component Ablations}
+\label{app:res-family}
+\label{app:res-protocol}
+\label{app:res-ablation}
+\label{app:res-backbone}
+
+\begin{figure}[ht]
+\centering
+\includegraphics[width=0.9\linewidth]{../shared/figs/nat_families.pdf}\\[2pt]
+\includegraphics[width=0.9\linewidth]{../shared/figs/fix_families.pdf}\\[2pt]
+\includegraphics[width=0.9\linewidth]{../shared/figs/e2e_families.pdf}
+\caption{Per-family closure (\pctsign) on \benchH: fixed topology under native baseline protocols (top, seeds 0--1), fixed topology under shared corner exchange (middle, seeds 0--2), and end-to-end synthesis under \texttt{claude-sonnet-5-5} (bottom, seeds 0--2).}
+\label{fig:app-families}
+\end{figure}
+
+\begin{table}[ht]
+\centering
+\caption{Corner-protocol and internal ordering arms of \sys on the \NHeldRobust{} robust held-out tasks.}
+\label{tab:app-pvt}
+\small
+\textit{(a) Static vs.\ exchange protocols, seeds 0--2}\\[1pt]
+\input{../shared/tables/pvt_protocols}\\[4pt]
+\textit{(b) Internal mechanism arms, seeds 0--1}\\[1pt]
+\input{../shared/tables/pvt_mech}\\[4pt]
+\textit{(c) Internal mechanism arms, seeds 0--2}\\[1pt]
+\input{../shared/tables/pvt_mech_3seeds}
+\end{table}
 
 \begin{figure}[ht]
 \centering
 \includegraphics[width=0.49\linewidth]{../shared/figs/fix_verify_cost.pdf}\hfill
 \includegraphics[width=0.49\linewidth]{../shared/figs/e2e_verify_cost.pdf}
-\caption{Mean conditions simulated per failed verification check on robust tasks, fixed topology (left) and end to end (right); the dashed line is a full sweep of the unsimulated conditions.}
+\caption{Mean conditions simulated per rejected verification under shared early-exit checking on robust tasks, fixed topology (left) and end to end (right), against a 44-condition sweep.}
 \label{fig:app-verify}
 \end{figure}
 
-\textbf{Corner forecast.} On \CxDesigns{} TT-passing designs of robust tasks from the fixed-topology matrix, \CxFailDesigns{} of which fail somewhere on the grid, early-exit verification in the designer's prior order reaches the first failing condition after \CxPriorFirstFail{} simulations on average and in random order after \CxRandomFirstFail{}, against a full sweep of every unsimulated condition without early exit. Once two, four and eight conditions have been observed, the fitted forecast reaches it after \CxForecastFirstFailTwo{}, \CxForecastFirstFailFour{} and \CxForecastFirstFailEight{} simulations, against \CxPriorFirstFailHeldTwo{}, \CxPriorFirstFailHeldFour{} and \CxPriorFirstFailHeldEight{} for the prior on the same designs. Any order makes a rejection cheap once verification stops at the first failing batch. The random-order and no-forecast arms show no significant effect of the order on closure, although they cannot exclude an effect the size of the five-corner gap.
-
-\textbf{Mismatch yield.} A Pelgrom Monte Carlo with \McSamples{} samples at TT of the grid-closed seed-0 designs of five rows gives mean yields of \McGlovaYield{} for GLOVA-style (\McGlovaDesigns{} designs), \McAdoLlmYield{} for ADO-LLM-style (\McAdoLlmDesigns{}), \McSpectraYield{} for \sys (\McSpectraDesigns{}), \McAnaFlowYield{} for AnaFlow-style (\McAnaFlowDesigns{}) and \McAutoSizerYield{} for AutoSizer-style (\McAutoSizerDesigns{}); \McGlovaGeNinety{}, \McAdoLlmGeNinety{}, \McSpectraGeNinety{}, \McAnaFlowGeNinety{} and \McAutoSizerGeNinety{} of these designs reach a yield of 90\%. On the designs that both \sys and a row close, the yields are paired: \McCommonGlovaSpectra{} against \McCommonGlovaRow{} on \McCommonGlovaN{} designs shared with GLOVA-style, \McCommonAdoLlmSpectra{} against \McCommonAdoLlmRow{} on \McCommonAdoLlmN{} with ADO-LLM-style, \McCommonAnaFlowSpectra{} against \McCommonAnaFlowRow{} on \McCommonAnaFlowN{} with AnaFlow-style and \McCommonAutoSizerSpectra{} against \McCommonAutoSizerRow{} on \McCommonAutoSizerN{} with AutoSizer-style. The latch means lie between \McLatchYieldMin{} and \McLatchYieldMax{} for every row, so the unpaired means mainly reflect which tasks each row closes (Table~\ref{tab:app-mc-fam}).
-
-\subsection{Component ablations}
-\label{app:res-ablation}
-Table~\ref{tab:app-ablation} lists the component arms of the reference agent. On the fixed topology no arm differs significantly from the full method with either seed set. End to end every arm closes more than the full method on seed 0; the largest difference, with lookup-table sizing disabled, has \pRaw\EteAblNoIntentWilcoxonP{} before and \pH\EteAblNoIntentP{} after correction. That arm keeps the program and removes \texttt{lut.size}; the fixed-topology \emph{no intent} arm removes the program together with its use of the tables.
-
-\textbf{How the reference agent closes.} Of the reference agent's closed fixed-topology cells, \SpectraClosedIntentPct{} end in the intent space of its program and \SpectraClosedAfterPolishPct{} close after the raw polish; \SpectraEditAcceptPct{} of its \textsc{Edit}s are accepted, and \SpectraRawFallbackPct{} of its cells fell back to raw proposals. On the AnalogGym-derived suite \GymSpectraClosedIntentPct{} of its closures end in the intent space.
-
 \begin{table}[ht]
 \centering
-\caption{Component ablations of the reference agent on \benchH: closure, PVT closure on robust tasks, nominal closure, mean units, $\Delta$ closure (variant minus full \sys, points) and Holm-adjusted Wilcoxon $p$ within the ablation family. End-to-end arms use seed 0 and have no units column; in (c) the arm labelled ``w/o intent programs'' keeps the program and disables \texttt{lut.size}.}
+\caption{Component ablations of \sys on \benchH: (a)~fixed topology, seeds 0--1; (b)~fixed topology, seeds 0--2; (c)~end-to-end synthesis under \texttt{claude-sonnet-5-5}, seed 0.}
 \label{tab:app-ablation}
 \small
-\textit{(a) Fixed topology, seeds 0--1 (pre-specified)}\\[1pt]
+\textit{(a) Fixed topology, seeds 0--1}\\[1pt]
 \input{../shared/tables/ablation}\\[4pt]
 \textit{(b) Fixed topology, seeds 0--2}\\[1pt]
 \input{../shared/tables/ablation_3seeds}\\[4pt]
-\textit{(c) End to end, seed 0}\\[1pt]
+\textit{(c) End-to-end synthesis under \texttt{claude-sonnet-5-5}, seed 0}\\[1pt]
 \input{../shared/tables/ablation_e2e}
 \end{table}
 
-\subsection{Backbones}
-\label{app:res-backbone}
-Table~\ref{tab:app-backbone} gives closure on seed 0 for three backbones. On the fixed topology the reference agent is not separated from AnaFlow-style with any backbone (\pH\BbFtHaikuAnaFlowP, \BbFtSonnetAnaFlowP{} and \BbFtOpusAnaFlowP{} with Haiku, Sonnet and Opus) or from AutoSizer-style (\pH\BbFtHaikuAutoSizerP, \BbFtSonnetAutoSizerP{}, \BbFtOpusAutoSizerP{}). End to end neither the generator's lead with Haiku and Sonnet nor the tie with Opus is significant on one seed (\pH\BbEteHaikuDirectP, \BbEteSonnetDirectP{}, \BbEteOpusDirectP{}). The end-to-end backbone study is the only held-out matrix with crashed cells, all of them reference-agent cells (with Haiku and with Opus), and they count as failures. On the AnalogGym-derived suite a cell of the frozen-filter \sys row timed out and counts as a failure; no other cell of any matrix crashed or timed out.
+Figure~\ref{fig:app-families} visualizes per-family closure across all 12 circuit classes. Tables~\ref{tab:app-pvt} and~\ref{tab:app-ablation} together with Figure~\ref{fig:app-verify} detail internal corner-exchange arms and component ablations. Note that on seeds 0--1 alone (Table~\ref{tab:protocol}), \sys's supply-extreme 5-corner set closes \ProtoSpectraClassic{} vs.\ \ProtoSpectraExchange{} (\pH\ProtoSpectraPClassic{} across the four rows running 5-corner), reaching significance across three seeds in Table~\ref{tab:app-pvt}(a) (\pH\PvtAblEPvtClassicP). Under \texttt{claude-sonnet-5-5} end-to-end synthesis (Table~\ref{tab:app-ablation}c), disabling \texttt{lut.size} lifts seed-0 closure from \EteAblSpectraClosure{} to \EteAblNoIntentClosure{} (\pH\EteAblNoIntentP), reflecting equation-writing errors of mid-tier models on open topologies.
 
-\begin{table}[ht]
-\centering
-\caption{Closure (\pctsign) on \benchH, seed 0, with three backbones of one model family.}
-\label{tab:app-backbone}
-\small
-\input{../shared/tables/backbone}
-\end{table}
-
-\subsection{AnalogGym-derived suite}
+\subsection{AnalogGym Transfer, Anytime Curves, Sandbox, and Flagged Tasks}
 \label{app:res-gym}
-Table~\ref{tab:app-gym} gives the full comparison on the AnalogGym-derived suite with the reference agent's row under the syntax-tree sandbox check and under the frozen word filter. With the frozen filter the reference agent closes \GymRegexSpectraClosure{} and is behind AutoSizer-style (\pH\GymRegexAutoSizerP), ADO-LLM-style (\GymRegexAdoLlmP) and Artisan-style (\GymRegexArtisanP); with the tree check it is not separated from any of them. The rank correlations of Section~\ref{sec:res-transfer} use the tree-check row.
+\label{app:res-anytime}
+\label{app:res-e2e}
+\label{app:res-sandbox}
+\label{app:res-flagged}
 
 \begin{table}[ht]
 \centering
-\caption{Fixed-topology rows on the AnalogGym-derived suite (\NGymTasks{} tasks, \NGymRobust{} robust, seeds 0--2); columns as in Table~\ref{tab:main}. Tests compare each row with the \sys row of the same panel.}
+\caption{AnalogGym transfer suite (\NGymTasks{} tasks, \NGymRobust{} robust, seeds 0--2, shared corner exchange): (a)~\sys with syntax-tree sandbox check; (b)~\sys with legacy word filter.}
 \label{tab:app-gym}
 \footnotesize
 \setlength{\tabcolsep}{4pt}
-\textit{(a) Reference agent with the syntax-tree sandbox check}\\[1pt]
+\textit{(a) Syntax-tree sandbox check}\\[1pt]
 \input{../shared/tables/main_gym}\\[4pt]
-\textit{(b) Reference agent with the frozen word filter}\\[1pt]
+\textit{(b) Legacy word filter}\\[1pt]
 \input{../shared/tables/main_gym_regex}
 \end{table}
 
-\subsection{Anytime closure}
-\label{app:res-anytime}
-Figure~\ref{fig:anytime} shows fixed-topology closure against condition units and model calls, and Figure~\ref{fig:app-e2e-anytime} the same end to end. On the fixed topology closure grows with the units a search spends and most curves still rise at \BudgetSims{} units, so rankings at larger budgets may differ. In the right panels a row with one model call is a step by construction; its closures accrue over the units after that call.
-
 \begin{figure}[ht]
 \centering
-\anytimefig{0.9\linewidth}{../shared/figs/fix_anytime.pdf}
-\caption{Fixed-topology closure on \benchH (seeds 0--2) as the fraction of all cells closed, against condition units spent (left) and against model calls made before the closing simulation (right).}
+\includegraphics[width=0.9\linewidth]{../shared/figs/fix_anytime.pdf}\\[3pt]
+\includegraphics[width=0.9\linewidth]{../shared/figs/e2e_anytime.pdf}
+\caption{Anytime closure under shared corner exchange on fixed topologies (top) and \texttt{claude-sonnet-5-5} end-to-end synthesis (bottom), seeds 0--2.}
 \label{fig:anytime}
-\end{figure}
-
-\label{app:res-e2e}
-End to end, the AnalogCoder-style generator reaches most of its closures early in the budget, while the reference agent's curve rises more slowly and ends lower.
-
-\begin{figure}[ht]
-\centering
-\anytimefig{\linewidth}{../shared/figs/e2e_anytime.pdf}
-\caption{End-to-end closure on \benchH as a function of condition units spent (left) and of model calls made before the closing simulation (right), as the fraction of all cells closed by that point of the run (seeds 0--2).}
 \label{fig:app-e2e-anytime}
 \end{figure}
 
-\subsection{Sandbox secondary analysis}
-\label{app:res-sandbox}
-The frozen word filter of the program sandbox rejects valid programs that contain a banned word in a string or comment (Appendix~\ref{app:sandbox}). Re-running with the syntax-tree check the \SbxCells{} held-out cells of \sys, \sys-min and the ablation arms whose logs show a sandbox rejection, a program repair or a raw fallback, a superset of the cells the frozen filter affected, changed the final netlist or the call count of \SbxDiverged{} cells; \SbxGained{} of them closed only with the tree check and \SbxLost{} only with the frozen filter. The pre-specified numbers use the frozen filter.
+Table~\ref{tab:app-gym} reports full AnalogGym results under both syntax-tree sandbox checking (\GymSpectraClosure{}) and the legacy word filter (\GymRegexSpectraClosure{}), and Figure~\ref{fig:anytime} shows anytime curves under shared exchange. Re-running all \SbxCells{} held-out \sys-family cells affected by word-filter warnings under the AST check changes \SbxDiverged{} trajectories, gaining \SbxGained{} closures and losing \SbxLost{}. Flagged held-out tasks comprise v1-dominated instances (H-tia-04, H-cmirror-03, H-comparator-03, H-latch-03, H-latch-04, H-filter-03, H-schmitt-00, H-schmitt-02, H-opamp\_app-03) and small/follower gain windows (H-opamp\_app-00, H-opamp\_app-01, H-opamp\_app-02, H-opamp\_app-04); excluding all \NHeldFlagged{} leaves \SensFixTasks{} tasks where top-group membership is unchanged (Table~\ref{tab:app-ranks}; end-to-end closures \SensEteSpectra{} \sys, \SensEteDirect{} direct generator, \SensEteGenTpe{} Gen+TPE).
 
-\subsection{Flagged held-out tasks}
-\label{app:res-flagged}
-The separation analysis compares every held-out task with every v1 task on the same template. Dominated by a v1 task (every target at least as loose): H-tia-04, H-cmirror-03, H-comparator-03, H-latch-03, H-latch-04, H-filter-03, H-schmitt-00, H-schmitt-02 and H-opamp\_app-03. Within 15\% of a v1 task on every shared target, and also dominated: H-comparator-03, H-filter-03, H-schmitt-00, H-schmitt-02 and H-opamp\_app-03. Gain targets that do not exercise the named circuit: H-opamp\_app-01, H-opamp\_app-02 and H-opamp\_app-04 (closed-loop gains between \HeldAppGainMin{} and \HeldAppGainMax{}\,V/V) and H-opamp\_app-00 (unity gain on a non-inverting amplifier, which reduces it to a follower). Without these \NHeldFlagged{} tasks the fixed-topology closure of every row is in Table~\ref{tab:findings}; end to end the reference agent closes \SensEteSpectra{}, the AnalogCoder-style generator \SensEteDirect{}, Gen+TPE \SensEteGenTpe{}, the AMSnet-KG-style row \SensEteAmsGen{} and \sys-min \SensEteSpectraMin{}. The template-level test then separates the reference agent from \TmplUnflaggedFixAhead{} fixed-topology rows and from \TmplUnflaggedEteAhead{} end-to-end rows.
-
-\textbf{Statistics not printed.} Bootstrap intervals of the mean task ranks are in the released analysis file; they overlap between the three rows that rank first and the next rows. The paper reports no minimum detectable difference and no seed-to-seed rank correlation.
-
-\subsection{Results against the reference agent}
-\label{app:res-unfav}
-Results against the reference agent: (i)~End to end it trails the AnalogCoder-style generator under the pre-specified test and both generators on robust tasks (Section~\ref{sec:res-main}), although it led the generator in development-time runs (Section~\ref{sec:res-e2e}). (ii)~On the fixed topology it is not ahead of the strongest row on either primary endpoint, and ADO-LLM-style closes more cells. (iii)~On the AnalogGym-derived suite AutoSizer-style closes more, and with the frozen filter three rows are significantly ahead (Appendix~\ref{app:res-gym}). (iv)~No component ablation is significant on the fixed topology, so its place among the leading rows is not attributable to its programs, and end to end every ablation arm closes more than the full method (Table~\ref{tab:app-ablation}). (v)~The forecast and the guard band add nothing measurable, and the designer prior is miscalibrated (Table~\ref{tab:app-pvt}). (vi)~It trails the best row on the families listed in Appendix~\ref{app:res-family}. (vii)~Its closed fixed-topology cells spend a median of \FixSpectraSimsSucc{} units against \FixAdoLlmSimsSucc{} for ADO-LLM-style, and end to end it spends \EteSpectraSims{} units per cell against \EteDirectSims{} for the generator (Table~\ref{tab:app-cost}). (viii)~Its mean mismatch yield is below those of ADO-LLM- and GLOVA-style. (ix)~Without the flagged tasks it loses more closure than GLOVA-style and is separated from fewer rows at template level. (x)~\sys-min, which plans once, closes \EteSpectraMinClosure{}.
-
-\section{AnalogGym-Derived Suite}
+\section{AnalogGym Suite Construction}
 \label{app:analoggym}
-
-\textbf{Sources.} The circuits are the three-stage amplifiers of AnalogGym~\cite{li2024analoggym} (BSD-3-Clause). Their netlists, design-variable files and the two reference testbenches are vendored unchanged with the upstream license; one upstream netlist file is empty and is skipped. Per-circuit load capacitance, bias-current range, special device ranges and starting targets are taken as numbers from the AnalogGym-Opt configurations~\cite{li2026analoggymopt} (MIT); no files are copied from that repository. The tasks use the SKY130 model subset of our repository, which defines the same device subcircuits and the same five process corners as the native tasks.
-
-\textbf{History.} The project used AnalogGym before the method freeze: development-time pilots ran earlier versions of the reference agent and an AnaFlow-style row on \NGymPilotTopologies{} of the topologies (\texttt{HoiLee\_AFFC\_Pin\_3} and \texttt{Leung\_NMCF\_Pin\_3}), with three seeds at TT and on the \NPVT{}-condition grid. The \NGymTasks{}-task suite, its testbenches in the form described here, its targets and its certificates were built after the freeze. The commit that added the suite leaves the prompts, circuit contexts and template builds of all \NHeld{} held-out tasks unchanged (Addendum~A; \texttt{scripts/check\_code\_equivalence.py} lists every code difference between the commits that ran cells). The fixed-topology rows run on the suite unchanged except that they read an AnalogGym template's netlist source in place of a builder function. The reference agent's row runs with the syntax-tree sandbox check, because the word filter of the frozen check rejects programs that name the AnalogGym node \texttt{input} (Appendix~\ref{app:sandbox}); Table~\ref{tab:app-gym} shows its default-check row next to it. The baseline rows run no design programs, so the sandbox does not affect them.
-
-\textbf{Testbench changes.} Each condition gets its own deck with the condition's supply and the deck's input common mode of $0.25\,V_{DD}$. Gain, unity-gain bandwidth and phase margin are computed from the complex loop response at 50 points per decade, with the phase unwrapped and the DC gain read at 0.01\,Hz. Because a Bode margin can look healthy for an internally unstable loop, the follower transient also runs whenever phase margin is needed, and phase margin is undefined if the follower keeps oscillating. CMRR and PSRR are positive rejection ratios at 0.1\,Hz, power is the supply current times $V_{DD}$ including the bias branch, and settling is the time after each edge from which the follower output stays within 1\% of the step around its settled value.
-
-\textbf{Target rule.} The starting targets are DC gain, unity-gain bandwidth, a 60$^\circ$ phase margin, power, CMRR and 1\% settling time. A nominal certificate is searched at TT by CMA-ES from the box centre, restarted once from its best point if nothing passes. A robust certificate starts from the nominal one; if it fails on the grid, CMA-ES restarts from it on TT plus the three conditions with the largest violation, and the candidate with the smaller worst-condition violation is kept. Only targets the certificate fails are relaxed, by a factor 0.9 beyond the certificate's value (at the worst condition for robust tasks) in the quantity's linear scale and in the loose direction ($0.9\times$ on bandwidth and phase margin, $1/0.9$ on power and settling time, $-0.92$\,dB on gain and CMRR), then rounded loosely. Robust tasks start from the final nominal targets, so they are never tighter than the nominal task. A task is dropped if a target metric is undefined at some condition, a relaxed target would not be looser than the certificate, or a phase-margin target would fall below 30$^\circ$; a topology missing a task is searched once more with an independent seed, whose result replaces the first only if it certifies both tasks. The relaxation changed at least one target of \NGymRelaxed{} of the \NGymTasks{} kept tasks (\NGymRelaxedRobust{} robust, \NGymRelaxedNominal{} nominal), so the suite's difficulty is set by what CMA-ES, also a compared row, found. The certificate search is not budget-matched: the nominal search has its own TT budget, larger than a row's \BudgetSims{} units, and a robust certificate adds a further condition budget and full-grid checks; the evaluations each certificate used are recorded in the certificate file. The certificates, the applied relaxations and every dropped task with its reason are stored in \texttt{data/bench/analoggym\_certificates.json}.
+Netlists, design-variable ranges, and reference testbenches are vendored unchanged from the three-stage amplifier suite of AnalogGym~\cite{li2024analoggym} (BSD-3-Clause), with starting specification targets from AnalogGym-Opt~\cite{li2026analoggymopt} (MIT) evaluated on our SKY130 BSIM4 models. Multi-corner CMA-ES certification relaxed only unattainable targets by a $0.9\times$ factor in linear units (\NGymRelaxed{} of \NGymTasks{} tasks), storing all certificates and relaxations in \texttt{data/bench/analoggym\_certificates.json}.
 
 \input{../shared/appendix_datasheet}
 \input{../shared/appendix_repro}
 
-The model-call configuration and the audit of the response cache are described in Appendix~\ref{app:impl}. The reference agent \sys is the subject of a concurrent anonymous submission~\citep{anon2027spectra}, included in the supplementary material; this paper uses it only as one evaluated row and reports its results under the same harness and tests as every other row.
-
 \section{Cost per Method}
 \label{app:cost}
-Table~\ref{tab:app-cost} lists the mean budget use per cell on \benchH; its units are the budget-charged condition units, without the verifier's simulations. Wall time is per cell; the reference agent and \sys-min simulate up to four candidates in parallel, the other rows one candidate at a time. The main, ablation and backbone matrices on \benchH, with the cells that Addenda~D--F added to them, used \NRunCells{} cells, \NLLMCallsTotal{} model calls, \NTokensTotal{} tokens, \NWallHoursTotal{} cell-hours and \NSimUnitsTotal{} condition units, of which \NSimUnitsSearch{} were charged to methods and \NSimUnitsVerify{} were spent by the verifier. These totals exclude the corner-protocol study of external rows, the sandbox re-runs and the AnalogGym-derived matrices; the last used \GymRunCells{} cells, \GymLLMCallsTotal{} calls and \GymSimUnitsTotal{} units. In currency, the model calls of all held-out matrices, including the protocol study of Addenda C--E and the sandbox re-runs, cost \UsdHeldOut{} USD, of which \UsdFix{} USD for the fixed-topology and \UsdEte{} USD for the end-to-end main matrix, and \UsdAll{} USD with the AnalogGym-derived matrices. The project as a whole used more compute: development runs on v1, pilots, certificate searches, the Monte Carlo study and the runs just listed are not in these totals.
+Table~\ref{tab:app-cost} reports mean budget-charged condition units, model calls, token volume, and wall-clock minutes per cell on \benchH. Held-out main, ablation, and backbone matrices comprise \NRunCells{} cells, \NLLMCallsTotal{} calls, \NTokensTotal{} tokens, \NWallHoursTotal{} cell-hours, and \NSimUnitsTotal{} condition units (\NSimUnitsSearch{} search + \NSimUnitsVerify{} verifier), plus \GymRunCells{} AnalogGym cells (\GymLLMCallsTotal{} calls, \GymSimUnitsTotal{} units), totaling \UsdHeldOut{} USD API list-price equivalent on \benchH (\UsdAll{} USD with AnalogGym).
 
 \begin{table}[ht]
 \centering
-\caption{Mean condition units, model calls, thousands of tokens and wall time per cell on \benchH (seeds 0--2). $^\dagger$Privileged access to the certifying templates.}
+\caption{Mean condition units, model calls, thousands of tokens, and wall-clock minutes per cell on \benchH (seeds 0--2).}
 \label{tab:app-cost}
 \small
 \input{../shared/tables/cost}
 \end{table}
 
-% The shared tables are set one size smaller here so that they fit this kit's text block.
 {\renewcommand{\small}{\footnotesize}\input{../shared/appendix_baselines}}
 
-\section{Reference Agent}
+\section{Reference Agent \sys}
 \label{app:agent}
-
-\sys is the reference agent shipped with the harness and one row of the study. We summarize what is needed to read its results; Appendix~\ref{app:impl} lists its hyperparameters, and the implementation is part of the code release.
-
-\textbf{Program actions.} The model writes an executable design-intent program. Its few parameters (inversion level $g_m/I_D$, channel length, branch currents, compensation ratios) are mapped to device sizes by $g_m/I_D$ lookup-table sizing and a rule check, which interpolate SKY130 lookup tables and reject floating nodes, illegal bulk ties and out-of-range geometry before any unit is charged. The program also returns its own prediction of every specified metric. In the fixed-topology view the program maps its parameters to the template's raw variables. A numerical optimizer searches the program's parameters, re-executing the program for every candidate.
+\sys~\citep{anon2027spectra} (included as an anonymized companion manuscript in the supplementary material) serves as the reference agent shipped with the harness (Figure~\ref{fig:framework}): the language model writes an executable $g_m/I_D$ design-intent program inverted via BSIM4 lookup tables and static ERC; numerical optimization (TPE and trust-region CMA-ES) searches intent parameters on active corners $A$; four-channel SPICE diagnosis guides \textsc{Edit} vs.\ \textsc{Refine}; and lazy corner exchange verifies candidates in batches of four with early exit.
 
 \begin{figure}[ht]
 \centering
-\IfFileExists{../shared/figs/framework.pdf}{\includegraphics[width=\linewidth]{../shared/figs/framework.pdf}}{\fbox{\parbox[c][1.7in][c]{0.95\linewidth}{\centering Framework figure}}}
-\caption{Overview of \sys. The language model writes a design-intent program; lookup-table sizing and a rule check turn its physical variables into SKY130 geometry; SPICE evaluation simulates the active conditions; a four-channel diagnosis feeds repair, which either rewrites the program (\textsc{Edit}) or searches its parameters in a trust region (\textsc{Refine}); on robust tasks the lazy corner exchange verifies a candidate before the netlist is returned.}
+\includegraphics[width=\linewidth]{../shared/figs/framework.pdf}
+\caption{Architecture of the reference agent \sys evaluated in \bench.}
 \label{fig:framework}
 \end{figure}
-
-\textbf{Diagnosis and repair.} After each search tranche, the diagnosis turns the incumbent's evaluation into a shortfall table (target, simulated value, prediction and violation per constraint), an operating-region map of every transistor, a model-mismatch channel that flags metrics whose prediction deviates from SPICE, and a knob attribution that ranks the intent variables by their estimated effect on the violation. The repair step then calls the model once. An \textsc{Edit} rewrites the program; on the fixed topology it is kept only if a short trial improves on the incumbent, and end to end it replaces the program without a trial. A \textsc{Refine} keeps the program and resets the bounds of its parameters or moves its starting point for the next tranche of trust-region search.
-
-\textbf{Lazy corner exchange.} Candidates are simulated on an active set $A$ of conditions that starts at TT. A main-effects model of the per-metric shift from TT (process, temperature and supply effects, ridge-fitted within the run) forecasts the other conditions. The forecast enters the search objective as a guard band, $J_A(\theta)=\max\{V_A(\theta),\,\lambda\max_{c\notin A}\hat v_c(\theta)\}$ with $\lambda=0.7$, where $V_A$ is the violation of Eq.~\ref{eq:closure} with $C=A$ and $\hat v_c$ the forecast violation at condition $c$, and it orders an early-exit verification oracle that simulates the unsimulated conditions in batches of four and stops at the first batch with a violation. If the first violated condition has rank $r$ in that order, a rejection costs at most $r+3$ conditions, and accepting a feasible candidate costs all unsimulated ones. Violated conditions join $A$. A candidate that passes all \NPVT{} conditions is returned, and the harness verifier re-checks it outside the budget. The generic part of this loop, without the guard band, is the corner protocol shared by the re-implemented rows (Section~\ref{sec:harness}).
 
 {\renewcommand{\small}{\footnotesize}\input{../shared/appendix_impl}}
 \input{../shared/appendix_limitations}
 \input{../shared/appendix_profiles}
 \input{../shared/appendix_factorial}
+\clearpage

@@ -264,8 +264,10 @@ def main():
                     help="print the numbers of rows with fewer cells than expected (marked) instead of ??")
     inc = ap.parse_args().allow_incomplete
     OUT.mkdir(parents=True, exist_ok=True)
-    fix, e2e = load("fix"), load("e2e")
+    fix_nat, fix, e2e = load("fix_nat"), load("fix"), load("e2e")
     cols = [("closure", True), ("tt_success", True), ("pvt_success", True)]
+    if fix_nat:
+        main_table(fix_nat, cols, "main_nat.tex", allow_incomplete=inc)
     if fix:
         main_table(fix, cols, "main_fix.tex", allow_incomplete=inc)
     if e2e:
@@ -300,7 +302,8 @@ def main():
     if e:
         delta_table(e, "ablation_e2e.tex", [("closure", "Closure (\\%)"), ("pvt_success", "PVT (\\%)"),
                                             ("nominal_closure", "Nominal (\\%)")], inc)
-    for name, fname in (("fix", "families_fix.tex"), ("e2e", "families_e2e.tex"), ("ag_fix", "families_gym.tex")):
+    for name, fname in (("fix_nat", "families_nat.tex"), ("fix", "families_fix.tex"),
+                        ("e2e", "families_e2e.tex"), ("ag_fix", "families_gym.tex")):
         fs = load(name)
         if fs:
             family_table(fs, fname, inc)

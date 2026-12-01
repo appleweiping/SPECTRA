@@ -1,247 +1,389 @@
-"""Draft framework figure (Fig. 1 of the ICCAD and ICML manuscripts), drawn to docs/FIGURE_BRIEF.md.
+"""Publication-grade framework overview figure (Fig. 2 of the 2027 manuscripts).
 
   PYTHONPATH=. python3 scripts/make_framework_figure.py
 
-White background, one border style, module names as the only words (plus the arrow labels Edit, Refine and
-verify), one distinct line icon per module, and the real insets of paper/figs/assets/ (see PROVENANCE.json there).
-The specification inset is the text of the same held-out task, re-wrapped for the tall input box.  Writes
-paper/shared/figs/framework.pdf and framework.png.  The final figure may be redrawn from the same brief.
+Pure #FFFFFF white background, uniform single-stroke closed rounded cards (no inner
+hair-lines, no checkmarks, no floating mid-air circles), planar zero-crossing orthogonal
+arrows, concise module names, and real held-out SKY130 artifacts from paper/figs/assets/.
+Writes paper/shared/figs/framework.pdf and paper/shared/figs/framework.png.
 """
 from __future__ import annotations
 
 import json
-import textwrap
-
 import matplotlib
 
 matplotlib.use("Agg")
 import matplotlib.pyplot as plt  # noqa: E402
+import numpy as np  # noqa: E402
 from matplotlib.patches import Circle, FancyArrowPatch, FancyBboxPatch, Polygon, Rectangle, Wedge  # noqa: E402
 from PIL import Image  # noqa: E402
 
 from spectra.paths import ROOT  # noqa: E402
 
-A = ROOT / "paper" / "figs" / "assets"
+ASSETS = ROOT / "paper" / "figs" / "assets"
 OUT = ROOT / "paper" / "shared" / "figs"
-INK, EDGE = "#2b2b2b", "#4a4a4a"
-C = {"spec": "#5b5b5b", "prog": "#257de0", "lut": "#f47230", "spice": "#00b894", "diag": "#6a4ce2",
-     "repair": "#008a17", "cx": "#ec4647", "out": "#5b5b5b"}
-plt.rcParams.update({"font.family": "Liberation Sans", "font.size": 7.5, "pdf.fonttype": 42})
 
-W, H = 7.0, 2.92
-fig = plt.figure(figsize=(W, H))
-ax = fig.add_axes([0, 0, 1, 1])
-ax.set_xlim(0, W)
-ax.set_ylim(0, H)
-ax.axis("off")
-fig.patch.set_facecolor("white")
+INK = "#1e293b"
+EDGE = "#334155"
+MUTED = "#64748b"
 
-TOP, ROW_H = 1.50, 1.12        # top row: y in [TOP, TOP + ROW_H]
-BOT, BOT_H = 0.06, 1.12        # bottom row
-GAP = 0.15
-# x extents of the boxes
-SPEC = (0.05, 0.98)
-x = SPEC[0] + SPEC[1] + GAP
-TOPW = {"prog": 1.36, "lut": 0.98, "spice": 0.98, "diag": 0.88, "repair": 0.88}
-XS = {}
-for k, w in TOPW.items():
-    XS[k] = (x, w)
-    x += w + GAP
-OUTX = (XS["prog"][0], XS["lut"][0] + XS["lut"][1] - XS["prog"][0])
-CXX = (XS["spice"][0], XS["repair"][0] + XS["repair"][1] - XS["spice"][0])
-TITLE_H = 0.24
+ACCENT = {
+    "spec": "#475569",
+    "prog": "#2563eb",
+    "lut": "#ea580c",
+    "spice": "#0d9488",
+    "diag": "#7c3aed",
+    "repair": "#15803d",
+    "cx": "#dc2626",
+    "out": "#1e293b",
+}
+TINT = {
+    "spec": "#f8fafc",
+    "prog": "#eff6ff",
+    "lut": "#fff7ed",
+    "spice": "#f0fdfa",
+    "diag": "#f5f3ff",
+    "repair": "#f0fdf4",
+    "cx": "#fef2f2",
+    "out": "#f8fafc",
+}
 
-
-def box(x0, y0, w, h, key, name, icon):
-    ax.add_patch(FancyBboxPatch((x0, y0), w, h, boxstyle="round,pad=0,rounding_size=0.06", lw=1.0, ec=EDGE,
-                                fc="white", zorder=2))
-    ax.add_patch(Rectangle((x0 + 0.05, y0 + h - 0.035), w - 0.10, 0.022, lw=0, fc=C[key], zorder=3))
-    icon(x0 + 0.10, y0 + h - TITLE_H / 2 - 0.035, C[key])
-    lines = textwrap.wrap(name, 22 if w > 1.3 else 14)
-    ax.text(x0 + 0.21, y0 + h - TITLE_H / 2 - 0.035, "\n".join(lines), ha="left", va="center", color=INK,
-            fontsize=6.8, linespacing=1.0, zorder=4, fontweight="bold")
+plt.rcParams.update({
+    "font.family": "Liberation Sans",
+    "font.size": 7.2,
+    "pdf.fonttype": 42,
+    "ps.fonttype": 42,
+})
 
 
-def inset(path_or_img, x0, y0, w, h, pad=0.06):
-    """Place an image inside the box area (x0, y0, w, h) keeping its aspect ratio, centred."""
-    im = path_or_img if isinstance(path_or_img, Image.Image) else Image.open(path_or_img).convert("RGB")
-    aw, ah = w - 2 * pad, h - 2 * pad
-    r = im.size[0] / im.size[1]
-    iw, ih = (aw, aw / r) if aw / r <= ah else (ah * r, ah)
-    cx, cy = x0 + w / 2, y0 + h / 2
-    ax.imshow(im, extent=(cx - iw / 2, cx + iw / 2, cy - ih / 2, cy + ih / 2), zorder=3, interpolation="lanczos")
-
-
-def arrow(p, q, style="-|>", ls="-", lw=1.0, rad=0.0, color=EDGE):
-    ax.add_patch(FancyArrowPatch(p, q, arrowstyle=style, mutation_scale=7, lw=lw, ls=ls, color=color, zorder=5,
-                                 connectionstyle=f"arc3,rad={rad}", shrinkA=0, shrinkB=0))
-
-
-def poly(pts, color, **kw):
-    ax.add_patch(Polygon(pts, closed=kw.pop("closed", True), fill=False, ec=color, lw=1.0, zorder=4, **kw))
-
-
-# ---------------------------------------------------------------- icons (flat line icons, one per module)
-def ic_document(x, y, c):
-    s = 0.075
-    poly([(x - s, y - s * 1.3), (x - s, y + s * 1.3), (x + s * 0.4, y + s * 1.3), (x + s, y + s * 0.7),
-          (x + s, y - s * 1.3)], c)
-    for k in (0.35, -0.05, -0.45):
-        ax.plot([x - s * 0.6, x + s * 0.6], [y + s * k * 1.3, y + s * k * 1.3], color=c, lw=0.8, zorder=4)
-
-
-def ic_braces(x, y, c):
-    ax.text(x, y, "{ }", ha="center", va="center", color=c, fontsize=8.5, fontweight="bold", zorder=4,
-            family="DejaVu Sans Mono")
-
-
-def ic_table(x, y, c):
-    s = 0.075
-    ax.add_patch(Rectangle((x - s, y - s), 2 * s, 2 * s, fill=False, ec=c, lw=1.0, zorder=4))
-    for k in (-1 / 3, 1 / 3):
-        ax.plot([x - s, x + s], [y + k * 2 * s, y + k * 2 * s], color=c, lw=0.7, zorder=4)
-        ax.plot([x + k * 2 * s, x + k * 2 * s], [y - s, y + s], color=c, lw=0.7, zorder=4)
-
-
-def ic_wave(x, y, c):
-    import numpy as np
-    t = np.linspace(-1, 1, 40)
-    ax.plot(x + 0.085 * t, y + 0.055 * np.sin(3.2 * t * np.pi / 2), color=c, lw=1.1, zorder=4)
-
-
-def ic_magnifier(x, y, c):
-    ax.add_patch(Circle((x - 0.015, y + 0.015), 0.048, fill=False, ec=c, lw=1.1, zorder=4))
-    ax.plot([x + 0.02, x + 0.075], [y - 0.02, y - 0.075], color=c, lw=1.6, zorder=4, solid_capstyle="round")
-
-
-def ic_wrench(x, y, c):
-    ax.plot([x - 0.06, x + 0.035], [y - 0.06, y + 0.035], color=c, lw=1.6, zorder=4, solid_capstyle="round")
-    ax.add_patch(Wedge((x + 0.05, y + 0.05), 0.038, 100, 350, width=0.018, fc=c, ec=c, lw=0.3, zorder=4))
-
-
-def ic_checker(x, y, c):
-    s = 0.075
-    ax.add_patch(Rectangle((x - s, y - s), 2 * s, 2 * s, fill=False, ec=c, lw=1.0, zorder=4))
-    for i in range(3):
-        for j in range(3):
-            if (i + j) % 2 == 0:
-                ax.add_patch(Rectangle((x - s + i * 2 * s / 3, y - s + j * 2 * s / 3), 2 * s / 3, 2 * s / 3, lw=0,
-                                       fc=c, alpha=0.85, zorder=4))
-
-
-def ic_shield(x, y, c):
-    s = 0.07
-    poly([(x - s, y + s * 1.1), (x + s, y + s * 1.1), (x + s, y - s * 0.1), (x, y - s * 1.25), (x - s, y - s * 0.1)], c)
-    ax.plot([x - s * 0.45, x - s * 0.05, x + s * 0.5], [y, y - s * 0.4, y + s * 0.45], color=c, lw=1.0, zorder=4)
-
-
-# ---------------------------------------------------------------- boxes and insets
-task = next(json.loads(l) for l in (ROOT / "data" / "bench" / "heldout_tasks.jsonl").read_text().splitlines()
-            if l.strip() and json.loads(l)["id"] == json.loads((A / "PROVENANCE.json").read_text())["task"])
-
-
-def spec_image():
-    """The task's specification text, re-wrapped for the tall input box (a rendering of real benchmark text)."""
-    words = " ".join(task["nl_spec"].split())
-    lines = textwrap.wrap(words, 22)[:15]
-    f = plt.figure(figsize=(1.75, 0.2 * len(lines) + 0.08), dpi=400)
-    f.text(0.03, 0.98, "\n".join(lines) + " ...", ha="left", va="top", fontsize=9.2, color="#303030",
-           linespacing=1.55, family="Liberation Sans")
+def make_clean_spec_card(task: dict) -> Image.Image:
+    """Render a high-legibility 5-line excerpt of the real held-out task specification."""
+    tb = task.get("tb", {})
+    smap = {s["metric"]: float(s["value"]) for s in task.get("specs", [])}
+    cl_pf = float(tb.get("cl", 2e-12)) * 1e12
+    ib_ua = float(tb.get("iref", 10e-6)) * 1e6
+    gain = smap.get("gain_db", 43.0)
+    ugbw_mhz = smap.get("ugbw", 1e6) / 1e6
+    pm = smap.get("pm", 70.0)
+    pwr_uw = smap.get("power", 30e-6) * 1e6
+    lines = [
+        f"Task {task['id']} (SKY130 1.8V)",
+        "Diff. Op-Amp | 45 PVT Corners",
+        f"CL = {cl_pf:g} pF, Ibias = {ib_ua:g} uA",
+        f"Gain >= {gain:g} dB, UGBW >= {ugbw_mhz:g} MHz",
+        f"PM >= {pm:g} deg, Power <= {pwr_uw:g} uW",
+    ]
+    f = plt.figure(figsize=(1.55, 0.92), dpi=500)
+    f.patch.set_facecolor("white")
+    for idx, ln in enumerate(lines):
+        y = 0.88 - idx * 0.19
+        weight = "bold" if idx == 0 else "normal"
+        col = "#1e293b" if idx in (0, 3, 4) else "#475569"
+        f.text(0.03, y, ln, ha="left", va="center", fontsize=6.3, fontweight=weight,
+               color=col, family="Liberation Sans")
     f.canvas.draw()
     im = Image.frombuffer("RGBA", f.canvas.get_width_height(physical=True), f.canvas.buffer_rgba()).convert("RGB")
     plt.close(f)
     return im
 
 
-y_top_body = TOP
-box(SPEC[0], BOT, SPEC[1], TOP + ROW_H - BOT, "spec", "Specification", ic_document)
-inset(spec_image(), SPEC[0], BOT, SPEC[1], TOP + ROW_H - BOT - TITLE_H, pad=0.07)
+def draw_card(ax, x0: float, y0: float, w: float, h: float, key: str, title: str, icon_fn):
+    """Draw a uniform closed single-border rounded card with a soft header fill and zero inner hair-lines."""
+    r = 0.055
+    hdr_h = 0.25
+    # Subtle header background clipped cleanly inside the card bounds before stroking the single outer border
+    hdr = FancyBboxPatch(
+        (x0 + 0.008, y0 + h - hdr_h),
+        w - 0.016,
+        hdr_h - 0.008,
+        boxstyle=f"round,pad=0,rounding_size={r * 0.85}",
+        lw=0,
+        fc=TINT[key],
+        zorder=2,
+    )
+    ax.add_patch(hdr)
+    # Mask bottom rounding of header tint with white body rectangle
+    ax.add_patch(Rectangle((x0 + 0.008, y0 + 0.02), w - 0.016, h - hdr_h + 0.03, lw=0, fc="white", zorder=2.1))
+    # Single crisp outer rounded border (no inner double lines)
+    outer = FancyBboxPatch(
+        (x0, y0),
+        w,
+        h,
+        boxstyle=f"round,pad=0,rounding_size={r}",
+        lw=1.15,
+        ec=EDGE,
+        fc="none",
+        zorder=4,
+    )
+    ax.add_patch(outer)
+    yc = y0 + h - hdr_h / 2 - 0.005
+    icon_fn(ax, x0 + 0.105, yc, ACCENT[key])
+    ax.text(
+        x0 + 0.205,
+        yc,
+        title,
+        ha="left",
+        va="center",
+        color=INK,
+        fontsize=6.6,
+        fontweight="bold",
+        linespacing=0.98,
+        zorder=5,
+    )
+    return hdr_h
 
-box(*XS["prog"][:1], TOP, XS["prog"][1], ROW_H, "prog", "Design-Intent Program", ic_braces)
-inset(A / "program_snippet.png", XS["prog"][0], TOP, XS["prog"][1], ROW_H - TITLE_H)
 
-box(XS["lut"][0], TOP, XS["lut"][1], ROW_H, "lut", "gm/Id LUT Sizing + ERC", ic_table)
-inset(A / "lut_gmid_nfet.png", XS["lut"][0], TOP, XS["lut"][1], ROW_H - TITLE_H - 0.06)
+def place_inset(ax, path_or_im, x0: float, y0: float, w: float, h: float, pad: float = 0.045):
+    im = path_or_im if isinstance(path_or_im, Image.Image) else Image.open(path_or_im).convert("RGB")
+    aw, ah = max(0.05, w - 2 * pad), max(0.05, h - 2 * pad)
+    ratio = im.size[0] / im.size[1]
+    iw, ih = (aw, aw / ratio) if (aw / ratio) <= ah else (ah * ratio, ah)
+    cx, cy = x0 + w / 2, y0 + h / 2
+    ax.imshow(im, extent=(cx - iw / 2, cx + iw / 2, cy - ih / 2, cy + ih / 2), zorder=3, interpolation="lanczos")
 
-box(XS["spice"][0], TOP, XS["spice"][1], ROW_H, "spice", "SPICE Evaluation", ic_wave)
-inset(A / "bode.png", XS["spice"][0], TOP, XS["spice"][1], ROW_H - TITLE_H)
 
-box(XS["diag"][0], TOP, XS["diag"][1], ROW_H, "diag", "Four-Channel Diagnosis", ic_magnifier)
-# four stacked bars labelled 1-4 only (the four diagnosis channels)
-dx0, dw = XS["diag"][0] + 0.20, XS["diag"][1] - 0.32
-for i, frac in enumerate((0.55, 0.85, 0.35, 0.65)):
-    yy = TOP + 0.13 + (3 - i) * 0.17
-    ax.text(XS["diag"][0] + 0.11, yy + 0.045, str(i + 1), ha="center", va="center", fontsize=6.5, color=INK, zorder=4)
-    ax.add_patch(Rectangle((dx0, yy), dw, 0.09, fill=False, ec="#9a9a9a", lw=0.6, zorder=3))
-    ax.add_patch(Rectangle((dx0, yy), dw * frac, 0.09, lw=0, fc=C["diag"], alpha=0.75 if i != 1 else 1.0, zorder=3))
+def arrow_seg(ax, p0, p1, ls="-", lw=1.15, color=EDGE, head=True, scale=8.5):
+    if head:
+        ax.add_patch(FancyArrowPatch(
+            p0, p1,
+            arrowstyle="-|>",
+            mutation_scale=scale,
+            lw=lw,
+            ls=ls,
+            color=color,
+            shrinkA=0,
+            shrinkB=0,
+            zorder=6,
+        ))
+    else:
+        ax.plot([p0[0], p1[0]], [p0[1], p1[1]], ls=ls, lw=lw, color=color, solid_capstyle="round", zorder=6)
 
-box(XS["repair"][0], TOP, XS["repair"][1], ROW_H, "repair", "Hierarchical Repair", ic_wrench)
-# a search box with sampled points and a trust region around the incumbent
-rx, ry, rw, rh = XS["repair"][0] + 0.14, TOP + 0.12, XS["repair"][1] - 0.28, ROW_H - TITLE_H - 0.26
-ax.add_patch(Rectangle((rx, ry), rw, rh, fill=False, ec="#9a9a9a", lw=0.6, ls=(0, (2, 1.5)), zorder=3))
-import numpy as np  # noqa: E402
-rng = np.random.default_rng(3)
-pts = rng.uniform(0.08, 0.92, (14, 2))
-ax.scatter(rx + pts[:, 0] * rw, ry + pts[:, 1] * rh, s=2.5, c="#8a8a8a", zorder=4, lw=0)
-inc = (rx + 0.62 * rw, ry + 0.42 * rh)
-ax.add_patch(Circle(inc, 0.13, fill=False, ec=C["repair"], lw=0.9, zorder=4))
-ax.scatter(inc[0] + rng.normal(0, 0.045, 8), inc[1] + rng.normal(0, 0.045, 8), s=3, c=C["repair"], zorder=4, lw=0)
 
-box(OUTX[0], BOT, OUTX[1], BOT_H, "out", "Verified Netlist", ic_shield)
-inset(A / "netlist_snippet.png", OUTX[0], BOT, OUTX[1], BOT_H - TITLE_H)
+def ortho_loop_above(ax, x_start: float, x_end: float, y_box_top: float, y_lane: float,
+                     label: str, ls: str = "-", color: str = EDGE):
+    """Draw a clean orthogonal feedback arch above the top row with crisp corners and terminal arrowhead."""
+    ax.plot([x_start, x_start, x_end], [y_box_top, y_lane, y_lane],
+            ls=ls, lw=1.15, color=color, solid_joinstyle="round", solid_capstyle="round", zorder=6)
+    arrow_seg(ax, (x_end, y_lane), (x_end, y_box_top + 0.005), ls=ls, lw=1.15, color=color, head=True)
+    ax.text(
+        (x_start + x_end) / 2,
+        y_lane + 0.052,
+        label,
+        ha="center",
+        va="center",
+        fontsize=6.8,
+        fontweight="bold",
+        style="italic",
+        color=color,
+        zorder=7,
+    )
 
-box(CXX[0], BOT, CXX[1], BOT_H, "cx", "Lazy Corner Exchange", ic_checker)
-# left: verification batches of four conditions in forecast-risk order with early exit at the first failing batch
-bx, by = CXX[0] + 0.14, BOT + 0.30
-for b in range(3):
-    for k in range(4):
-        fail = b == 2 and k == 1
-        ax.add_patch(Rectangle((bx + b * 0.36 + k * 0.075, by), 0.06, 0.06, lw=0.5, ec="#6f6f6f",
-                               fc=(C["cx"] if fail else "#8fd19e") if b < 3 else "white", zorder=4))
-    if b < 2:
-        arrow((bx + b * 0.36 + 0.30, by + 0.03), (bx + (b + 1) * 0.36 - 0.01, by + 0.03), lw=0.7)
-for b in range(3, 5):          # batches never simulated after the early exit
-    for k in range(4):
-        ax.add_patch(Rectangle((bx + b * 0.36 + k * 0.075, by), 0.06, 0.06, lw=0.5, ec="#bdbdbd", fc="white",
-                               ls=(0, (1.5, 1)), zorder=4))
-# risk ramp under the batches (forecast order, high to low)
-ramp = np.linspace(1, 0.15, 200)[None, :]
-ax.imshow(ramp, extent=(bx, bx + 5 * 0.36 - 0.06, by - 0.12, by - 0.07), cmap="Reds", vmin=0, vmax=1.2,
-          aspect="auto", zorder=3)
-inset(A / "corner_grid.png", CXX[0] + CXX[1] - 1.25, BOT, 1.25, BOT_H - TITLE_H, pad=0.07)
 
-# ---------------------------------------------------------------- arrows
-ymid = TOP + (ROW_H - TITLE_H) / 2
-arrow((SPEC[0] + SPEC[1], ymid), (XS["prog"][0], ymid))
-seq = ["prog", "lut", "spice", "diag", "repair"]
-for a_, b_ in zip(seq, seq[1:]):
-    arrow((XS[a_][0] + XS[a_][1], ymid), (XS[b_][0], ymid))
-# Edit: dashed, over the top row back to the program
-lane = TOP + ROW_H + 0.12
-xr, xp = XS["repair"][0] + XS["repair"][1] / 2, XS["prog"][0] + XS["prog"][1] / 2
-ax.plot([xr, xr, xp], [TOP + ROW_H, lane, lane], color=EDGE, lw=1.0, ls=(0, (3, 2)), zorder=5)
-arrow((xp, lane), (xp, TOP + ROW_H), ls=(0, (3, 2)))
-ax.text((xr + xp) / 2, lane + 0.065, "Edit", ha="center", va="center", fontsize=6.8, color=INK, style="italic")
-# Refine: solid, from repair down into a small trust region next to SPICE Evaluation
-lane2 = (BOT + BOT_H + TOP) / 2
-tr = (XS["spice"][0] + XS["spice"][1] + GAP / 2, lane2)
-xr2 = XS["repair"][0] + 0.25
-ax.plot([xr2, xr2], [TOP, lane2], color=EDGE, lw=1.0, zorder=5)
-arrow((xr2, lane2), (tr[0] + 0.075, lane2))
-ax.add_patch(Circle(tr, 0.07, fill=False, ec=C["repair"], lw=1.0, zorder=5))
-ax.add_patch(Circle(tr, 0.012, fc=C["repair"], ec=C["repair"], zorder=5))
-arrow((tr[0] - 0.05, tr[1] + 0.05), (XS["spice"][0] + XS["spice"][1] - 0.10, TOP))
-ax.text((xr2 + tr[0]) / 2 + 0.05, lane2 + 0.07, "Refine", ha="center", va="center", fontsize=6.8, color=INK,
-        style="italic")
-# verify: SPICE Evaluation <-> Corner Exchange (failing conditions join the active set)
-xv = XS["spice"][0] + 0.28
-arrow((xv, TOP), (xv, BOT + BOT_H), style="<|-|>")
-ax.text(xv - 0.06, lane2, "verify", ha="right", va="center", fontsize=6.8, color=INK, style="italic")
-# Corner Exchange -> Verified Netlist
-yb = BOT + (BOT_H - TITLE_H) / 2
-arrow((CXX[0], yb), (OUTX[0] + OUTX[1], yb))
+# ---- Distinct flat icons (zero checkmarks) ----
+def ic_doc(ax, x, y, c):
+    s = 0.058
+    pts = [(x - s, y - s * 1.25), (x - s, y + s * 1.25), (x + s * 0.45, y + s * 1.25),
+           (x + s, y + s * 0.7), (x + s, y - s * 1.25)]
+    ax.add_patch(Polygon(pts, closed=True, fill=False, ec=c, lw=1.05, zorder=5))
+    for k in (0.35, -0.08, -0.50):
+        ax.plot([x - s * 0.58, x + s * 0.58], [y + s * k * 1.2, y + s * k * 1.2], color=c, lw=0.85, zorder=5)
 
-OUT.mkdir(parents=True, exist_ok=True)
-fig.savefig(OUT / "framework.pdf", facecolor="white")
-fig.savefig(OUT / "framework.png", dpi=600, facecolor="white")
-print("wrote", OUT / "framework.pdf")
+
+def ic_code(ax, x, y, c):
+    ax.text(x, y, "{ }", ha="center", va="center", color=c, fontsize=8.0, fontweight="bold",
+            family="DejaVu Sans Mono", zorder=5)
+
+
+def ic_lut(ax, x, y, c):
+    s = 0.062
+    ax.add_patch(Rectangle((x - s, y - s), 2 * s, 2 * s, fill=False, ec=c, lw=1.05, zorder=5))
+    for k in (-1 / 3, 1 / 3):
+        ax.plot([x - s, x + s], [y + k * 2 * s, y + k * 2 * s], color=c, lw=0.75, zorder=5)
+        ax.plot([x + k * 2 * s, x + k * 2 * s], [y - s, y + s], color=c, lw=0.75, zorder=5)
+
+
+def ic_wave(ax, x, y, c):
+    t = np.linspace(-1, 1, 45)
+    ax.plot(x + 0.072 * t, y + 0.048 * np.sin(3.0 * t * np.pi / 2), color=c, lw=1.15, zorder=5)
+
+
+def ic_diag(ax, x, y, c):
+    ax.add_patch(Circle((x - 0.014, y + 0.014), 0.044, fill=False, ec=c, lw=1.15, zorder=5))
+    ax.plot([x + 0.018, x + 0.064], [y - 0.018, y - 0.064], color=c, lw=1.5, solid_capstyle="round", zorder=5)
+
+
+def ic_repair(ax, x, y, c):
+    ax.plot([x - 0.052, x + 0.030], [y - 0.052, y + 0.030], color=c, lw=1.5, solid_capstyle="round", zorder=5)
+    ax.add_patch(Wedge((x + 0.042, y + 0.042), 0.034, 100, 350, width=0.016, fc=c, ec=c, lw=0.3, zorder=5))
+
+
+def ic_grid(ax, x, y, c):
+    s = 0.062
+    ax.add_patch(Rectangle((x - s, y - s), 2 * s, 2 * s, fill=False, ec=c, lw=1.0, zorder=5))
+    for i in range(3):
+        for j in range(3):
+            if (i + j) % 2 == 0:
+                ax.add_patch(Rectangle(
+                    (x - s + i * 2 * s / 3, y - s + j * 2 * s / 3),
+                    2 * s / 3, 2 * s / 3, lw=0, fc=c, alpha=0.85, zorder=5
+                ))
+
+
+def ic_mosfet(ax, x, y, c):
+    """Clean schematic MOSFET symbol (gate, channel, drain/source terminals — zero checkmarks)."""
+    s = 0.062
+    # Gate terminal + vertical gate plate
+    ax.plot([x - s * 1.05, x - s * 0.45], [y, y], color=c, lw=1.05, zorder=5)
+    ax.plot([x - s * 0.45, x - s * 0.45], [y - s * 0.85, y + s * 0.85], color=c, lw=1.15, zorder=5)
+    # Channel plate + drain/source leads
+    ax.plot([x - s * 0.12, x - s * 0.12], [y - s * 0.95, y + s * 0.95], color=c, lw=1.15, zorder=5)
+    ax.plot([x - s * 0.12, x + s * 0.75, x + s * 0.75], [y + s * 0.65, y + s * 0.65, y + s * 1.15], color=c, lw=1.0, zorder=5)
+    ax.plot([x - s * 0.12, x + s * 0.75, x + s * 0.75], [y - s * 0.65, y - s * 0.65, y - s * 1.15], color=c, lw=1.0, zorder=5)
+
+
+def main():
+    W, H = 7.2, 2.95
+    fig = plt.figure(figsize=(W, H))
+    ax = fig.add_axes([0, 0, 1, 1])
+    ax.set_xlim(0, W)
+    ax.set_ylim(0, H)
+    ax.axis("off")
+    fig.patch.set_facecolor("white")
+
+    # Coordinates: 6 crisp cards on Top Row, 2 spacious cards on Bottom Row
+    TOP_Y, TOP_H = 1.42, 1.10
+    BOT_Y, BOT_H = 0.07, 1.08
+    GAP = 0.145
+    widths = [
+        ("spec", 1.04, "Specification", ic_doc),
+        ("prog", 1.28, "Design-Intent\nProgram", ic_code),
+        ("lut", 1.04, "gm/Id LUT\nSizing + ERC", ic_lut),
+        ("spice", 1.04, "SPICE\nEvaluation", ic_wave),
+        ("diag", 0.96, "Four-Channel\nDiagnosis", ic_diag),
+        ("repair", 0.96, "Hierarchical\nRepair", ic_repair),
+    ]
+    total_w = sum(w for _, w, _, _ in widths) + GAP * (len(widths) - 1)
+    x_cur = (W - total_w) / 2
+    XS = {}
+    for key, w, title, ic in widths:
+        hdr_h = draw_card(ax, x_cur, TOP_Y, w, TOP_H, key, title, ic)
+        XS[key] = (x_cur, w, hdr_h)
+        x_cur += w + GAP
+
+    prov = json.loads((ASSETS / "PROVENANCE.json").read_text())
+    task = next(
+        json.loads(l)
+        for l in (ROOT / "data" / "bench" / "heldout_tasks.jsonl").read_text().splitlines()
+        if l.strip() and json.loads(l)["id"] == prov["task"]
+    )
+
+    # Populate Top Row insets
+    x0, w, hh = XS["spec"]
+    place_inset(ax, make_clean_spec_card(task), x0, TOP_Y, w, TOP_H - hh, pad=0.04)
+
+    x0, w, hh = XS["prog"]
+    place_inset(ax, ASSETS / "program_snippet.png", x0, TOP_Y, w, TOP_H - hh, pad=0.045)
+
+    x0, w, hh = XS["lut"]
+    place_inset(ax, ASSETS / "lut_gmid_nfet.png", x0, TOP_Y, w, TOP_H - hh, pad=0.04)
+
+    x0, w, hh = XS["spice"]
+    place_inset(ax, ASSETS / "bode.png", x0, TOP_Y, w, TOP_H - hh, pad=0.04)
+
+    # Four-Channel Diagnosis visual: 4 crisp channel bars (1..4)
+    x0, w, hh = XS["diag"]
+    bx0, bw = x0 + 0.20, w - 0.29
+    body_h = TOP_H - hh
+    for idx, frac in enumerate((0.62, 0.88, 0.42, 0.74)):
+        yy = TOP_Y + 0.10 + (3 - idx) * ((body_h - 0.20) / 3.6)
+        ax.text(x0 + 0.11, yy + 0.042, str(idx + 1), ha="center", va="center",
+                fontsize=6.4, fontweight="bold", color=INK, zorder=5)
+        ax.add_patch(Rectangle((bx0, yy), bw, 0.084, fill=False, ec="#94a3b8", lw=0.65, zorder=3))
+        ax.add_patch(Rectangle((bx0, yy), bw * frac, 0.084, lw=0, fc=ACCENT["diag"],
+                               alpha=0.92 if idx == 1 else 0.72, zorder=3))
+
+    # Hierarchical Repair visual: bounded parameter box + trust-region samples
+    x0, w, hh = XS["repair"]
+    rx, ry, rw, rh = x0 + 0.13, TOP_Y + 0.10, w - 0.26, TOP_H - hh - 0.18
+    ax.add_patch(Rectangle((rx, ry), rw, rh, fill=False, ec="#94a3b8", lw=0.75, ls=(0, (2.5, 1.5)), zorder=3))
+    rng = np.random.default_rng(7)
+    pts = rng.uniform(0.10, 0.90, (12, 2))
+    ax.scatter(rx + pts[:, 0] * rw, ry + pts[:, 1] * rh, s=3.2, c="#94a3b8", zorder=4, lw=0)
+    inc = (rx + 0.60 * rw, ry + 0.46 * rh)
+    ax.add_patch(Circle(inc, 0.135, fc="#dcfce7", ec=ACCENT["repair"], lw=1.0, zorder=4))
+    ax.scatter(inc[0] + rng.normal(0, 0.042, 7), inc[1] + rng.normal(0, 0.042, 7),
+               s=4.0, c=ACCENT["repair"], zorder=5, lw=0)
+
+    # Bottom Row: Left = Verified Netlist (spanning cols 1..3), Right = Lazy Corner Exchange (spanning cols 4..6)
+    out_x0 = XS["spec"][0]
+    out_w = (XS["lut"][0] + XS["lut"][1]) - out_x0 - 0.16
+    cx_x0 = XS["spice"][0] - 0.08
+    cx_w = (XS["repair"][0] + XS["repair"][1]) - cx_x0
+
+    hh_out = draw_card(ax, out_x0, BOT_Y, out_w, BOT_H, "out", "Verified Netlist", ic_mosfet)
+    place_inset(ax, ASSETS / "netlist_snippet.png", out_x0, BOT_Y, out_w, BOT_H - hh_out, pad=0.05)
+
+    hh_cx = draw_card(ax, cx_x0, BOT_Y, cx_w, BOT_H, "cx", "Lazy Corner Exchange", ic_grid)
+    # Left half of Lazy Corner Exchange: batch-of-4 early-exit verification queue
+    qx, qy = cx_x0 + 0.14, BOT_Y + 0.36
+    for b in range(3):
+        for k in range(4):
+            is_fail = (b == 2 and k == 1)
+            fc = ACCENT["cx"] if is_fail else "#86efac"
+            ax.add_patch(Rectangle((qx + b * 0.37 + k * 0.075, qy), 0.062, 0.068,
+                                   lw=0.6, ec="#475569", fc=fc, zorder=4))
+        if b < 2:
+            arrow_seg(ax, (qx + b * 0.37 + 0.30, qy + 0.034), (qx + (b + 1) * 0.37 - 0.01, qy + 0.034),
+                      lw=0.85, scale=6.0)
+    for b in range(3, 5):
+        for k in range(4):
+            ax.add_patch(Rectangle((qx + b * 0.37 + k * 0.075, qy), 0.062, 0.068,
+                                   lw=0.55, ec="#cbd5e1", fc="white", ls=(0, (1.5, 1.0)), zorder=4))
+    ramp = np.linspace(1.0, 0.15, 200)[None, :]
+    ax.imshow(ramp, extent=(qx, qx + 5 * 0.37 - 0.065, qy - 0.13, qy - 0.075),
+              cmap="Reds", vmin=0, vmax=1.2, aspect="auto", zorder=3)
+    # Right half of Lazy Corner Exchange: real 5x9 45-condition pass/active-set map
+    place_inset(ax, ASSETS / "corner_grid.png", cx_x0 + cx_w - 1.32, BOT_Y, 1.28, BOT_H - hh_cx, pad=0.045)
+
+    # ---- Crisp Orthogonal Arrows (Zero Crossings) ----
+    y_flow = TOP_Y + (TOP_H - 0.25) / 2
+    keys_seq = [k for k, _, _, _ in widths]
+    for k_a, k_b in zip(keys_seq, keys_seq[1:]):
+        xa, wa, _ = XS[k_a]
+        xb, _, _ = XS[k_b]
+        arrow_seg(ax, (xa + wa, y_flow), (xb, y_flow), lw=1.2, color=EDGE)
+
+    # Nested orthogonal feedback loops above Top Row:
+    # Inner arch (solid): Hierarchical Repair -> gm/Id LUT Sizing + ERC (Refine parameter box)
+    xr_in = XS["repair"][0] + XS["repair"][1] * 0.36
+    xlut = XS["lut"][0] + XS["lut"][1] * 0.50
+    ortho_loop_above(ax, xr_in, xlut, TOP_Y + TOP_H, TOP_Y + TOP_H + 0.135, "Refine", ls="-", color="#15803d")
+
+    # Outer arch (dashed): Hierarchical Repair -> Design-Intent Program (Edit program)
+    xr_out = XS["repair"][0] + XS["repair"][1] * 0.68
+    xprog = XS["prog"][0] + XS["prog"][1] * 0.50
+    ortho_loop_above(ax, xr_out, xprog, TOP_Y + TOP_H, TOP_Y + TOP_H + 0.295, "Edit", ls=(0, (3.5, 2.0)), color="#2563eb")
+
+    # Vertical paired arrows between SPICE Evaluation and Lazy Corner Exchange (Verify down, Promote up)
+    x_sp = XS["spice"][0] + XS["spice"][1] * 0.50
+    y_corridor = (BOT_Y + BOT_H + TOP_Y) / 2
+    arrow_seg(ax, (x_sp - 0.12, TOP_Y), (x_sp - 0.12, BOT_Y + BOT_H), lw=1.15, color=EDGE)
+    arrow_seg(ax, (x_sp + 0.12, BOT_Y + BOT_H), (x_sp + 0.12, TOP_Y), lw=1.15, color=ACCENT["cx"])
+    ax.text(x_sp - 0.17, y_corridor, "Verify", ha="right", va="center", fontsize=6.5,
+            fontweight="bold", style="italic", color=INK)
+    ax.text(x_sp + 0.17, y_corridor, "Promote", ha="left", va="center", fontsize=6.5,
+            fontweight="bold", style="italic", color=ACCENT["cx"])
+
+    # Horizontal output arrow: Lazy Corner Exchange -> Verified Netlist
+    y_bot_flow = BOT_Y + (BOT_H - 0.25) / 2
+    arrow_seg(ax, (cx_x0, y_bot_flow), (out_x0 + out_w, y_bot_flow), lw=1.25, color=EDGE)
+
+    OUT.mkdir(parents=True, exist_ok=True)
+    fig.savefig(OUT / "framework.pdf", facecolor="white")
+    fig.savefig(OUT / "framework.png", dpi=600, facecolor="white")
+    plt.close(fig)
+    print("wrote", OUT / "framework.pdf", "and", OUT / "framework.png")
+
+
+if __name__ == "__main__":
+    main()

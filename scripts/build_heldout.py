@@ -54,7 +54,7 @@ def _key(x):
     return tuple(sorted((k, round(float(v), 9)) for k, v in x.items()))
 
 
-PREREGISTERED_FREEZE = "15429440e9cf55bde2942ca10e534a876345192d"   # refine-logs/PREREGISTRATION.md
+PREREGISTERED_FREEZE = "15429440e9cf55bde2942ca10e534a876345192d"   # docs/EVALUATION_PROTOCOL.md
 MIN_V1_DIST = 0.10   # RMS distance in normalised variable space; about one archive step (median NN spacing 0.096)
 
 
