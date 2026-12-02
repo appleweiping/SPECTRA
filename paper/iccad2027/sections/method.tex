@@ -4,8 +4,8 @@
 \begin{figure*}[t]
 \centering
 \includegraphics[width=\textwidth]{../shared/figs/framework.pdf}
-\caption{Overview of \sys. An executable $g_m/I_D$ \emph{Design-Intent Program} maps low-dimensional physical parameters through BSIM4 lookup tables and static ERC into SKY130 geometry. \emph{Four-Channel Diagnosis} steers \emph{Hierarchical Repair} between parameter-box trust-region search (\textsc{Refine}) and symbolic program revision (\textsc{Edit}), while \emph{Lazy Corner Exchange} verifies candidates in early-exit batches of four and promotes violated corners into the active search set.}
-\Description{Eight-module CAD architecture diagram from Specification to Design-Intent Program, gm/Id LUT Sizing + ERC, SPICE Evaluation, Four-Channel Diagnosis, Hierarchical Repair, Lazy Corner Exchange, and Verified Netlist.}
+\caption{Overview of \sys. \emph{Top:} conventional raw $(W,L)$ search and static/full-grid corner checking suffer from invariant breakdown, static-corner blindness, and budget/scalar blindness. \emph{Bottom:} \sys compiles symbolic $g_m/I_D$ programs via BSIM4 corner LUTs and static ERC (Stage~1), pairs active-set SPICE simulation with four-channel diagnosis and bilevel \textsc{Edit}/\textsc{Refine} repair (Stage~2), and signs off all \NPVT{} PVT corners via batch-of-4 early-exit lazy corner exchange (Stage~3).}
+\Description{Two-band diagram showing Diagnosed Problem (Raw (W,L) Search, Static 3-Corner Sweep, Scalar Cost Feedback, Corner Collapse, and three failure callouts) on top and Proposed Framework: SPECTRA across Stage 1 (Symbolic gm/Id Intent Compilation), Stage 2 (Four-Channel Diagnosis and Bilevel Repair), and Stage 3 (Lazy Corner Exchange and 45-PVT Sign-Off) on bottom.}
 \label{fig:framework}
 \end{figure*}
 

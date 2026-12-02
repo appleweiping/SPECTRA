@@ -4,7 +4,7 @@
 \begin{figure*}[t]
 \centering
 \includegraphics[width=\textwidth]{../shared/figs/framework.pdf}
-\caption{Architecture of \sys. Given a natural-language specification, the language model synthesizes an executable $g_m/I_D$ \emph{Design-Intent Program} evaluated through BSIM4 lookup tables and static ERC. Numerical search evaluates candidates only on an active corner set $A$; \emph{Four-Channel Diagnosis} drives \emph{Hierarchical Repair} via parameter-box updates (\textsc{Refine}) or program rewrites (\textsc{Edit}), while \emph{Lazy Corner Exchange} verifies passing candidates in forecast-ordered batches with early exit and promotes violated corners into $A$.}
+\caption{Diagnosed bottlenecks and architecture of \sys. \emph{Top:} raw $(W,L)$ search and static/full-grid corner sweeps break circuit invariants, miss hot high-$V_{DD}$ failures, and exhaust tight budgets under opaque scalar losses. \emph{Bottom:} \sys compiles executable $g_m/I_D$ programs through 30 SKY130 BSIM4 lookup tables and zero-simulation ERC (Stage~1), couples active-set SPICE evaluation with four-channel diagnosis and bilevel \textsc{Edit}/\textsc{Refine} repair (Stage~2), and certifies \NPVT{}-corner closure via forecast-ordered batch-of-4 early-exit corner exchange (Stage~3).}
 \label{fig:framework}
 \end{figure*}
 
