@@ -4,6 +4,7 @@
 \usepackage{graphicx}
 \usepackage{subfigure}
 \usepackage{booktabs}
+\usepackage{xcolor}
 \usepackage{hyperref}
 \newcommand{\theHalgorithm}{\arabic{algorithm}}
 
@@ -21,15 +22,15 @@
 \usepackage{algorithm}
 \usepackage{algorithmic}
 
+\hypersetup{
+  pdftitle={SPECTRA: Symbolic Program Execution and Corner-Targeted Robust Analog Optimization},
+  pdfauthor={Anonymous Authors}
+}
+
 \theoremstyle{plain}
 \newtheorem{proposition}{Proposition}
 
 \input{../shared/c27_numbers}
-% Number formatting for macros of ../shared/c27_numbers.tex (the macro file itself is generated and not edited):
-% \nm{\Macro} typesets e-notation as a power of ten and leading signs as math signs, and prints a signed zero as 0.0;
-% \nmneg{\Macro} does the same after negating a signed difference (an interval [a, b] becomes [-b, -a]), so that
-% differences the macro file gives as SPECTRA minus arm are printed as arm minus SPECTRA, the convention of the tables;
-% \nmabs{\Macro} drops the leading sign; \np{\Macro} drops a "\%".
 \ExplSyntaxOn
 \tl_new:N \l__spectra_num_tl
 \cs_new_protected:Npn \__spectra_num_use:
@@ -62,45 +63,18 @@
   \tl_remove_all:Nn \l__spectra_num_tl { \% }
   \tl_use:N \l__spectra_num_tl
 }
-% \inputrelabel{file}{old}{new}: input a generated table with one row label replaced;
-% \inputrelabels[spec]{file}{{old1}{new1}{old2}{new2}...}: the same with several replacements, applied in order and
-% outside brace groups; the optional spec replaces the column specification of the tabular.
-\NewDocumentCommand{\inputrelabel}{mmm}{
-  \file_get:nnN {#1} {} \l__spectra_num_tl
-  \tl_replace_once:Nnn \l__spectra_num_tl {#2} {#3}
-  \tl_use:N \l__spectra_num_tl
-}
-\cs_new_protected:Npn \__spectra_relabel:nn #1#2
-  {
-    \quark_if_recursion_tail_stop:n {#1}
-    \tl_replace_once:Nnn \l__spectra_num_tl {#1} {#2}
-    \__spectra_relabel:nn
-  }
-\tl_new:N \l__spectra_spec_tl
-\NewDocumentCommand{\inputrelabels}{O{}mm}{
-  \file_get:nnN {#2} {} \l__spectra_num_tl
-  \tl_if_empty:nF {#1}
-    {
-      \tl_set:Nn \l__spectra_spec_tl {#1}
-      \regex_replace_once:nnN { (\c{begin} \cB. tabular \cE.) \cB. [^\}]* \cE. }
-        { \1 \cB\{ \u{l__spectra_spec_tl} \cE\} } \l__spectra_num_tl
-    }
-  \__spectra_relabel:nn #3 \q_recursion_tail \q_recursion_tail \q_recursion_stop
-  \tl_use:N \l__spectra_num_tl
-}
 \ExplSyntaxOff
+
 \newcommand{\sys}{\textsc{SPECTRA}\xspace}
 \newcommand{\bench}{\textsc{SPECTRA-Bench}\xspace}
 \newcommand{\benchH}{\textsc{SPECTRA-Bench-H}\xspace}
-% Visible placeholder for a number that has no macro yet.
-\newcommand{\pending}[1]{\par\noindent\fbox{\parbox{\dimexpr\linewidth-2\fboxsep-2\fboxrule\relax}{\raggedright\footnotesize\emph{Pending (no macro yet):} #1}}\par}
 
 \icmltitlerunning{SPECTRA: Symbolic Program Execution and Corner-Targeted Robust Analog Optimization}
 
 \begin{document}
 
 \twocolumn[
-\icmltitle{SPECTRA: Symbolic Program Execution and Corner-Targeted Robust Analog Optimization}
+\icmltitle{SPECTRA: Symbolic Program Execution and\texorpdfstring{\\}{ }Corner-Targeted Robust Analog Optimization}
 
 \begin{icmlauthorlist}
 \icmlauthor{Anonymous Authors}{anon}

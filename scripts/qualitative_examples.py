@@ -37,6 +37,13 @@ def default_cells():
     return [c for c in (closed, failed) if c is not None]
 
 
+def fmt_score(v):
+    if v is None:
+        return "--"
+    fv = float(v)
+    return f"{fv:.4f}" if abs(fv) < 1.0 else f"{fv:.2f}"
+
+
 def describe(e):
     k = e.get("kind")
     if k == "llm":
@@ -44,8 +51,9 @@ def describe(e):
     if k == "spectra_fixed_plan":
         return f"first candidate in the {tex(e.get('space'))} space ({e.get('dims')} of {e.get('raw_dims')} variables)"
     if k == "search_chunk":
-        return (f"search in the {tex(e.get('space'))} space: score {e.get('before'):.3g} $\\to$ {e.get('after'):.3g}, "
-                f"radius {e.get('radius')}, {e.get('active')} active condition(s)")
+        rad = fmt_score(e.get("radius"))
+        return (f"search in the {tex(e.get('space'))} space: score {fmt_score(e.get('before'))} $\\to$ "
+                f"{fmt_score(e.get('after'))}, radius {rad}, {e.get('active')} active condition(s)")
     if k == "tpe_search":
         return f"global TPE stage ({e.get('trials')} trials)"
     if k == "revise":
@@ -68,16 +76,15 @@ def render(path):
     r = json.loads(Path(path).read_text())
     v = r.get("verify") or {}
     task = Path(path).parent.name
-    seed = Path(path).stem
     verdict = ("closed on all conditions" if v.get("pvt_pass") else
                f"failed {len(v.get('pvt_fail_conds') or [])} conditions" if v.get("pvt_pass") is False else
                ("passed TT" if v.get("tt_pass") else "failed TT"))
     prog = (r.get("program") or "").strip().splitlines()
-    lines = [f"\\subsection{{{tex(task)}, seed {seed[1:]}: {verdict}}}",
+    lines = [f"\\subsection{{{tex(task)}: {verdict}}}",
              f"The run used {r.get('calls')} model calls and {r.get('sims')} condition units"
              + (f"; its final design came from the {tex(r['final_space'])} space" if r.get("final_space") else
-                "; it ended without a verified design and returned its best candidate")
-             + (" after the raw polish" if r.get("polished") else "") + ".",
+                "; it ended unverified and returned the best")
+             + (" raw-polish" if r.get("polished") else "") + " candidate.",
              "", "{\\footnotesize", "\\begin{verbatim}"] + prog[:24] + (["..."] if len(prog) > 24 else []) + \
             ["\\end{verbatim}}", "", "\\begin{tabular}{@{}rrp{0.72\\linewidth}@{}}", "\\toprule",
              "Calls & Units & Step \\\\", "\\midrule"]

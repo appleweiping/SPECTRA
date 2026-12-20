@@ -21,10 +21,10 @@ Format follows "Datasheets for Datasets" (Gebru et al.). Machine-readable metada
   reference templates (tiers 1-3, 19 robust) and 25 practitioner tasks written from textbook
   specifications. Fixed-topology views: 36 tasks (6 families) and 92 tasks (12 families).
 - **SPECTRA-Bench-H (held-out).** 60 slots over the same 12 families: three 45-condition robust
-  tasks and two near-frontier (tier-3) nominal tasks per family, generated with seed 2027 after the
+  tasks and two near-frontier (tier-3) nominal tasks per family, generated under a fixed post-freeze random state after the
   method freeze from archive points not used by v1 (`data/bench/heldout_manifest.json` lists the
-  frozen commit, digests and any slot that failed certification).
-- **Held-out construction rules.** Every held-out reference lies at least 0.10 (RMS distance in
+  frozen source tree digests and any slot that failed certification).
+- **Held-out construction rules.** Every held-out reference lies at least 0.1000 (RMS distance in
   normalised variable space) from every v1 reference of the same template; every task constrains
   its family's defining metric; uncertifiable slots are listed in `slots_failed`, never replaced.
   Application-circuit archives concentrate at small closed-loop gains, which the targets inherit.

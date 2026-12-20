@@ -1,8 +1,8 @@
 """Generate paper/shared/c27_numbers.tex from task files and C27 aggregate JSONs.
 
-Every number quoted in the 2027 manuscripts comes from this file.  Missing aggregates produce
-the placeholder "\\textbf{??}" so an incomplete build is visible in the PDF.  So do rows with fewer cells than
-expected (and tests and best-baseline macros that involve such a row) unless --allow-incomplete is given.
+Every number quoted in the 2027 manuscripts comes from this file.  Percentages, confidence intervals, signed
+percentage-point deltas, and multi-digit continuous means use 2 decimal places (xx.xx); [0, 1) quantities
+(violations, distances, rank correlations, and p-values) use 4 decimal places (0.xxxx, or <0.0001).
 
   PYTHONPATH=. python3 scripts/c27_numbers.py [--allow-incomplete]
 """
@@ -11,6 +11,7 @@ from __future__ import annotations
 import argparse
 import json
 from collections import Counter
+from decimal import ROUND_HALF_UP, Decimal
 from pathlib import Path
 
 from spectra.paths import ROOT
@@ -40,22 +41,26 @@ def load(name):
     return json.loads(p.read_text()) if p.exists() else None
 
 
-def pct(v, d=1):
-    return MISSING if v is None else f"{100 * v:.{d}f}\\%"
-
-
 def num(v, d=2):
-    """Round half up (a median of 146.5 units prints as 147), unlike Python's round-half-even formatting."""
+    """Round half up to d decimal places."""
     if v is None:
         return MISSING
-    from decimal import ROUND_HALF_UP, Decimal
     return str(Decimal(repr(float(v))).quantize(Decimal(1).scaleb(-d), rounding=ROUND_HALF_UP))
 
 
-def sgn(x):
-    """Signed one-decimal number; a value that rounds to zero prints as 0.0 (no signed zero)."""
-    t = f"{x:+.1f}"
-    return "0.0" if t in ("+0.0", "-0.0") else t
+def pct(v, d=2):
+    return MISSING if v is None else f"{num(100.0 * float(v), d)}\\%"
+
+
+def sgn(x, d=2):
+    """Signed d-decimal number; a value that rounds to zero prints without sign."""
+    if x is None:
+        return MISSING
+    val = Decimal(repr(float(x))).quantize(Decimal(1).scaleb(-d), rounding=ROUND_HALF_UP)
+    zero = Decimal(0).quantize(Decimal(1).scaleb(-d))
+    if val == zero:
+        return str(zero)
+    return f"+{val}" if val > 0 else str(val)
 
 
 def intf(v):
@@ -65,10 +70,10 @@ def intf(v):
 def pval(p):
     if p is None:
         return MISSING
-    if p < 1e-4:
-        exp = int(f"{p:.0e}".split("e")[1])
-        return f"$<10^{{{exp + 1}}}$"
-    return f"{p:.3f}" if p >= 0.001 else f"{p:.1e}"
+    fp = float(p)
+    if fp < 1e-4:
+        return r"\ensuremath{<0.0001}"
+    return num(fp, 4)
 
 
 def macro_name(*parts):
@@ -89,10 +94,10 @@ ALIASES = {"spectra": "Spectra", "analogcoder": "AnalogCoder", "ado_llm": "AdoLl
            "spectra_pvt_ttgate_ee": "PvtTTGateEE", "spectra_pvt_noee": "PvtNoEE"}
 
 
-BASELINE_NAMES = {"analogcoder": "AnalogCoder", "ado_llm": "ADO-LLM", "anaflow": "AnaFlow", "artisan": "Artisan",
-                  "autosizer": "AutoSizer", "atlas": "ATLAS", "glova": "GLOVA", "classical_tpe": "TPE",
-                  "classical_cmaes": "CMA-ES", "direct": "AnalogCoder", "genbo": "Gen+TPE",
-                  "amsgen": "AMSnet-KG"}
+BASELINE_NAMES = {"analogcoder": "AnalogCoder-style", "ado_llm": "ADO-LLM-style", "anaflow": "AnaFlow-style",
+                  "artisan": "Artisan-style", "autosizer": "AutoSizer-style", "atlas": "ATLAS-style",
+                  "glova": "GLOVA-style", "classical_tpe": "TPE", "classical_cmaes": "CMA-ES",
+                  "direct": "AnalogCoder-style", "genbo": "Gen+TPE", "amsgen": "AMSnet-KG-style"}
 
 
 def complete(row):
@@ -100,47 +105,48 @@ def complete(row):
 
 
 def emit_summary(lines, prefix, summary, allow_incomplete=False):
-    """Row and test macros of one matrix; a macro that uses an incomplete row is ?? unless allow_incomplete,
-    except <Prefix><Alias>Cells and Expected, which are always printed.  Tests: Holm-adjusted Wilcoxon p (P),
-    unadjusted Wilcoxon p, task-level W/T/L and exact sign test p; the co-primary PVT test on robust tasks uses the
-    same names with a Pvt infix (e.g. FixAnaFlowPvtP)."""
     if summary is None:
         return
     rows = summary["rows"]
     ok = {m: allow_incomplete or complete(r) for m, r in rows.items()}
 
-    def nc(name, value, valid):
-        lines.append(f"\\newcommand{{\\{name}}}{{{value if valid else MISSING}}}")
+    def nc(name, raw_val, formatted_val, valid):
+        if raw_val is None and valid:
+            return
+        lines.append(f"\\newcommand{{\\{name}}}{{{formatted_val if valid else MISSING}}}")
 
     for m, r in rows.items():
         a = ALIASES.get(m, macro_name(m))
-        for key, fmt in (("closure", pct), ("tt_success", pct), ("pvt_success", pct), ("nominal_closure", pct)):
-            nc(f"{prefix}{a}{macro_name(key)}", fmt(r.get(key)), ok[m])
+        for key in ("closure", "tt_success", "pvt_success", "nominal_closure"):
+            v = r.get(key)
+            nc(f"{prefix}{a}{macro_name(key)}", v, pct(v), ok[m])
         ci = r.get("closure_ci") or [None, None]
-        nc(f"{prefix}{a}ClosureCI", f"[{pct(ci[0], 0)[:-2] if ci[0] is not None else '??'}, "
-                                    f"{pct(ci[1], 0)[:-2] if ci[1] is not None else '??'}]", ok[m])
-        nc(f"{prefix}{a}TTViol", num(r.get('mean_tt_violation'), 3), ok[m])
-        nc(f"{prefix}{a}PVTViol", num(r.get('mean_pvt_violation'), 3), ok[m])
-        nc(f"{prefix}{a}Sims", num(r.get('mean_sims'), 0), ok[m])
-        nc(f"{prefix}{a}SimsSucc", num(r.get('median_sims_success'), 0), ok[m])
-        nc(f"{prefix}{a}Calls", num(r.get('mean_calls'), 1), ok[m])
-        nc(f"{prefix}{a}KTok", num((r.get('mean_tokens') or 0) / 1000 if r.get('mean_tokens') is not None else None, 1),
-           ok[m])
-        # never masked: the manuscript needs them to disclose a shortfall (e.g. 170/180 cells)
-        nc(f"{prefix}{a}Cells", r.get('cells'), True)
-        nc(f"{prefix}{a}Expected", r.get('expected', MISSING), True)
+        ci_val = ci[0]
+        ci_fmt = f"[{num(100.0 * ci[0], 2)}, {num(100.0 * ci[1], 2)}]" if ci[0] is not None else MISSING
+        nc(f"{prefix}{a}ClosureCI", ci_val, ci_fmt, ok[m])
+        nc(f"{prefix}{a}TTViol", r.get("mean_tt_violation"), num(r.get("mean_tt_violation"), 4), ok[m])
+        nc(f"{prefix}{a}PVTViol", r.get("mean_pvt_violation"), num(r.get("mean_pvt_violation"), 4), ok[m])
+        nc(f"{prefix}{a}Sims", r.get("mean_sims"), num(r.get("mean_sims"), 2), ok[m])
+        nc(f"{prefix}{a}SimsSucc", r.get("median_sims_success"), num(r.get("median_sims_success"), 2), ok[m])
+        nc(f"{prefix}{a}Calls", r.get("mean_calls"), num(r.get("mean_calls"), 2), ok[m])
+        kt = (r.get("mean_tokens") / 1000.0) if r.get("mean_tokens") is not None else None
+        nc(f"{prefix}{a}KTok", kt, num(kt, 2), ok[m])
+        lines.append(f"\\newcommand{{\\{prefix}{a}Cells}}{{{r.get('cells')}}}")
+        lines.append(f"\\newcommand{{\\{prefix}{a}Expected}}{{{r.get('expected', MISSING)}}}")
     ref = summary.get("ref", "spectra")
     for block, infix in (("tests", ""), ("pvt_tests", "Pvt")):
         for m, t in (summary.get(block) or {}).items():
             a = ALIASES.get(m, macro_name(m))
             valid = ok.get(m, False) and ok.get(ref, False)
             ties = t["task_n"] - t["task_wins"] - t["task_losses"]
-            nc(f"{prefix}{a}{infix}P", pval(t.get("holm_p")), valid)
-            nc(f"{prefix}{a}{infix}WilcoxonP", pval(t.get("wilcoxon_p")), valid)
-            nc(f"{prefix}{a}{infix}TaskWTL", f"{t['task_wins']}/{ties}/{t['task_losses']}", valid)
-            nc(f"{prefix}{a}{infix}SignP", pval(t.get("task_sign_p")), valid)
-            if not infix:     # cell-level wins/losses (not the pre-registered unit; kept for the appendix)
-                nc(f"{prefix}{a}CellWL", f"{t['wins']}/{t['losses']}", valid)
+            nc(f"{prefix}{a}{infix}P", t.get("holm_p"), pval(t.get("holm_p")), valid)
+            nc(f"{prefix}{a}{infix}WilcoxonP", t.get("wilcoxon_p"), pval(t.get("wilcoxon_p")), valid)
+            wtl = f"{t['task_wins']}/{ties}/{t['task_losses']}"
+            lines.append(f"\\newcommand{{\\{prefix}{a}{infix}TaskWTL}}{{{wtl if valid else MISSING}}}")
+            nc(f"{prefix}{a}{infix}SignP", t.get("task_sign_p"), pval(t.get("task_sign_p")), valid)
+            if not infix:
+                cwl = f"{t['wins']}/{t['losses']}"
+                lines.append(f"\\newcommand{{\\{prefix}{a}CellWL}}{{{cwl if valid else MISSING}}}")
 
 
 def main():
@@ -157,7 +163,7 @@ def main():
     primary = tasks("E1_primary.jsonl")
     sizing36 = tasks("paper_sizing_tasks.jsonl")
     sizing92 = tasks("all_sizing_tasks.jsonl")
-    dev = tasks("dev24_sizing_tasks.jsonl")          # pre-registered development split
+    dev = tasks("dev24_sizing_tasks.jsonl")
     held = tasks("heldout_tasks.jsonl")
     lines += [
         f"\\newcommand{{\\NTasksTotal}}{{{len(alltasks)}}}",
@@ -177,7 +183,6 @@ def main():
         f"\\newcommand{{\\NHeldNominal}}{{{sum(1 for t in held if not t.get('robust')) or MISSING}}}",
         f"\\newcommand{{\\NHeldFamilies}}{{{len({t['family'] for t in held}) or MISSING}}}",
         f"\\newcommand{{\\NHeldTemplates}}{{{len({t['ref']['template'] for t in held}) or MISSING}}}",
-        # references whose frontier refinement moved the archive point (build_heldout.py: ref.frontier_refined)
         f"\\newcommand{{\\NHeldRefined}}{{{sum(1 for t in held if t['ref'].get('frontier_refined')) if held else MISSING}}}",
         f"\\newcommand{{\\NHeldUnrefined}}"
         f"{{{sum(1 for t in held if not t['ref'].get('frontier_refined')) if held else MISSING}}}",
@@ -185,7 +190,6 @@ def main():
         "\\newcommand{\\NExploreEvals}{17{,}390}",
         "\\newcommand{\\NPVT}{45}",
     ]
-    # protocol constants, read from the code and data rather than typed
     from scripts.run_bench import budget_for
     lines += [
         f"\\newcommand{{\\BudgetCalls}}{{{budget_for({'robust': False}).llm_calls}}}",
@@ -195,10 +199,10 @@ def main():
     man = ROOT / "data" / "bench" / "heldout_manifest.json"
     if man.exists():
         md = json.loads(man.read_text()).get("min_distance_to_v1_reference") or {}
-        lines += [f"\\newcommand{{\\VOneMinDist}}{{{num(md.get('rule'), 2)}}}",
-                  f"\\newcommand{{\\VOneMinDistAchieved}}{{{num(md.get('min'), 3)}}}",
-                  f"\\newcommand{{\\VOneMedianDist}}{{{num(md.get('median'), 2)}}}"]
-    try:   # spacing of the exploration archives behind the held-out slots (normalised RMS distance)
+        lines += [f"\\newcommand{{\\VOneMinDist}}{{{num(md.get('rule'), 4)}}}",
+                  f"\\newcommand{{\\VOneMinDistAchieved}}{{{num(md.get('min'), 4)}}}",
+                  f"\\newcommand{{\\VOneMedianDist}}{{{num(md.get('median'), 4)}}}"]
+    try:
         import numpy as np
         from scripts.build_heldout import SLOTS_H, _unit
         from scripts.build_bench import EXP as ARCH
@@ -213,9 +217,9 @@ def main():
                 D = np.sqrt(((X[:, None] - X[None]) ** 2).mean(-1))
                 np.fill_diagonal(D, np.inf)
                 sp.append(float(np.median(D.min(1))))
-        lines += [f"\\newcommand{{\\ArchiveNNSpacing}}{{{num(float(np.median(sp)), 3)}}}",
-                  f"\\newcommand{{\\ArchiveNNSpacingMin}}{{{num(min(sp), 2)}}}",
-                  f"\\newcommand{{\\ArchiveNNSpacingMax}}{{{num(max(sp), 2)}}}"]
+        lines += [f"\\newcommand{{\\ArchiveNNSpacing}}{{{num(float(np.median(sp)), 4)}}}",
+                  f"\\newcommand{{\\ArchiveNNSpacingMin}}{{{num(min(sp), 4)}}}",
+                  f"\\newcommand{{\\ArchiveNNSpacingMax}}{{{num(max(sp), 4)}}}"]
     except (OSError, ImportError, ValueError):
         pass
     gym = tasks("analoggym_sizing_tasks.jsonl")
@@ -224,7 +228,6 @@ def main():
         f"\\newcommand{{\\NGymTopologies}}{{{len({t['sizing']['template'] for t in gym}) or MISSING}}}",
         f"\\newcommand{{\\NGymRobust}}{{{sum(1 for t in gym if t.get('robust')) or MISSING}}}",
     ]
-    # AnalogGym targets relaxed to the CMA-ES certificate (data/bench/analoggym_certificates.json, field "relaxed")
     cert = ROOT / "data" / "bench" / "analoggym_certificates.json"
     if cert.exists():
         ct = json.loads(cert.read_text())["tasks"]
@@ -233,7 +236,6 @@ def main():
         lines += [f"\\newcommand{{\\NGymRelaxed}}{{{len(rel)}}}",
                   f"\\newcommand{{\\NGymRelaxedRobust}}{{{sum(1 for k in rel if k in rob)}}}",
                   f"\\newcommand{{\\NGymRelaxedNominal}}{{{sum(1 for k in rel if k not in rob)}}}"]
-    # AnalogGym topologies of the development-time pilots (results/analoggym_*.json, run before the method freeze)
     pilot = set()
     for p in RES.glob("analoggym_*.json"):
         try:
@@ -243,42 +245,37 @@ def main():
         if isinstance(d, dict):
             pilot |= {r["task"] for r in d.get("rows", []) if isinstance(r, dict) and r.get("topology_sha256")}
     lines.append(f"\\newcommand{{\\NGymPilotTopologies}}{{{len(pilot) or MISSING}}}")
-    # op-amp application tasks of SPECTRA-Bench-H whose closed-loop gain targets are all attenuations (< 0.1 V/V)
     gains = {t["id"]: [abs(t["ref_metrics"][sp["metric"]]) for sp in t["specs"] if sp["metric"] in ("a1", "a2")]
              for t in held if t["family"] == "opamp_app"}
     small = [g for g in gains.values() if g and max(g) < 0.1]
     flat = [x for g in small for x in g]
     lines += [f"\\newcommand{{\\NHeldAppSmallGain}}{{{len(small)}}}",
-              f"\\newcommand{{\\HeldAppGainMin}}{{{f'{min(flat):.1g}' if flat else MISSING}}}",
-              f"\\newcommand{{\\HeldAppGainMax}}{{{f'{max(flat):.1g}' if flat else MISSING}}}"]
-    # SPECTRA-Bench-H matrices (scripts/aggregate_h27.py)
+              f"\\newcommand{{\\HeldAppGainMin}}{{{num(min(flat), 4) if flat else MISSING}}}",
+              f"\\newcommand{{\\HeldAppGainMax}}{{{num(max(flat), 4) if flat else MISSING}}}"]
+    summaries = {}
     for prefix, name in (("Nat", "h27_fix_nat_summary"), ("Fix", "h27_fix_summary"), ("Ete", "h27_e2e_summary"),
-                         ("FixAbl", "h27_fixabl_a_summary"), ("PvtAbl", "h27_fixabl_p_summary"),
-                         ("EteAbl", "h27_e2eabl_summary"), ("BbFtHaiku", "h27_bb_ft_haiku_summary"),
-                         ("BbFtOpus", "h27_bb_ft_opus_summary"), ("BbEteHaiku", "h27_bb_e2e_haiku_summary"),
-                         ("BbEteOpus", "h27_bb_e2e_opus_summary"), ("BbFtSonnet", "h27_bb_ft_sonnet_summary"),
-                         ("BbEteSonnet", "h27_bb_e2e_sonnet_summary"), ("Gym", "h27_ag_fix_summary"), ("FixAblThree", "h27_fixabl_a3_summary"),
-                         ("PvtAblThree", "h27_fixabl_p3_summary"), ("FixFloor", "h27_fix_floor_summary"),
-                         ("PvtAblE", "h27_fixabl_pE_summary"),
-                         ("GymRegex", "h27_ag_fix_regex_summary")):
+                         ("BbFtHaiku", "h27_bb_ft_haiku_summary"), ("BbFtOpus", "h27_bb_ft_opus_summary"),
+                         ("BbEteHaiku", "h27_bb_e2e_haiku_summary"), ("BbEteOpus", "h27_bb_e2e_opus_summary"),
+                         ("BbFtSonnet", "h27_bb_ft_sonnet_summary"), ("BbEteSonnet", "h27_bb_e2e_sonnet_summary"),
+                         ("Gym", "h27_ag_fix_summary"), ("FixAblThree", "h27_fixabl_a3_summary"),
+                         ("FixFloor", "h27_fix_floor_summary"), ("PvtAblE", "h27_fixabl_pE_summary")):
         summ = load(name)
+        summaries[prefix] = summ
         emit_summary(lines, prefix, summ, a.allow_incomplete)
         if summ:
-            # paired per-task difference of the reference row minus each row (percentage points) and its 95% CI
             for m, t in (summ.get("tests") or {}).items():
                 r = summ["rows"].get(m) or {}
                 ok = a.allow_incomplete or (complete(r) and complete(summ["rows"].get("spectra") or {}))
                 d, ci_ = t.get("mean_task_diff"), t.get("diff_ci")
                 al = ALIASES.get(m, macro_name(m))
-                lines.append(f"\\newcommand{{\\{prefix}{al}Diff}}{{{f'{sgn(100 * float(d))}' if d is not None and ok else MISSING}}}")
+                if d is not None:
+                    lines.append(f"\\newcommand{{\\{prefix}{al}Diff}}"
+                                 f"{{{sgn(100.0 * float(d)) if ok else MISSING}}}")
                 if ci_ and ci_[0] is not None:
                     lines.append(f"\\newcommand{{\\{prefix}{al}DiffCI}}"
-                                 f"{{{f'[{sgn(100 * ci_[0])}, {sgn(100 * ci_[1])}]' if ok else MISSING}}}")
-        if summ and prefix in ("Nat", "Fix", "Ete", "Gym", "GymRegex"):
-            # strongest non-SPECTRA row by closure (SPECTRA-min is our own variant and is excluded); undefined
-            # while any baseline row is incomplete
+                                 f"{{{f'[{sgn(100.0 * ci_[0])}, {sgn(100.0 * ci_[1])}]' if ok else MISSING}}}")
+        if summ and prefix in ("Nat", "Fix", "Ete", "Gym"):
             base = {m: r for m, r in summ["rows"].items() if m not in ("spectra", "spectra_min")}
-            # same rule as h27_tables.main_table: only complete rows can be the strongest baseline
             others = [(r["closure"], m) for m, r in base.items()
                       if r.get("closure") is not None and r["cells"] and complete(r)]
             valid = a.allow_incomplete or all(complete(r) for r in base.values())
@@ -287,13 +284,41 @@ def main():
                 lines.append(f"\\newcommand{{\\{prefix}BestBaselineClosure}}{{{pct(best_c) if valid else MISSING}}}")
                 lines.append(f"\\newcommand{{\\{prefix}BestBaselineName}}"
                              f"{{{BASELINE_NAMES.get(best_m, best_m) if valid else MISSING}}}")
+    # Derived pairwise delta macros to eliminate hardcoded prose literals
+    nat = summaries.get("Nat")
+    if nat and nat["rows"].get("spectra") and nat["rows"].get("ado_llm"):
+        sp_pvt = nat["rows"]["spectra"].get("pvt_success")
+        ado_pvt = nat["rows"]["ado_llm"].get("pvt_success")
+        if sp_pvt is not None and ado_pvt is not None:
+            lines.append(f"\\newcommand{{\\NatAdoLlmPvtDiff}}{{{sgn(100.0 * (sp_pvt - ado_pvt))}}}")
+    bb_eo, bb_es = summaries.get("BbEteOpus"), summaries.get("BbEteSonnet")
+    if bb_eo and bb_es:
+        c_eo = (bb_eo["rows"].get("spectra") or {}).get("closure")
+        c_es = (bb_es["rows"].get("spectra") or {}).get("closure")
+        if c_eo is not None and c_es is not None:
+            lines.append(f"\\newcommand{{\\BbEteOpusSonnetSpectraDiff}}{{{sgn(100.0 * (c_eo - c_es))}}}")
+            lines.append(f"\\newcommand{{\\BbEteOpusSonnetSpectraGain}}{{{num(100.0 * (c_eo - c_es), 2)}}}")
+    bb_fo, bb_fh = summaries.get("BbFtOpus"), summaries.get("BbFtHaiku")
+    if bb_fo and bb_fh:
+        c_fo = (bb_fo["rows"].get("spectra") or {}).get("closure")
+        c_fh = (bb_fh["rows"].get("spectra") or {}).get("closure")
+        if c_fo is not None and c_fh is not None:
+            lines.append(f"\\newcommand{{\\BbFtOpusHaikuSpectraDiff}}{{{sgn(100.0 * (c_fo - c_fh))}}}")
+    a3 = summaries.get("FixAblThree")
+    if a3 and a3["rows"].get("spectra"):
+        ref_c = a3["rows"]["spectra"]["closure"]
+        drops = [100.0 * (ref_c - r["closure"]) for k, r in a3["rows"].items()
+                 if k not in ("spectra", "spectra_noknow") and r.get("closure") is not None]
+        if drops:
+            lines.append(f"\\newcommand{{\\FixAblThreeMinDrop}}{{{num(min(drops), 2)}}}")
+            lines.append(f"\\newcommand{{\\FixAblThreeMaxDrop}}{{{num(max(drops), 2)}}}")
+
     tot = load("h27_compute_totals")
     if tot:
-        # NSimUnitsTotal = budget-charged units + verifier condition units; see the totals' "note"
         lines += [f"% compute totals cover {', '.join(tot.get('experiments') or ['?'])} only",
                   f"\\newcommand{{\\NRunCells}}{{{intf(tot['cells'])}}}",
                   f"\\newcommand{{\\NLLMCallsTotal}}{{{intf(tot['calls'])}}}",
-                  f"\\newcommand{{\\NTokensTotal}}{{{num(tot['tokens'] / 1e6, 0)}\\,M}}",
+                  f"\\newcommand{{\\NTokensTotal}}{{{num(tot['tokens'] / 1e6, 2)}\\,M}}",
                   f"\\newcommand{{\\NSimUnitsTotal}}{{{intf(tot['sims'])}}}",
                   f"\\newcommand{{\\NSimUnitsSearch}}{{{intf(tot.get('sims_search'))}}}",
                   f"\\newcommand{{\\NSimUnitsVerify}}{{{intf(tot.get('sims_verify'))}}}",
@@ -304,10 +329,10 @@ def main():
                   f"\\newcommand{{\\GymLLMCallsTotal}}{{{intf(gtot['calls'])}}}",
                   f"\\newcommand{{\\GymSimUnitsTotal}}{{{intf(gtot['sims'])}}}",
                   f"\\newcommand{{\\GymWallHours}}{{{intf(gtot['wall_hours'])}}}"]
-    # exploratory corner-protocol study (scripts/protocol_study.py)
     ps = load("protocol_study")
     if ps:
         ext = []
+        inner_set = set(ps.get("inner_rows") or ps["rows"].keys())
         for m, r in ps["rows"].items():
             a_ = ALIASES.get(m, macro_name(m))
             ok = r.get("complete")
@@ -315,28 +340,27 @@ def main():
                              ("Full", r.get("pvt_fullgrid")), ("Classic", r.get("pvt_classic5")),
                              ("TTGate", r.get("pvt_ttgate"))):
                 if key in ("Classic", "TTGate"):
-                    if f"cells_{key.lower().replace('classic', 'classic5')}" in r or val is not None:
+                    if val is not None:
                         done_ = r.get("complete_classic5" if key == "Classic" else "complete_ttgate")
-                        lines.append(f"\\newcommand{{\\Proto{a_}{key}}}{{{pct(val) if val is not None and done_ else MISSING}}}")
+                        lines.append(f"\\newcommand{{\\Proto{a_}{key}}}{{{pct(val) if done_ else MISSING}}}")
                     continue
-                if val is not None or key != "Full":
-                    lines.append(f"\\newcommand{{\\Proto{a_}{key}}}{{{(pct(val) if val is not None and ok else MISSING)}}}")
-            d_ = r.get("delta")       # percentage points, without a percent sign
-            lines.append(f"\\newcommand{{\\Proto{a_}Delta}}{{{f'{sgn(100 * d_)}' if d_ is not None and ok else MISSING}}}")
+                if val is not None:
+                    lines.append(f"\\newcommand{{\\Proto{a_}{key}}}{{{pct(val) if ok else MISSING}}}")
+            d_ = r.get("delta")
+            if d_ is not None:
+                lines.append(f"\\newcommand{{\\Proto{a_}Delta}}{{{sgn(100.0 * d_) if ok else MISSING}}}")
             q = r.get("p_holm")
-            lines.append(f"\\newcommand{{\\Proto{a_}PHolm}}{{{pval(q) if q is not None and ok else MISSING}}}")
+            if q is not None:
+                lines.append(f"\\newcommand{{\\Proto{a_}PHolm}}{{{pval(q) if ok else MISSING}}}")
             lines.append(f"\\newcommand{{\\Proto{a_}WTL}}{{{r['wins']}/{r['ties']}/{r['losses']}}}")
             for tag, key in (("classic5", "Classic"), ("ttgate", "TTGate"), ("fullgrid", "Full")):
-                if f"p_vs_{tag}" in r:   # exchange vs this arm, Holm over the rows that ran it
-                    q_ = r.get(f"p_holm_vs_{tag}")
-                    lines.append(f"\\newcommand{{\\Proto{a_}P{key}}}{{{pval(q_) if q_ is not None else MISSING}}}")
-            if m != "spectra" and ok:
+                if f"p_vs_{tag}" in r and r.get(f"p_holm_vs_{tag}") is not None:
+                    lines.append(f"\\newcommand{{\\Proto{a_}P{key}}}{{{pval(r[f'p_holm_vs_{tag}'])}}}")
+            if m != "spectra" and m in inner_set and ok:
                 ext.append(r)
         if ext:
             lines.append(f"\\newcommand{{\\ProtoExtMeanExchange}}{{{pct(sum(r['pvt_exchange'] for r in ext) / len(ext))}}}")
             lines.append(f"\\newcommand{{\\ProtoExtMeanFixed}}{{{pct(sum(r['pvt_fixed3'] for r in ext) / len(ext))}}}")
-    # model-response cache: responses whose text contains tool-call markup (all tools are disabled in the CLI call,
-    # so such markup is plain text and nothing runs)
     n_cache = n_markup = n_scratch = 0
     for f in (ROOT / "data" / "llm_cache").glob("*/*.json"):
         try:
@@ -350,27 +374,25 @@ def main():
         lines += [f"\\newcommand{{\\NCacheResponses}}{{{intf(n_cache)}}}",
                   f"\\newcommand{{\\NCacheToolMarkup}}{{{n_markup}}}",
                   f"\\newcommand{{\\NCacheScratchpad}}{{{n_scratch}}}"]
-    # Addendum F factorial (scripts/factorial_f.py): early exit x promotion, SPECTRA, robust tasks, seeds 0-2
     ff = load("factorial_f")
     if ff:
         names = {"PE": "PromEE", "E": "EEOnly", "P": "PromOnly", "N": "Neither"}
         for k, r in ff["arms"].items():
             ok_ = r.get("complete")
             lines.append(f"\\newcommand{{\\FacF{names[k]}Pvt}}{{{pct(r['pvt']) if ok_ and r['pvt'] is not None else MISSING}}}")
-            units_ = f"{r['units']:.0f}" if ok_ and r["units"] is not None else MISSING
+            units_ = num(r["units"], 2) if ok_ and r["units"] is not None else MISSING
             lines.append(f"\\newcommand{{\\FacF{names[k]}Units}}{{{units_}}}")
         for name, e in (ff.get("effects") or {}).items():
             ci = e.get("ci")
-            lines += [f"\\newcommand{{\\FacF{name}Diff}}{{{sgn(100 * e['diff'])}}}",
-                      f"\\newcommand{{\\FacF{name}CI}}{{{f'[{sgn(100 * ci[0])}, {sgn(100 * ci[1])}]' if ci else MISSING}}}",
+            lines += [f"\\newcommand{{\\FacF{name}Diff}}{{{sgn(100.0 * e['diff'])}}}",
+                      f"\\newcommand{{\\FacF{name}CI}}{{{f'[{sgn(100.0 * ci[0])}, {sgn(100.0 * ci[1])}]' if ci else MISSING}}}",
                       f"\\newcommand{{\\FacF{name}P}}{{{pval(e['p_holm'])}}}",
                       f"\\newcommand{{\\FacF{name}WL}}{{{e['wins']}/{e['losses']}}}"]
         for name, e in (ff.get("secondary") or {}).items():
             ci = e.get("ci")
-            lines += [f"\\newcommand{{\\FacF{name}Diff}}{{{sgn(100 * e['diff'])}}}",
-                      f"\\newcommand{{\\FacF{name}CI}}{{{f'[{sgn(100 * ci[0])}, {sgn(100 * ci[1])}]' if ci else MISSING}}}",
+            lines += [f"\\newcommand{{\\FacF{name}Diff}}{{{sgn(100.0 * e['diff'])}}}",
+                      f"\\newcommand{{\\FacF{name}CI}}{{{f'[{sgn(100.0 * ci[0])}, {sgn(100.0 * ci[1])}]' if ci else MISSING}}}",
                       f"\\newcommand{{\\FacF{name}P}}{{{pval(e['p'])}}}"]
-    # secondary analyses (scripts/h27_analyses.py)
     an = load("h27_analyses")
     if an:
         for view, pre in (("fix", "Fix"), ("e2e", "Ete")):
@@ -380,16 +402,14 @@ def main():
                                  f"{{{pval(t.get('p_holm', t['p']))}}}")
             for m, r in (an.get(f"ranking_{view}") or {}).items():
                 if m != "tasks":
-                    lines.append(f"\\newcommand{{\\Rank{pre}{ALIASES.get(m, macro_name(m))}}}{{{r['mean_rank']:.2f}}}")
-                    lines.append(f"\\newcommand{{\\Rank{pre}{ALIASES.get(m, macro_name(m))}First}}{{{100 * r['p_first']:.0f}\\%}}")
+                    lines.append(f"\\newcommand{{\\Rank{pre}{ALIASES.get(m, macro_name(m))}}}{{{num(r['mean_rank'], 2)}}}")
+                    lines.append(f"\\newcommand{{\\Rank{pre}{ALIASES.get(m, macro_name(m))}First}}{{{pct(r['p_first'])}}}")
             sens = an.get(f"sensitivity_{view}") or {}
             if sens:
                 lines.append(f"\\newcommand{{\\Sens{pre}Tasks}}{{{sens['tasks_kept']}}}")
                 for m, c in sens["closure"].items():
                     if c is not None:
                         lines.append(f"\\newcommand{{\\Sens{pre}{ALIASES.get(m, macro_name(m))}}}{{{pct(c)}}}")
-                # paired task-level Wilcoxon on the kept tasks; PHolm is Holm over the external rows
-                # (SPECTRA-min, an ablation, is reported unadjusted as in the primary analysis)
                 sp = {m: q for m, q in (sens.get("wilcoxon_p") or {}).items() if q is not None}
                 ext_ = [m for m in sp if m != "spectra_min"]
                 hq = dict(zip(ext_, holm_adjust([sp[m] for m in ext_])))
@@ -398,8 +418,6 @@ def main():
                     lines.append(f"\\newcommand{{\\Sens{pre}{a_}P}}{{{pval(q)}}}")
                     if m in hq:
                         lines.append(f"\\newcommand{{\\Sens{pre}{a_}PHolm}}{{{pval(hq[m])}}}")
-    # units spent in the verification oracle per robust cell (scripts/h27_analyses.py, failures_and_verification);
-    # the full-grid arms evaluate every condition inside the search and have no separate verification step
     fv = (an or {}).get("failures_and_verification") or {}
     for key, pre in (("H27_FIX", "Fix"), ("H27_FIXABL_P", "PvtArm"), ("H27_NATPVT", "ProtoFixed"),
                      ("H27_NATCLASSIC", "ProtoClassic"), ("H27_NATTTGATE", "ProtoTTGate")):
@@ -410,30 +428,28 @@ def main():
                 continue
             u = v.get("verify_units_per_robust_cell")
             if u is not None:
-                lines.append(f"\\newcommand{{\\VerUnits{pre}{ALIASES.get(m, macro_name(m))}}}{{{u:.0f}}}")
+                lines.append(f"\\newcommand{{\\VerUnits{pre}{ALIASES.get(m, macro_name(m))}}}{{{num(u, 2)}}}")
     if an:
         cr = an.get("closure_route_gym_ast") or {}
         if cr.get("closed"):
             lines.append(f"\\newcommand{{\\GymSpectraClosedIntentPct}}"
-                         f"{{{100 * cr['closed_by_final_space'].get('intent', 0) / cr['closed']:.0f}\\%}}")
-    # corner-forecast evaluation (scripts/corner_forecast_eval.py on H27_FIX robust designs)
+                         f"{{{pct(cr['closed_by_final_space'].get('intent', 0) / cr['closed'])}}}")
     cx = load("corner_forecast_eval_h27")
     if cx:
         sm = cx["summary"]
         lines += [f"\\newcommand{{\\CxDesigns}}{{{sm['n_designs']}}}",
                   f"\\newcommand{{\\CxFailDesigns}}{{{sm['n_pvt_fail_designs']}}}",
-                  f"\\newcommand{{\\CxPriorFirstFail}}{{{num(sm['prior_first_fail_mean'], 1)}}}",
-                  f"\\newcommand{{\\CxRandomFirstFail}}{{{num(sm['random_first_fail_mean'], 1)}}}"]
+                  f"\\newcommand{{\\CxPriorFirstFail}}{{{num(sm['prior_first_fail_mean'], 2)}}}",
+                  f"\\newcommand{{\\CxRandomFirstFail}}{{{num(sm['random_first_fail_mean'], 2)}}}"]
         for k, word in (("2", "Two"), ("4", "Four"), ("8", "Eight")):
             r = sm.get(k) or sm.get(int(k)) or {}
-            for key, name, d in (("median_rho", "Rho", 2), ("mean_forecast_first_fail", "ForecastFirstFail", 1),
-                                 ("mean_prior_first_fail_same_held", "PriorFirstFailHeld", 1),
+            for key, name, d in (("median_rho", "Rho", 4), ("mean_forecast_first_fail", "ForecastFirstFail", 2),
+                                 ("mean_prior_first_fail_same_held", "PriorFirstFailHeld", 2),
                                  ("first_batch_differs_frac", "FirstBatchDiffers", None),
                                  ("forecast_all_zero_frac", "AllZero", None), ("top3_worst_recall", "TopThree", None)):
                 v = r.get(key)
                 if v is not None:
                     lines.append(f"\\newcommand{{\\Cx{name}{word}}}{{{pct(v) if d is None else num(v, d)}}}")
-    # mismatch Monte Carlo of PVT-closed designs (scripts/mc_yield_h27.py)
     mc = load("h27_fix_mc_yield")
     if mc and mc.get("summary"):
         lines.append(f"\\newcommand{{\\McSamples}}{{{mc.get('n_samples')}}}")
@@ -443,7 +459,6 @@ def main():
             if r.get("mean_yield") is not None:
                 lines.append(f"\\newcommand{{\\Mc{a_}Yield}}{{{pct(r['mean_yield'])}}}")
                 lines.append(f"\\newcommand{{\\Mc{a_}GeNinety}}{{{r['ge90']}}}")
-        # paired view: designs of the same task and seed that both SPECTRA and the row closed under PVT
         yl = mc.get("yield") or {}
         sp_ = yl.get("spectra") or {}
         for m, d in yl.items():
@@ -453,6 +468,13 @@ def main():
                 lines += [f"\\newcommand{{\\McCommon{a_}N}}{{{len(common)}}}",
                           f"\\newcommand{{\\McCommon{a_}Spectra}}{{{pct(sum(sp_[k] for k in common) / len(common))}}}",
                           f"\\newcommand{{\\McCommon{a_}Row}}{{{pct(sum(d[k] for k in common) / len(common))}}}"]
+                no_lat = [k for k in common if k.split("-")[1] != "latch"]
+                if no_lat:
+                    lines += [f"\\newcommand{{\\McCommon{a_}NonLatchN}}{{{len(no_lat)}}}",
+                              f"\\newcommand{{\\McCommon{a_}NonLatchSpectra}}"
+                              f"{{{pct(sum(sp_[k] for k in no_lat) / len(no_lat))}}}",
+                              f"\\newcommand{{\\McCommon{a_}NonLatchRow}}"
+                              f"{{{pct(sum(d[k] for k in no_lat) / len(no_lat))}}}"]
         lat = [v for d in yl.values() for k, v in d.items() if k.split("-")[1] == "latch"]
         if lat:
             lines.append(f"\\newcommand{{\\McLatchYield}}{{{pct(sum(lat) / len(lat))}}}")
@@ -462,8 +484,7 @@ def main():
         if lat_rows:
             lines.append(f"\\newcommand{{\\McLatchYieldMin}}{{{pct(min(lat_rows))}}}")
             lines.append(f"\\newcommand{{\\McLatchYieldMax}}{{{pct(max(lat_rows))}}}")
-    # development split (DEV24, variant selection) and the historical v1 end-to-end study (E1), from raw cells;
-    # both were used during development and are reported under their own labels
+
     def dev_counts(pattern):
         n = ok = 0
         for f in sorted(ROOT.glob(pattern)):
@@ -494,26 +515,27 @@ def main():
             f"\\newcommand{{\\EFourSpectraTopOne}}{{{pct(e4['spectra']['top1'])}}}",
             f"\\newcommand{{\\EFourSpectraTopThree}}{{{pct(e4['spectra']['top3'])}}}",
         ]
-    for k, v in (load("h27_extra_numbers") or {}).items():       # scripts/h27_analyses.py
+    for k, v in (load("h27_extra_numbers") or {}).items():
         lines.append(f"\\newcommand{{\\{k}}}{{{v}}}")
     extra = load("c27_extra_numbers")
     if extra:
         for k, v in extra.items():
             lines.append(f"\\newcommand{{\\{k}}}{{{v}}}")
-    # Fallback definitions keep the build alive while matrices are still running.
     defined = {l.split("{\\", 1)[1].split("}", 1)[0] for l in lines if l.startswith("\\newcommand")}
-    lines.append("% placeholders for macros that are referenced but not yet available")
     import re
     used = set()
     for tex in list((ROOT / "paper").glob("*/sections/*.tex")) + list((ROOT / "paper" / "shared").glob("*.tex")):
         if tex.name == OUT.name or "archive" in tex.parts:
             continue
         used |= set(re.findall(r"\\((?:Nat|Fix|Ete|PvtAbl|FixAbl|EteAbl|Bb|Gym|NHeld|NRun|NLLM|NTok|NSim|NWall|Spectra|Proto|Tmpl|Rank|Sens|Cx|Mc|Sbx|VerUnits|FacF|EFour)[A-Za-z]*)", tex.read_text()))
-    for m in sorted(used - defined):
-        lines.append(f"\\providecommand{{\\{m}}}{{{MISSING}}}")
+    unresolved = sorted(used - defined)
+    if unresolved:
+        lines.append("% placeholders for macros that are referenced in .tex but not yet defined")
+        for m in unresolved:
+            lines.append(f"\\providecommand{{\\{m}}}{{{MISSING}}}")
     OUT.parent.mkdir(parents=True, exist_ok=True)
     OUT.write_text("\n".join(lines) + "\n")
-    print(f"wrote {OUT} with {len(defined)} macros")
+    print(f"wrote {OUT} with {len(defined)} macros (unresolved in .tex: {len(unresolved)}: {unresolved})")
 
 
 if __name__ == "__main__":

@@ -12,7 +12,8 @@
 \usepackage{adjustbox}
 \usepackage{algorithm}
 \usepackage{algpseudocode}
-\hypersetup{pdfinfo={Author={Anonymous Author(s)}, Creator={LaTeX}, Producer={pdfTeX}}}
+\hypersetup{pdfinfo={Title={SPECTRA: Symbolic Program Execution and Corner-Targeted Robust Analog Sizing}, Author={Anonymous Author(s)}, Creator={LaTeX}, Producer={pdfTeX}}}
+\AtBeginDocument{\hypersetup{pdfauthor={Anonymous Author(s)},pdftitle={SPECTRA: Symbolic Program Execution and Corner-Targeted Robust Analog Sizing}}}
 
 \setlength{\emergencystretch}{1.5em}
 
@@ -21,52 +22,14 @@
 \newcommand{\bench}{\textsc{SPECTRA-Bench}\xspace}
 \newcommand{\benchH}{\textsc{SPECTRA-Bench-H}\xspace}
 
-% The appendix follows the references. Set to false for the page-limited submission PDF; appendix
-% references then point to the supplementary material.
-% Before any double-blind build that includes the appendix, the commit hashes printed by
-% ../shared/appendix_repro.tex must be anonymized.
-\newsavebox{\mainfixbox}\newsavebox{\mainetebox}\newlength{\maintabw}
 \newif\ifwithappendix
-\ifdefined\SPECTRASUBMISSION\withappendixfalse\else\withappendixtrue\fi   % submission build: latexmk -usepretex="\\def\\SPECTRASUBMISSION{}"
+\ifdefined\SPECTRASUBMISSION\withappendixfalse\else\withappendixtrue\fi
 \newcommand{\appref}[1]{\ifwithappendix Appendix~\ref{#1}\else the supplementary material\fi}
 
-% Macros of analyses that are still running (corner-forecast evaluation, mismatch Monte Carlo, sandbox
-% re-runs). scripts/c27_numbers.py defines them in ../shared/c27_numbers.tex once their results exist (it also
-% emits placeholders for referenced macros); until then these fallbacks print ?? so the build stays visible.
-\providecommand{\CxDesigns}{\textbf{??}}
-\providecommand{\CxPriorFirstFail}{\textbf{??}}
-\providecommand{\CxRandomFirstFail}{\textbf{??}}
-\providecommand{\CxForecastFirstFailEight}{\textbf{??}}
-\providecommand{\CxPriorFirstFailHeldEight}{\textbf{??}}
-\providecommand{\CxAllZeroTwo}{\textbf{??}}
-\providecommand{\CxRhoTwo}{\textbf{??}}
-\providecommand{\CxRhoEight}{\textbf{??}}
-\providecommand{\McSamples}{\textbf{??}}
-\providecommand{\McSpectraDesigns}{\textbf{??}}
-\providecommand{\McSpectraYield}{\textbf{??}}
-\providecommand{\McSpectraGeNinety}{\textbf{??}}
-\providecommand{\McGlovaYield}{\textbf{??}}
-\providecommand{\McAdoLlmYield}{\textbf{??}}
-\providecommand{\McAnaFlowYield}{\textbf{??}}
-\providecommand{\McAutoSizerYield}{\textbf{??}}
-\providecommand{\SbxCells}{\textbf{??}}
-\providecommand{\SbxDiverged}{\textbf{??}}
-\providecommand{\SbxGained}{\textbf{??}}
-\providecommand{\SbxLost}{\textbf{??}}
-% A sentence that waits for a change in ../shared or for a missing macro.
-\newcommand{\pending}[1]{\textbf{[pending: #1]}}
-% Inputs a generated table and renames the row label "industrial five-corner set" (scripts/h27_tables.py) to
-% "five-corner set"; the numbers are untouched. A no-op once the generator uses the new label.
-% \nozero{\Macro}: prints a generated value with a signed zero (-0.0, +0.0) as 0.0; everything else is unchanged.
 \ExplSyntaxOn
 \NewDocumentCommand{\nozero}{m}{
   \tl_set:Ne \l_tmpa_tl {#1}
   \regex_replace_all:nnN { (\A|[\[\(\s,]) [\-\+] (0\.0+) (\D|\Z) } { \1 \2 \3 } \l_tmpa_tl
-  \tl_use:N \l_tmpa_tl
-}
-\NewDocumentCommand{\inputtablerenamed}{m}{
-  \file_get:nnN {#1.tex} {} \l_tmpa_tl
-  \tl_replace_all:Nnn \l_tmpa_tl {industrial~five-corner~set} {five-corner~set}
   \tl_use:N \l_tmpa_tl
 }
 \ExplSyntaxOff
@@ -85,7 +48,7 @@
 \ccsdesc[300]{Hardware~Analog and mixed-signal circuit synthesis}
 \ccsdesc[300]{Computing methodologies~Intelligent agents}
 
-\keywords{analog circuit sizing, PVT corners, simulation budget, \texorpdfstring{$g_m/I_D$}{gm/Id} design, LLM agents, SKY130}
+\keywords{analog circuit sizing, multi-corner PVT closure, simulation budget, \texorpdfstring{$g_m/I_D$}{gm/Id} design programs, language-model CAD agents, open-source SKY130 CMOS PDK}
 
 \maketitle
 
@@ -95,8 +58,15 @@
 \input{sections/experiments}
 \input{sections/conclusion}
 
+\ifwithappendix
 \bibliographystyle{ACM-Reference-Format}
 \bibliography{../refs}
+\else
+\renewcommand{\bibliofont}{\scriptsize}
+\setlength{\bibsep}{0.3pt plus 0.1pt minus 0.1pt}
+\bibliographystyle{ACM-Reference-Format}
+\bibliography{../refs}
+\fi
 
 \ifwithappendix
 \appendix

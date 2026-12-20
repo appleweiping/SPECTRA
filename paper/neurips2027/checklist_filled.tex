@@ -1,13 +1,11 @@
 \section*{NeurIPS Paper Checklist}
 
-
-
 \begin{enumerate}
 
 \item {\bf Claims}
     \item[] Question: Do the main claims made in the abstract and introduction accurately reflect the paper's contributions and scope?
     \item[] Answer: \answerYes{}
-    \item[] Justification: The abstract and introduction state the post-freeze certified benchmark suites, the locked condition-unit harness, and the empirical findings supported by Sections~\ref{sec:bench}--\ref{sec:results} and Appendix~\ref{app:results}: \sys achieves \NatSpectraClosure{} closure under native baseline protocols (beating eight of nine baselines with Holm-adjusted significance), corner-verification protocols shift external optimizer PVT closure by up to $\ProtoGlovaDelta{}$ points and govern cross-method rankings, scaling to \texttt{claude-opus-5-5} yields \BbFtOpusSpectraClosure{} fixed-topology and \BbEteOpusSpectraClosure{} end-to-end closure, and cross-suite AnalogGym transfer as well as smaller-backbone (\texttt{claude-sonnet-5-5}) end-to-end diagnostics are reported in full. Every quoted number is generated automatically from raw cell files, and scope is explicitly restricted to pre-layout SKY130 SPICE simulation.
+    \item[] Justification: The abstract and introduction state the post-freeze certified benchmark suites, the locked condition-unit harness, and the empirical findings supported by Sections~\ref{sec:bench}--\ref{sec:results} and Appendix~\ref{app:results}: \sys achieves \NatSpectraClosure{} closure under native baseline protocols (significantly outperforming eight of nine baselines under Holm adjustment), corner-verification protocols shift external optimizer PVT closure by up to $\ProtoGlovaDelta{}$ percentage points and govern cross-method rankings, scaling to Claude Opus 5.5 yields \BbFtOpusSpectraClosure{} fixed-topology and \BbEteOpusSpectraClosure{} end-to-end closure, and cross-suite AnalogGym transfer as well as mid-tier Claude Sonnet 5.5 end-to-end results are reported in full. Every quoted number is generated automatically from raw cell files, and scope is explicitly restricted to pre-layout SKY130 BSIM4 SPICE simulation so post-layout physical verification requirements remain transparent.
     \item[] Guidelines:
     \begin{itemize}
         \item The answer \answerNA{} means that the abstract and introduction do not include the claims made in the paper.
@@ -19,7 +17,7 @@
 \item {\bf Limitations}
     \item[] Question: Does the paper discuss the limitations of the work performed by the authors?
     \item[] Answer: \answerYes{}
-    \item[] Justification: Section~\ref{sec:conclusion} summarizes key scope boundaries, Section~\ref{sec:heldout} audits and flags the \NHeldFlagged{} held-out tasks near development references or with small-gain windows, Appendix~\ref{app:results} reports all shared-exchange, smaller-backbone end-to-end, and sandbox-filter diagnostics, the datasheet (Appendix~\ref{app:datasheet}) documents contamination exposure and missing infeasible controls, and Appendix~\ref{app:limitations} details pre-layout scope, single-PDK/simulator coverage, template-derived witnesses, clean-room baseline re-implementations, model-family scope, and fixed simulation budgets.
+    \item[] Justification: Section~\ref{sec:conclusion} summarizes key scope boundaries, Section~\ref{sec:heldout} audits and flags the \NHeldFlagged{} held-out tasks near development references or with small-gain windows, Appendix~\ref{app:results} reports all shared-exchange and mid-tier end-to-end diagnostics, the datasheet (Appendix~\ref{app:datasheet}) documents contamination hygiene and synthesis-only witness scope, and Appendix~\ref{app:limitations} details pre-layout scope, single-PDK/simulator coverage, template-derived witnesses, clean-room baseline adapters, model-family scope, and fixed simulation budgets.
     \item[] Guidelines:
     \begin{itemize}
         \item The answer \answerNA{} means that the paper has no limitation while the answer \answerNo{} means that the paper has limitations, but those are not discussed in the paper. 
@@ -35,7 +33,7 @@
 \item {\bf Theory assumptions and proofs}
     \item[] Question: For each theoretical result, does the paper provide the full set of assumptions and a complete (and correct) proof?
     \item[] Answer: \answerNA{}
-    \item[] Justification: This benchmark and evaluation paper states no formal theorems; the batch early-exit verification cost bound follows directly from batch sizing (with formal proofs provided in the companion method manuscript).
+    \item[] Justification: This benchmark and evaluation paper states no formal theorems; the batch early-exit verification cost bound follows directly from batch sizing (with formal proofs provided in the anonymized companion method manuscript).
     \item[] Guidelines:
     \begin{itemize}
         \item The answer \answerNA{} means that the paper does not include theoretical results. 
@@ -46,10 +44,10 @@
         \item Theorems and Lemmas that the proof relies upon should be properly referenced. 
     \end{itemize}
 
-    \item {\bf Experimental result reproducibility}
+\item {\bf Experimental result reproducibility}
     \item[] Question: Does the paper fully disclose all the information needed to reproduce the main experimental results of the paper to the extent that it affects the main claims and/or conclusions of the paper (regardless of whether the code and data are provided or not)?
     \item[] Answer: \answerYes{}
-    \item[] Justification: Sections~\ref{sec:bench} and~\ref{sec:harness} and Appendix~\ref{app:repro} specify task certification, budgets, seeds, simulator and model versions, and exact CLI commands; every reported number is generated automatically from raw cell files into a single LaTeX macro file.
+    \item[] Justification: Sections~\ref{sec:bench} and~\ref{sec:harness} and Appendix~\ref{app:repro} specify task certification, budgets, independent trial protocols, simulator and model versions, and exact CLI commands; every reported number is generated automatically from raw cell files into a single LaTeX macro file.
     \item[] Guidelines:
     \begin{itemize}
         \item The answer \answerNA{} means that the paper does not include experiments.
@@ -65,11 +63,10 @@
         \end{enumerate}
     \end{itemize}
 
-
 \item {\bf Open access to data and code}
     \item[] Question: Does the paper provide open access to the data and code, with sufficient instructions to faithfully reproduce the main experimental results, as described in supplemental material?
     \item[] Answer: \answerYes{}
-    \item[] Justification: All task suites, certificates, harness and verifier code, baseline adapters with prompts, aggregation scripts, raw cell records, Croissant~1.0 metadata, and deterministic LLM response caches ship as an anonymized MIT-licensed supplementary archive (Section~\ref{sec:release}; an included script regenerates the SKY130 BSIM4 lookup tables), preserving upstream Apache-2.0 (SKY130) and BSD-3-Clause (AnalogGym) licenses.
+    \item[] Justification: All task suites, certificates, harness and verifier code, baseline adapters with prompts, aggregation scripts, raw cell records, Croissant~1.0 metadata, and deterministic LLM response caches are available via our anonymous repository and supplementary archive (Section~\ref{sec:release}; an included script regenerates the SKY130 BSIM4 lookup tables), preserving upstream Apache-2.0 (SKY130) and BSD-3-Clause (AnalogGym) licenses.
     \item[] Guidelines:
     \begin{itemize}
         \item The answer \answerNA{} means that paper does not include experiments requiring code.
@@ -82,11 +79,10 @@
         \item Providing as much information as possible in supplemental material (appended to the paper) is recommended, but including URLs to data and code is permitted.
     \end{itemize}
 
-
 \item {\bf Experimental setting/details}
     \item[] Question: Does the paper specify all the training and test details (e.g., data splits, hyperparameters, how they were chosen, type of optimizer) necessary to understand the results?
     \item[] Answer: \answerYes{}
-    \item[] Justification: Section~\ref{sec:harness} and Appendices~\ref{app:repro}, \ref{app:baselines}, and~\ref{app:impl} document budgets, seeds, corner protocols, backbones, adapter hyperparameters, and statistical tests; all evaluated methods are training-free.
+    \item[] Justification: Section~\ref{sec:harness} and Appendices~\ref{app:repro}, \ref{app:baselines}, and~\ref{app:impl} document budgets, trial counts, corner protocols, backbones, adapter hyperparameters, and statistical tests; all evaluated methods are training-free.
     \item[] Guidelines:
     \begin{itemize}
         \item The answer \answerNA{} means that the paper does not include experiments.
@@ -97,7 +93,7 @@
 \item {\bf Experiment statistical significance}
     \item[] Question: Does the paper report error bars suitably and correctly defined or other appropriate information about the statistical significance of the experiments?
     \item[] Answer: \answerYes{}
-    \item[] Justification: Closure rates carry 95\% bootstrap confidence intervals resampling reference templates so correlated tasks and seeds move together. Paired comparisons use exact two-sided task-level Wilcoxon signed-rank tests with Holm step-down multiplicity correction across the baselines of each track, supplemented by exact sign tests, template-level sign-flip permutation tests, and bootstrap rank-1 probabilities (Sections~\ref{sec:harness} and~\ref{sec:results}, Appendix~\ref{app:results}).
+    \item[] Justification: Closure rates carry 95\% bootstrap confidence intervals resampling reference templates so correlated tasks and runs move together. Paired comparisons use exact two-sided task-level Wilcoxon signed-rank tests with Holm step-down multiplicity correction across the baselines of each track, supplemented by exact sign tests, template-level sign-flip permutation tests, and bootstrap rank-1 probabilities (Sections~\ref{sec:harness} and~\ref{sec:results}, Appendix~\ref{app:results}).
     \item[] Guidelines:
     \begin{itemize}
         \item The answer \answerNA{} means that the paper does not include experiments.
@@ -133,7 +129,6 @@
         \item If the authors answer \answerNo, they should explain the special circumstances that require a deviation from the Code of Ethics.
         \item The authors should make sure to preserve anonymity (e.g., if there is a special consideration due to laws or regulations in their jurisdiction).
     \end{itemize}
-
 
 \item {\bf Broader impacts}
     \item[] Question: Does the paper discuss both potential positive societal impacts and negative societal impacts of the work performed?
@@ -215,7 +210,7 @@
 \item {\bf Declaration of LLM usage}
     \item[] Question: Does the paper describe the usage of LLMs if it is an important, original, or non-standard component of the core methods in this research? Note that if the LLM is used only for writing, editing, or formatting purposes and does \emph{not} impact the core methodology, scientific rigor, or originality of the research, declaration is not required.
     \item[] Answer: \answerYes{}
-    \item[] Justification: Language models serve as the reasoning backbones of the evaluated circuit-design agents (Section~\ref{sec:harness}): all model-based rows evaluate \texttt{claude-sonnet-5-5} under a strict \BudgetCalls{}-call budget per cell, and cross-backbone scaling evaluates \texttt{claude-haiku-5-5} and \texttt{claude-opus-5-5}, with stateless tool-disabled execution and full cached response logs provided for deterministic replay (Appendix~\ref{app:repro}).
+    \item[] Justification: Language models serve as the reasoning backbones of the evaluated circuit-design agents (Section~\ref{sec:harness}): all LLM-guided rows evaluate Claude Sonnet 5.5 under a strict \BudgetCalls{}-call budget per cell, and cross-tier scaling evaluates Claude Haiku 5.5 and Claude Opus 5.5, with stateless tool-disabled execution and full cached response logs provided for deterministic replay (Appendix~\ref{app:repro}).
     \item[] Guidelines:
     \begin{itemize}
         \item The answer \answerNA{} means that the core method development in this research does not involve LLMs as any important, original, or non-standard components.

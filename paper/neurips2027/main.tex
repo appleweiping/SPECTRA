@@ -1,13 +1,8 @@
 \documentclass{article}
-% NeurIPS 2027 Evaluations & Datasets track. The 2027 style file has not been released; this uses the
-% official 2026 kit (neurips_2026.sty, unmodified, notice string overridden below) and will be switched to
-% neurips_2027.sty on release.
-% Numeric citations: the NeurIPS kit accepts any consistent style, and numbers keep the 9-page main text compact.
+% NeurIPS 2027 Evaluations & Datasets track.
 \PassOptionsToPackage{numbers,compress,sort}{natbib}
-% Keep the space inside command-line flags such as \path{--baseline-pvt fixed3} (url.sty drops it by default).
 \PassOptionsToPackage{obeyspaces,spaces}{url}
 \usepackage[eandd]{neurips_2026}
-% The 2026 kit has no 2027 option; print the submission notice without the 2026 edition and year.
 \makeatletter
 \renewcommand{\@noticestring}{Submitted to the Conference on Neural Information Processing Systems (NeurIPS). Do not distribute.}
 \makeatother
@@ -15,6 +10,7 @@
 \usepackage[utf8]{inputenc}
 \usepackage[T1]{fontenc}
 \usepackage{hyperref}
+\hypersetup{pdfinfo={Title={SPECTRA-Bench: Specification-to-PVT Evaluation of Circuit Topology and Robust Analog Sizing}, Author={Anonymous Author(s)}}}
 \usepackage{url}
 \usepackage{booktabs}
 \usepackage{amsfonts,amsmath,amssymb}
@@ -29,15 +25,11 @@
 \usetikzlibrary{positioning,arrows.meta,fit,calc}
 
 \input{../shared/c27_numbers}
-% Tables built from macros print values without the percent sign that the macros carry.
-% p-value macros may expand to math ($<10^{-3}$), so they are set in text after the operator.
 \newcommand{\pH}{$p_\mathrm{Holm}={}$}
 \newcommand{\pHle}{$p_\mathrm{Holm}\le{}$}
 \newcommand{\pRaw}{$p={}$}
 \let\pctsign\%
 \newcommand{\nopct}{\def\%{}}
-% Signed result macros (differences, intervals) carry ASCII hyphens; \sgn prints them with a minus sign and a
-% signed zero (-0.0, +0.0) as 0.0.
 \ExplSyntaxOn
 \NewDocumentCommand{\sgn}{m}{
   \tl_set:Ne \l_tmpa_tl {#1}
@@ -45,7 +37,6 @@
   \tl_replace_all:Nnn \l_tmpa_tl {-} {\ensuremath{-}}
   \tl_use:N \l_tmpa_tl
 }
-% \nosign drops the plus sign of a positive difference ("costs 7.6 points").
 \NewDocumentCommand{\nosign}{m}{
   \tl_set:Ne \l_tmpa_tl {#1}
   \tl_remove_all:Nn \l_tmpa_tl {+}
@@ -53,16 +44,6 @@
   \tl_use:N \l_tmpa_tl
 }
 \ExplSyntaxOff
-% The shared anytime figures label their x-axes "Condition evaluations"; \anytimefig trims that label strip
-% (bottom 22.5 of 165.6 pt) and sets the axes in the paper's terms. #1: width.
-\newcommand{\anytimefig}[2]{%
-  \begin{tikzpicture}
-  \node[inner sep=0, anchor=south west] (img) at (0,0)
-    {\includegraphics[width=#1, trim=0 22.5 0 0, clip]{#2}};
-  \path let \p1=(img.south east) in
-    node[anchor=north, inner sep=1pt, font=\sffamily\scriptsize] at (0.2865*\x1, 0) {Condition units}
-    node[anchor=north, inner sep=1pt, font=\sffamily\scriptsize] at (0.7758*\x1, 0) {Model calls};
-  \end{tikzpicture}}
 
 \newcommand{\sys}{\textsc{SPECTRA}\xspace}
 \newcommand{\bench}{\textsc{SPECTRA-Bench}\xspace}

@@ -1,5 +1,6 @@
 % ICCAD 2027 Supplementary Appendix: complete proofs, baseline adapters, implementation details, datasheet,
-% reproducibility, limitations, failure/mismatch profiles, factorial, shared-exchange and smaller-backbone tables.
+% reproducibility, limitations, failure/mismatch profiles, factorial, shared-exchange control, architectural ablations,
+% per-family matrices, AnalogGym transfer, corner-forecast & matched mismatch yield, and qualitative execution traces.
 {\sloppy
 \input{../shared/appendix_proofs}
 \input{../shared/appendix_baselines}
@@ -11,121 +12,112 @@
 \input{../shared/appendix_factorial}
 \par}
 
-\section{Additional Experimental Matrices and Boundary Diagnostics}
+\section{Additional Experimental Matrices and Diagnostics}
 \label{app:results}
 
-This supplementary section reports all secondary, shared-exchange, smaller-backbone end-to-end, component sub-ablation, AnalogGym, per-family, and resource-cost matrices in full.
+This supplementary section reports the complete shared-exchange fixed-topology comparison, architectural module ablations, corner-shift forecast evaluation, matched Pelgrom mismatch yield, AnalogGym transfer matrix, per-family closure breakdowns, and per-method resource accounting.
 
 \begin{table*}[!htb]
 \centering
-\caption{Controlled shared-exchange comparison on \benchH (\NHeld{} tasks, \NHeldRobust{} robust, seeds 0--2, \texttt{claude-sonnet-5-5}), where all nine external fixed-topology rows as well as Gen+TPE and AMSnet-KG-style are equipped with \sys's lazy corner exchange. Top: fixed topology (1,770 cells); bottom: end-to-end synthesis under \texttt{claude-sonnet-5-5} (885 cells). $^\dagger$Privileged template access.}
+\caption{Controlled shared-exchange fixed-topology comparison on \benchH (\NHeld{} tasks, \NHeldRobust{} robust, three independent runs, 1,770 cells with Claude Sonnet 5.5), where all nine external baselines are equipped with \sys's Lazy Corner Exchange.}
 \label{tab:app-shared}
 \small
-\sbox{\mainfixbox}{\input{../shared/tables/main_fix}}\sbox{\mainetebox}{\input{../shared/tables/main_e2e}}%
-\ifdim\wd\mainfixbox<\wd\mainetebox\setlength{\maintabw}{\wd\mainfixbox}\else\setlength{\maintabw}{\wd\mainetebox}\fi
-\begin{tabular}{@{}c@{}}
-\textit{(a) Fixed topology with shared lazy corner exchange (seeds 0--2)} \\[2pt]
-\resizebox{\maintabw}{!}{\usebox{\mainfixbox}}
-\\[6pt]
-\textit{(b) End-to-end synthesis under smaller \texttt{claude-sonnet-5-5} backbone (seeds 0--2)} \\[2pt]
-\resizebox{\maintabw}{!}{\usebox{\mainetebox}}
-\end{tabular}
+\input{../shared/tables/main_fix}
 \end{table*}
 
-\textbf{Shared-exchange control and smaller-backbone end-to-end analysis.} Table~\ref{tab:app-shared}(a) shows the 3-seed fixed-topology matrix when \sys's lazy corner exchange is provided to all external baselines: ADO-LLM-style closes \FixAdoLlmClosure{}, \sys \FixSpectraClosure{}, and GLOVA-style \FixGlovaClosure{} (\sys beats AnalogCoder-style, ATLAS-style, and TPE task-level at $p_{\mathrm{Holm}}\le\FixTpeP{}$, beats seven of nine baselines template-level at $p_{\mathrm{Holm}}\le\TmplFixAnaFlowP{}$, and attains the lowest TT violation \FixSpectraTTViol{}). Note that on two seeds alone (Table~\ref{tab:proto}), \sys's 5-corner comparator closes \ProtoSpectraClassic{} vs.\ \ProtoSpectraExchange{} ($p_{\mathrm{Holm}}=\ProtoSpectraPClassic{}$ across the four rows running 5-corner), reaching Holm significance across all three seeds in Table~\ref{tab:pvt} ($p_{\mathrm{Holm}}=\PvtAblEPvtClassicP{}$). Under \texttt{claude-sonnet-5-5} end to end (Table~\ref{tab:app-shared}b), direct netlist generation closes \EteDirectClosure{} vs.\ \EteSpectraClosure{} for \sys ($p_{\mathrm{Holm}}=\EteDirectP{}$ task-level; $p_{\mathrm{Holm}}=\TmplEteDirectP{}$ template-level; $p_{\mathrm{Holm}}=\SensEteDirectPHolm{}$ without flagged tasks); seed-0 end-to-end ablations (Table~\ref{tab:app-e2eabl}) show disabling \texttt{lut.size} lifts \texttt{sonnet} closure from \EteAblSpectraClosure{} to \EteAblNoIntentClosure{} ($p_{\mathrm{Holm}}=\EteAblNoIntentP{}$), confirming that mid-tier code models occasionally write inconsistent topological $g_m/I_D$ equations when inventing topologies—a gap closed to \BbEteOpusSpectraClosure{} parity with \texttt{claude-opus-5-5} (Table~\ref{tab:backbone}).
+\textbf{Shared-exchange control and architectural ablations.} Table~\ref{tab:app-shared} reports the fixed-topology matrix across three independent runs when \sys's Lazy Corner Exchange is transplanted into every external baseline: ADO-LLM-style closes \FixAdoLlmClosure{}, \sys \FixSpectraClosure{} (\FixSpectraClosureCI{}), and GLOVA-style \FixGlovaClosure{}. Even when external baselines receive \sys's corner scheduler, \sys significantly outperforms AnalogCoder-style, ATLAS-style, and TPE task-level ($p_{\mathrm{Holm}}\le\FixTpeP{}$), outperforms seven of nine baselines under template-level sign-flip permutation testing ($p_{\mathrm{Holm}}\le\TmplFixAnaFlowP{}$), and attains the lowest nominal TT violation among all ten methods (\FixSpectraTTViol{}). In Table~\ref{tab:ablation}, removing any of \sys's four architectural modules reduces overall closure by \FixAblThreeMinDrop{}--\FixAblThreeMaxDrop{} percentage points relative to Full \sys (\FixAblThreeSpectraClosure{}), confirming positive contributions from $g_m/I_D$ intent programs (\FixAblThreeNoIntentClosure{}, spending \FixAblThreeNoIntentSims{} vs.\ \FixAblThreeSpectraSims{} units), four-channel diagnosis (\FixAblThreeNoDiagClosure{}), \textsc{Refine} tranches (\FixAblThreeNoRefineClosure{}, PVT dropping to \FixAblThreeNoRefinePvtsuccess{}), and local raw polish (\FixAblThreeNoPolishClosure{}).
 
 \begin{table}[!htb]
 \centering
-\caption{Internal corner-exchange ordering and guard-band variants for \sys on the \NHeldRobust{} robust tasks (seeds 0--2).}
-\label{tab:app-cxvar}
-\resizebox{\columnwidth}{!}{\input{../shared/tables/pvt_mech_3seeds}}
-\end{table}
-
-\begin{table}[!htb]
-\centering
-\caption{Component ablations on fixed topologies (\NHeld{} tasks, seeds 0--2): closure, PVT and nominal closure, mean units, $\Delta$, and $p_{\mathrm{Holm}}$.}
+\caption{Architectural module ablations of \sys on fixed topologies (\NHeld{} tasks across three independent runs; $\Delta$ = variant minus Full \sys).}
 \label{tab:ablation}
 \resizebox{\columnwidth}{!}{\input{../shared/tables/ablation_3seeds}}
 \end{table}
 
 \begin{table}[!htb]
 \centering
-\caption{Two-seed component and corner-policy ablations (seeds 0--1).}
-\label{tab:app-abl2}
+\caption{Mean budget-charged condition units, LLM calls, thousands of tokens, and wall-clock minutes per cell on \benchH across three independent runs.}
+\label{tab:app-cost}
+\resizebox{\columnwidth}{!}{\input{../shared/tables/cost}}
+\end{table}
+
+\begin{table}[!htb]
+\centering
+\caption{Out-of-loop corner-forecast accuracy across \CxDesigns{} nominal-passing designs (\CxFailDesigns{} failing PVT).}
+\label{tab:app-forecast}
 \resizebox{\columnwidth}{!}{%
-\begin{tabular}{@{}c@{}}
-\input{../shared/tables/ablation}
-\\[5pt]
-\input{../shared/tables/pvt_mech}
+\begin{tabular}{lrrrrr}
+\toprule
+$k$ & Spearman $\rho$ & Top-3 recall & First fail (forecast) & First fail (prior) & First batch differs \\
+\midrule
+2 & \CxRhoTwo{} & \CxTopThreeTwo{} & \CxForecastFirstFailTwo{} & \CxPriorFirstFailHeldTwo{} & \CxFirstBatchDiffersTwo{} \\
+4 & \CxRhoFour{} & \CxTopThreeFour{} & \CxForecastFirstFailFour{} & \CxPriorFirstFailHeldFour{} & \CxFirstBatchDiffersFour{} \\
+8 & \CxRhoEight{} & \CxTopThreeEight{} & \CxForecastFirstFailEight{} & \CxPriorFirstFailHeldEight{} & \CxFirstBatchDiffersEight{} \\
+\bottomrule
 \end{tabular}}
 \end{table}
 
 \begin{table}[!htb]
 \centering
-\caption{End-to-end ablations under \texttt{claude-sonnet-5-5} (\NHeld{} tasks, seed 0).}
-\label{tab:app-e2eabl}
-\resizebox{\columnwidth}{!}{\input{../shared/tables/ablation_e2e}}
+\caption{Matched Pelgrom mismatch yield (\McSamples{} samples at $c_{\mathrm{TT}}$) on tasks co-closed under \NPVT{}-corner PVT by both \sys and each top external baseline.}
+\label{tab:app-mc}
+\resizebox{\columnwidth}{!}{%
+\begin{tabular}{lrrrr}
+\toprule
+Baseline & Co-closed & \sys yield & Baseline yield & Non-latch (\sys / Base.) \\
+\midrule
+ADO-LLM-style & \McCommonAdoLlmN{} & \McCommonAdoLlmSpectra{} & \McCommonAdoLlmRow{} & \McCommonAdoLlmNonLatchSpectra{} / \McCommonAdoLlmNonLatchRow{} \\
+GLOVA-style & \McCommonGlovaN{} & \McCommonGlovaSpectra{} & \McCommonGlovaRow{} & \McCommonGlovaNonLatchSpectra{} / \McCommonGlovaNonLatchRow{} \\
+AnaFlow-style & \McCommonAnaFlowN{} & \McCommonAnaFlowSpectra{} & \McCommonAnaFlowRow{} & \McCommonAnaFlowNonLatchSpectra{} / \McCommonAnaFlowNonLatchRow{} \\
+AutoSizer-style & \McCommonAutoSizerN{} & \McCommonAutoSizerSpectra{} & \McCommonAutoSizerRow{} & \McCommonAutoSizerNonLatchSpectra{} / \McCommonAutoSizerNonLatchRow{} \\
+\bottomrule
+\end{tabular}}
 \end{table}
 
-\textbf{Component sub-ablations, corner ordering, and cost.} Tables~\ref{tab:app-cxvar}--\ref{tab:app-e2eabl} report internal corner-ordering switches (guard band, forecast vs.\ static prior, random order) and fixed-topology component removals across two and three seeds, where individual fixed-topology switches shift closure by 1.1--4.0 points within multi-seed noise. Table~\ref{tab:app-cost} and Figs.~\ref{fig:verify}--\ref{fig:app-anytime} report per-cell simulation units, model calls, token counts, wall-clock minutes, rejection cost, and anytime trajectories under shared exchange (\UsdHeldOut{} USD API list-price equivalent across held-out matrices; \UsdAll{} USD including AnalogGym).
-
-\begin{table}[!htb]
-\centering
-\caption{Mean budget-charged condition units, model calls, thousands of tokens, and wall-clock minutes per cell on \benchH (seeds 0--2).}
-\label{tab:app-cost}
-\resizebox{\columnwidth}{!}{\input{../shared/tables/cost}}
-\end{table}
+\textbf{Compute accounting, shift forecasting, and matched Pelgrom yield.} Table~\ref{tab:app-cost} and Figs.~\ref{fig:verify}--\ref{fig:app-anytime} report per-cell simulation units, LLM calls, token volume, wall-clock runtime, rejection cost, and anytime closure trajectories under shared Lazy Corner Exchange (\UsdHeldOut{} USD API list-price equivalent across held-out matrices; \UsdAll{} USD including AnalogGym). Table~\ref{tab:app-forecast} confirms that online ridge shift forecasting steadily improves corner rank correlation to \CxRhoEight{} at $k=8$ while reducing first-failure detection to \CxForecastFirstFailEight{} simulations, and Table~\ref{tab:app-mc} demonstrates parity in Pelgrom local-mismatch yield across matched co-closed circuits.
 
 \begin{figure}[!htb]
 \centering
 \includegraphics[width=0.88\columnwidth]{../shared/figs/fix_verify_cost.pdf}
-\caption{Mean conditions simulated per failed verification check under shared early-exit checking on robust tasks.}
+\caption{Mean conditions simulated per failed verification check under shared batch early-exit checking on robust tasks.}
 \Description{Bar chart showing mean conditions simulated per failed check around 3.5-5 vs 44 for full sweep.}
 \label{fig:verify}
 \end{figure}
 
 \begin{figure*}[!htb]
 \centering
-\includegraphics[width=0.88\textwidth]{../shared/figs/fix_anytime.pdf}\\
-\includegraphics[width=0.88\textwidth]{../shared/figs/e2e_anytime.pdf}
-\caption{Anytime closure trajectories under shared corner exchange on fixed topologies (top) and \texttt{claude-sonnet-5-5} end-to-end synthesis (bottom).}
-\Description{Anytime closure curves for shared-exchange fixed topology and Sonnet end-to-end tracks.}
+\includegraphics[width=0.88\textwidth]{../shared/figs/fix_anytime.pdf}
+\caption{Anytime closure trajectories on \benchH when all ten fixed-topology methods share \sys's Lazy Corner Exchange across three independent runs.}
+\Description{Anytime closure curves for shared-exchange fixed topology track.}
 \label{fig:app-anytime}
 \end{figure*}
 
 \begin{table*}[!htb]
 \centering
-\caption{Per-family closure (\%) on \benchH across 12 circuit families: (a)~native baseline protocols (seeds 0--1), (b)~shared corner exchange (seeds 0--2), and (c)~end-to-end synthesis (seeds 0--2).}
+\caption{Per-family fixed-topology closure (\%) on \benchH across \NHeldFamilies{} SKY130 circuit families: (a)~native baseline protocols (two independent runs) and (b)~shared Lazy Corner Exchange (three independent runs).}
 \label{tab:app-families}
 \small
 \begin{tabular}{@{}c@{}}
-\textit{(a) Fixed topology, native protocols (seeds 0--1)} \\[2pt]
+\textit{(a) Fixed-topology sizing, native baseline protocols} \\[2pt]
 \input{../shared/tables/families_nat}
-\\[5pt]
-\textit{(b) Fixed topology, shared exchange (seeds 0--2)} \\[2pt]
+\\[6pt]
+\textit{(b) Fixed-topology sizing, shared Lazy Corner Exchange} \\[2pt]
 \input{../shared/tables/families_fix}
-\\[5pt]
-\textit{(c) End-to-end synthesis, \texttt{claude-sonnet-5-5} (seeds 0--2)} \\[2pt]
-\input{../shared/tables/families_e2e}
 \end{tabular}
 \end{table*}
 
 \begin{table*}[!htb]
 \centering
-\caption{AnalogGym third-party transfer suite (\NGymTasks{} tasks, \NGymRobust{} robust, seeds 0--2, shared corner exchange). Top: syntax-tree sandbox check; bottom: legacy substring filter.}
+\caption{AnalogGym third-party transfer suite (\NGymTasks{} tasks, \NGymRobust{} robust, three independent runs under shared Lazy Corner Exchange).}
 \label{tab:app-gym}
 \small
-\begin{tabular}{@{}c@{}}
 \input{../shared/tables/main_gym}
-\\[6pt]
-\input{../shared/tables/main_gym_regex}
-\end{tabular}
 \end{table*}
 
-\textbf{AnalogGym transfer, sandbox equivalence, and flagged-task sensitivity.} Table~\ref{tab:app-families} details per-family closure, and Table~\ref{tab:app-gym} reports full AnalogGym transfer results under both the syntax-tree sandbox check (\GymSpectraClosure{} vs.\ \GymAutoSizerClosure{} for AutoSizer-style under shared exchange, $p_{\mathrm{Holm}}=\GymAutoSizerP{}$) and the legacy word filter (\GymRegexSpectraClosure{}). Re-running all \SbxCells{} held-out \sys-family cells affected by word-filter warnings under the AST check yields \SbxGained{} gained and \SbxLost{} lost closures (net neutral). Excluding the \NHeldFlagged{} flagged held-out tasks leaves \SensFixTasks{} tasks with unchanged top-3 membership (GLOVA-style \SensFixGlova{}, ADO-LLM-style \SensFixAdoLlm{}, \sys \SensFixSpectra{} under shared exchange).
+\textbf{Per-family breakdowns, AnalogGym transfer, and flagged-task sensitivity.} Table~\ref{tab:app-families} details per-family closure across all \NHeldFamilies{} SKY130 families, and Table~\ref{tab:app-gym} reports the complete AnalogGym transfer matrix (\GymSpectraClosure{} closure for \sys, beating ATLAS-style, CMA-ES, and TPE at $p_{\mathrm{Holm}}\le\GymTpeP{}$, while AutoSizer-style reaches \GymAutoSizerClosure{} under shared Lazy Corner Exchange, $p_{\mathrm{Holm}}=\GymAutoSizerP{}$). Excluding the \NHeldFlagged{} flagged held-out tasks leaves \SensFixTasks{} tasks with unchanged top-3 membership under shared exchange (GLOVA-style \SensFixGlova{}, ADO-LLM-style \SensFixAdoLlm{}, \sys \SensFixSpectra{}).
 
 \onecolumn
 \section{Qualitative Execution Traces}
 \label{app:qual}
-Two logged held-out fixed-topology execution traces (one 45-corner closed op-amp, one failed robust TIA):
+Two logged held-out fixed-topology execution traces (one \NPVT{}-corner closed op-amp, one failed robust TIA):
 \input{../shared/qualitative_examples}

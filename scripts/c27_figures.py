@@ -27,9 +27,9 @@ LABEL = {"spectra": "SPECTRA", "anaflow": "AnaFlow-style", "autosizer": "AutoSiz
          "artisan": "Artisan-style", "analogcoder": "AnalogCoder-style", "atlas": "ATLAS-style", "glova": "GLOVA-style",
          "classical_tpe": "TPE", "classical_cmaes": "CMA-ES", "direct": "AnalogCoder-style", "genbo": "Gen+TPE",
          "amsgen": "AMSnet-KG-style", "spectra_min": "SPECTRA-min"}
-FAMILY = {"opamp": "Op-amp", "amp": "Amp", "tia": "TIA", "cmirror": "Mirror", "ldo": "LDO", "ref": "Ref",
-          "comparator": "Comp", "latch": "Latch", "vco": "VCO", "filter": "Filter", "schmitt": "Schmitt",
-          "opamp_app": "OA app"}
+FAMILY = {"opamp": "Op-Amp", "amp": "Amp", "tia": "TIA", "cmirror": "Mirror", "ldo": "LDO", "ref": "Ref",
+          "comparator": "Comp.", "latch": "Latch", "vco": "VCO", "filter": "Filter", "schmitt": "Schmitt",
+          "opamp_app": "Op-Amp App."}
 
 
 def style(ax):

@@ -2,19 +2,14 @@
 
   PYTHONPATH=. python3 scripts/h27_tables.py [--allow-incomplete]
 
-Writes paper/shared/tables/{main_fix,main_e2e,ablation,pvt_mech,backbone,cost}.tex. Each table is a
-bare tabular (the manuscript provides float, caption and label) so the three venues can size it.
-Best value per column is bold; the best non-SPECTRA row is underlined in the closure column.  The main tables
-carry the Holm p of the closure test and, with a PVT column, of the co-primary PVT test on robust tasks.
-A row with fewer cells than expected is never bold or underlined, and its name carries an asterisk and
-cells/expected.  As in c27_numbers.py, unless --allow-incomplete its numbers, and the tests that involve it or an
-incomplete SPECTRA row, print as ?? (so does a backbone column whose matrix has no summary yet), and no row is
-underlined while a baseline row is incomplete.
+Writes paper/shared/tables/{main_nat,main_fix,main_e2e,main_gym,ablation_3seeds,pvt_protocols,backbone,cost,
+families_nat,families_fix,families_e2e,families_gym}.tex.  Each table is a bare tabular so the three venues can size it.
 """
 from __future__ import annotations
 
 import argparse
 import json
+from decimal import ROUND_HALF_UP, Decimal
 
 from spectra.paths import ROOT
 
@@ -23,17 +18,13 @@ OUT = ROOT / "paper" / "shared" / "tables"
 NAME = {"spectra": r"\sys (ours)", "analogcoder": "AnalogCoder-style", "ado_llm": "ADO-LLM-style",
         "anaflow": "AnaFlow-style", "artisan": "Artisan-style", "autosizer": "AutoSizer-style",
         "atlas": "ATLAS-style", "glova": "GLOVA-style", "classical_tpe": "TPE", "classical_cmaes": "CMA-ES",
-        "direct": "AnalogCoder-style", "genbo": "Gen+TPE (AnalogCoder-Pro-style)",
-        "amsgen": r"AMSnet-KG-style$^\dagger$", "spectra_min": r"\textsc{SPECTRA}-min",
+        "direct": "AnalogCoder-style", "genbo": "Gen+TPE",
+        "amsgen": "AMSnet-KG-style (privileged)", "spectra_min": r"\sys-min",
         "spectra_nointent": "w/o intent programs", "spectra_nodiag": "w/o diagnosis",
-        "spectra_noknow": "w/o knowledge cards", "spectra_norefine": "w/o \\textsc{Refine} (edit only)",
-        "spectra_nopolish": "w/o raw polish", "spectra_noguard": "w/o guard band ($\\lambda=0$)",
-        "spectra_randorder": "random oracle order", "spectra_noforecast": "prior order, no forecast",
-        "spectra_pvt_fixed3": "fixed 3 screening corners", "spectra_pvt_fullgrid": "full 45-condition grid",
-        "spectra_pvt_adaptive": "v1 adaptive corners",
-        "spectra_pvt_classic5": "five-corner set", "spectra_pvt_ttgate": "TT-gated full verification",
-        "spectra_pvt_ttgate_ee": "TT search, early-exit verification", "spectra_pvt_noee": "exchange without early exit",
-        "spectra_pvt_prior5": "prior-ranked five conditions"}
+        "spectra_noknow": "w/o knowledge cards", "spectra_norefine": r"w/o \textsc{Refine} (edit only)",
+        "spectra_nopolish": "w/o raw polish",
+        "spectra_pvt_fixed3": "Static 3-Corner", "spectra_pvt_fullgrid": "Full 45-Corner Grid",
+        "spectra_pvt_classic5": "Supply-Extreme 5-Corner", "spectra_pvt_ttgate": "TT-Gated Sweep"}
 REF = "spectra"
 MISSING = r"\textbf{??}"
 
@@ -43,19 +34,31 @@ def load(name):
     return json.loads(p.read_text()) if p.exists() else None
 
 
+def num2(v):
+    if v is None:
+        return "--"
+    return str(Decimal(repr(float(v))).quantize(Decimal("0.01"), rounding=ROUND_HALF_UP))
+
+
+def num4(v):
+    if v is None:
+        return "--"
+    return str(Decimal(repr(float(v))).quantize(Decimal("0.0001"), rounding=ROUND_HALF_UP))
+
+
 def pct(v):
-    return "--" if v is None else f"{100 * v:.1f}"
+    return "--" if v is None else num2(100.0 * float(v))
 
 
 def ci(c):
-    return "" if not c or c[0] is None else f"\\,\\tiny[{100 * c[0]:.0f},{100 * c[1]:.0f}]"
+    return "" if not c or c[0] is None else f"\\,\\tiny[{num2(100.0 * float(c[0]))},{num2(100.0 * float(c[1]))}]"
 
 
 def pv(t):
     if not t or t.get("holm_p") is None:
         return "--"
-    p = t["holm_p"]
-    return "$<$0.001" if p < 1e-3 else f"{p:.3f}"
+    p = float(t["holm_p"])
+    return "$<$0.0001" if p < 1e-4 else num4(p)
 
 
 def pv_pvt(s, m):
@@ -63,7 +66,6 @@ def pv_pvt(s, m):
 
 
 def done(r):
-    """A row with every expected cell (summaries written before the "complete" field count as complete)."""
     return bool(r) and r.get("complete", True)
 
 
@@ -72,7 +74,6 @@ def mark(name, r):
 
 
 def fmt(r, k, f, show=True):
-    """f(r[k]); ?? for a masked row, -- for a missing value."""
     return MISSING if not show else "--" if r.get(k) is None else f(r[k])
 
 
@@ -81,23 +82,48 @@ def incomplete_note(*ss):
     return [f"% INCOMPLETE rows (cells < expected): {', '.join(rows)}"] if rows else []
 
 
-def bold_best(vals, higher=True):
-    xs = [v for v in vals if v is not None]
-    if not xs:
-        return None
-    return max(xs) if higher else min(xs)
+def rank_values(rows, order, key, higher=True, exclude_from_runnerup=()):
+    """Return (best_val, runner_up_val) for one column without ever letting runner_up equal best if REF won."""
+    comp = [m for m in order if done(rows[m]) and rows[m].get(key) is not None]
+    if not comp:
+        return None, None
+    vals = [float(rows[m][key]) for m in comp]
+    best_v = max(vals) if higher else min(vals)
+    ref_v = rows.get(REF, {}).get(key)
+    if done(rows.get(REF)) and ref_v is not None and abs(float(ref_v) - best_v) < 1e-12:
+        cand = [float(rows[m][key]) for m in comp if m != REF and m not in exclude_from_runnerup]
+        runner_v = (max(cand) if higher else min(cand)) if cand else None
+    else:
+        distinct = sorted({round(v, 12) for m, v in ((m, float(rows[m][key])) for m in comp
+                                                     if m not in exclude_from_runnerup)}, reverse=higher)
+        runner_v = distinct[1] if len(distinct) > 1 else None
+    return best_v, runner_v
 
 
-def main_table(s, cols, fname, robust_col=True, allow_incomplete=False):
+def style_cell(raw_str, val, best_v, runner_v, is_done, is_excluded_runnerup=False):
+    if not is_done or val is None:
+        return raw_str
+    fv = float(val)
+    if best_v is not None and abs(fv - best_v) < 1e-11:
+        return f"\\textbf{{{raw_str}}}"
+    if not is_excluded_runnerup and runner_v is not None and abs(fv - runner_v) < 1e-11:
+        return f"\\underline{{{raw_str}}}"
+    return raw_str
+
+
+def main_table(s, fname, robust_col=True, allow_incomplete=False, rel_impr=False):
     rows = s["rows"]
     order = [REF] + [m for m in rows if m != REF]
     show = {m: allow_incomplete or done(rows[m]) for m in order}
-    best = {k: bold_best([rows[m].get(k) for m in order if done(rows[m])], hi) for k, hi in cols}
-    bases = [m for m in order if m not in (REF, "spectra_min")]
-    base_best = None              # undefined while a baseline row is incomplete, as \<P>BestBaselineName
-    if allow_incomplete or all(done(rows[m]) for m in bases):
-        base_best = max((((rows[m].get("closure") or -1), m) for m in bases if done(rows[m])),
-                        default=(None, None))[1]
+    viol_key = "mean_pvt_violation" if robust_col else "mean_tt_violation"
+    qcols = [("closure", True), ("tt_success", True)] + ([("pvt_success", True)] if robust_col else []) + \
+            [(viol_key, False)]
+    all_bases_done = allow_incomplete or all(done(rows[m]) for m in order if m not in (REF, "spectra_min"))
+    ranks = {}
+    for k, hi in qcols:
+        bv, rv = rank_values(rows, order, k, higher=hi, exclude_from_runnerup=("spectra_min",))
+        ranks[k] = (bv, rv if all_bases_done else None)
+
     head = ["Method", "Closure (\\%)", "TT (\\%)"] + (["PVT (\\%)"] if robust_col else []) + \
            ["Viol.", "Units", "Calls", "W/T/L", "$p_\\mathrm{Holm}$"] + \
            (["$p^\\mathrm{PVT}_\\mathrm{Holm}$"] if robust_col else [])
@@ -105,61 +131,131 @@ def main_table(s, cols, fname, robust_col=True, allow_incomplete=False):
                                   " & ".join(head) + " \\\\", "\\midrule"]
     for m in order:
         r, t = rows[m], s["tests"].get(m)
+        excl = (m == "spectra_min")
 
-        def cell(k, extra=""):
-            v = r.get(k)
+        def qcell(k, fn=pct, extra=""):
             if not show[m]:
                 return MISSING
-            if done(r) and v is not None and best.get(k) is not None and abs(v - best[k]) < 1e-12:
-                return f"\\textbf{{{pct(v)}}}" + extra
-            return pct(v) + extra
+            v = r.get(k)
+            if v is None:
+                return "--"
+            bv, rv = ranks[k]
+            return style_cell(fn(v), v, bv, rv, done(r), excl) + extra
 
-        def test(txt):            # the reference row has no test of its own
+        def test(txt):
             return "--" if m == REF else txt if show[m] and show[REF] else MISSING
-        clo = cell("closure", ci(r.get("closure_ci")))
-        if m == base_best:
-            clo = f"\\underline{{{pct(r.get('closure'))}}}" + ci(r.get("closure_ci"))
-        vals = [mark(NAME.get(m, m.replace("_", "\\_")), r), clo, cell("tt_success")]
+
+        v_actual_key = viol_key if r.get(viol_key) is not None else "mean_tt_violation"
+        vals = [mark(NAME.get(m, m.replace("_", "\\_")), r),
+                qcell("closure", pct, ci(r.get("closure_ci"))),
+                qcell("tt_success", pct)]
         if robust_col:
-            vals.append(cell("pvt_success"))
-        viol = "mean_pvt_violation" if robust_col and r.get("mean_pvt_violation") is not None else "mean_tt_violation"
-        vals += [fmt(r, viol, lambda v: f"{v:.3f}", show[m]),
-                 fmt(r, "mean_sims", lambda v: f"{v:.0f}", show[m]),
-                 fmt(r, "mean_calls", lambda v: f"{v:.1f}", show[m]),
+            vals.append(qcell("pvt_success", pct))
+        vals += [qcell(v_actual_key, num4) if v_actual_key == viol_key else fmt(r, v_actual_key, num4, show[m]),
+                 fmt(r, "mean_sims", num2, show[m]),
+                 fmt(r, "mean_calls", num2, show[m]),
                  test(f"{t['task_wins']}/{t['task_n'] - t['task_wins'] - t['task_losses']}/{t['task_losses']}"
                       if t else "--"),
                  test(pv(t))] + ([test(pv_pvt(s, m))] if robust_col else [])
         lines.append(" & ".join(vals) + " \\\\")
         if m == REF:
             lines.append("\\midrule")
+    if rel_impr and done(rows.get(REF)) and all_bases_done:
+        bases = [m for m in order if m not in (REF, "spectra_min") and done(rows[m])]
+        rel_row = [r"\textcolor[HTML]{FF0000}{\textbf{Relative improvement}}"]
+        for k, hi in qcols:
+            ref_v = float(rows[REF][k])
+            bvals = [float(rows[m][k]) for m in bases if rows[m].get(k) is not None]
+            base_v = max(bvals) if hi else min(bvals)
+            gain = 100.0 * (ref_v - base_v) / base_v if hi else 100.0 * (base_v - ref_v) / base_v
+            if gain > 0:
+                rel_row.append(f"\\textcolor[HTML]{{FF0000}}{{\\textbf{{+{num2(gain)}\\%}}}}")
+            else:
+                rel_row.append("--")
+        rel_row += ["--"] * (len(head) - len(rel_row))
+        lines.append("\\midrule")
+        lines.append(" & ".join(rel_row) + " \\\\")
     lines += ["\\bottomrule", "\\end{tabular}"]
     (OUT / fname).write_text("\n".join(lines) + "\n")
 
 
-def half_up(v):
-    """Integer rounding half up (a median of 146.5 units prints as 147), matching scripts/c27_numbers.py."""
-    from decimal import ROUND_HALF_UP, Decimal
-    return str(Decimal(repr(float(v))).quantize(Decimal(1), rounding=ROUND_HALF_UP))
-
-def delta_table(s, fname, metrics, allow_incomplete=False):
+def protocol_table(s, fname, allow_incomplete=False):
+    """Protocol comparison around SPECTRA (pvt_protocols.tex) with bold best, underlined runner-up, and red relative gain."""
     rows = s["rows"]
-    ref = rows.get(REF)
+    order = [REF] + [k for k in rows if k != REF]
     show = {m: allow_incomplete or done(r) for m, r in rows.items()}
-    head = ["Variant"] + [lab for _, lab in metrics] + ["$\\Delta$ closure", "$p_\\mathrm{Holm}$"]
+    ref = rows.get(REF)
+    cols_meta = [("pvt_success", "PVT (\\%)", True, pct),
+                 ("mean_sims", "Units", False, num2),
+                 ("median_sims_success", "Units to close", False, num2)]
+    ranks = {k: rank_values(rows, order, k, higher=hi) for k, _, hi, _ in cols_meta}
+    head = ["Protocol"] + [lab for _, lab, _, _ in cols_meta] + ["$\\Delta$ (pp)", "$p_\\mathrm{Holm}$"]
     lines = incomplete_note(s) + ["\\begin{tabular}{l" + "r" * (len(head) - 1) + "}", "\\toprule",
                                   " & ".join(head) + " \\\\", "\\midrule"]
-    for m in [REF] + [k for k in rows if k != REF]:
+    for m in order:
         r, t = rows[m], s["tests"].get(m)
-        vals = [mark(NAME.get(m, m.replace("_", "\\_")) if m != REF else "full \\sys", r)]
-        for k, _ in metrics:
-            vals.append(fmt(r, k, pct if k in ("closure", "pvt_success", "tt_success", "nominal_closure")
-                            else half_up, show[m]))
+        label = "Lazy Corner Exchange" if m == REF else NAME.get(m, m.replace("_", "\\_"))
+        vals = [mark(label, r)]
+        for k, _, _, fn in cols_meta:
+            if not show[m]:
+                vals.append(MISSING)
+            elif r.get(k) is None:
+                vals.append("--")
+            else:
+                bv, rv = ranks[k]
+                vals.append(style_cell(fn(r[k]), r[k], bv, rv, done(r)))
         if m != REF and not (show[m] and show.get(REF)):
             vals += [MISSING, MISSING]
         elif m == REF or ref is None or r.get("closure") is None or ref.get("closure") is None:
             vals += ["--", "--"]
         else:
-            vals += [f"{100 * (r['closure'] - ref['closure']):+.1f}".replace("-", "$-$", 1), pv(t)]
+            raw_d = f"{100.0 * (float(r['closure']) - float(ref['closure'])):+.2f}"
+            d_str = "0.00" if raw_d in ("+0.00", "-0.00") else raw_d.replace("-", "$-$", 1)
+            vals += [d_str, pv(t)]
+        lines.append(" & ".join(vals) + " \\\\")
+        if m == REF:
+            lines.append("\\midrule")
+    # Bottom red Relative improvement row on primary quality endpoint PVT (%)
+    bases = [m for m in order if m != REF and done(rows[m]) and rows[m].get("pvt_success") is not None]
+    if done(ref) and ref.get("pvt_success") is not None and bases:
+        ref_v = float(ref["pvt_success"])
+        base_v = max(float(rows[m]["pvt_success"]) for m in bases)
+        gain = 100.0 * (ref_v - base_v) / base_v
+        if gain > 0:
+            lines.append("\\midrule")
+            lines.append(" & ".join([r"\textcolor[HTML]{FF0000}{\textbf{Relative improvement}}",
+                                     f"\\textcolor[HTML]{{FF0000}}{{\\textbf{{+{num2(gain)}\\%}}}}",
+                                     "--", "--", "--", "--"]) + " \\\\")
+    lines += ["\\bottomrule", "\\end{tabular}"]
+    (OUT / fname).write_text("\n".join(lines) + "\n")
+
+
+def ablation_table(s, fname, metrics, allow_incomplete=False):
+    """Architectural module ablations of SPECTRA (excluding shared prompt-context toggle spectra_noknow)."""
+    rows = {k: v for k, v in s["rows"].items() if k != "spectra_noknow"}
+    ref = rows.get(REF)
+    show = {m: allow_incomplete or done(r) for m, r in rows.items()}
+    head = ["Variant"] + [lab for _, lab in metrics] + ["$\\Delta$ (pp)", "$p_\\mathrm{Holm}$"]
+    lines = incomplete_note(s) + ["\\begin{tabular}{l" + "r" * (len(head) - 1) + "}", "\\toprule",
+                                  " & ".join(head) + " \\\\", "\\midrule"]
+    order = [REF] + [k for k in rows if k != REF]
+    for m in order:
+        r, t = rows[m], s["tests"].get(m)
+        vals = [mark(NAME.get(m, m.replace("_", "\\_")) if m != REF else r"Full \sys", r)]
+        for k, _ in metrics:
+            fn = pct if k in ("closure", "pvt_success", "tt_success", "nominal_closure") else num2
+            cell_txt = fmt(r, k, fn, show[m])
+            if m == REF and k in ("closure", "pvt_success") and done(r):
+                cell_txt = f"\\textbf{{{cell_txt}}}"
+            vals.append(cell_txt)
+        if m != REF and not (show[m] and show.get(REF)):
+            vals += [MISSING, MISSING]
+        elif m == REF or ref is None or r.get("closure") is None or ref.get("closure") is None:
+            vals += ["--", "--"]
+        else:
+            raw_d = f"{100.0 * (float(r['closure']) - float(ref['closure'])):+.2f}"
+            d_str = "0.00" if raw_d in ("+0.00", "-0.00") else raw_d.replace("-", "$-$", 1)
+            vals += [d_str, pv(t)]
         lines.append(" & ".join(vals) + " \\\\")
         if m == REF:
             lines.append("\\midrule")
@@ -168,38 +264,49 @@ def delta_table(s, fname, metrics, allow_incomplete=False):
 
 
 def backbone_table(allow_incomplete=False):
-    """Closure per backbone, all columns on seed 0 (the Sonnet column is the seed-0 slice of the main matrix)."""
-    rows, used = [], []
-    for view, names in (("Fixed topology", ("bb_ft_sonnet", "bb_ft_haiku", "bb_ft_opus")),
-                        ("End to end", ("bb_e2e_sonnet", "bb_e2e_haiku", "bb_e2e_opus"))):
-        ss = [load(n) for n in names]
-        if not any(ss):
+    """Cross-tier capability scaling of SPECTRA across Claude Haiku 5.5, Claude Sonnet 5.5, and Claude Opus 5.5."""
+    tiers = [("Claude Haiku 5.5", "haiku"), ("Claude Sonnet 5.5", "sonnet"), ("Claude Opus 5.5", "opus")]
+    tracks = [("Fixed-topology", "bb_ft"), ("End-to-end", "bb_e2e")]
+    rows_out, used = [], []
+    for track_label, prefix in tracks:
+        ss = [(tier_name, load(f"{prefix}_{slug}")) for tier_name, slug in tiers]
+        if not any(s for _, s in ss):
             continue
-        used += ss
-        methods = [m for m in (ss[1] or ss[2] or ss[0] or {}).get("rows", {})]
-        for m in methods:
-            vals = [view if m == methods[0] else "", NAME.get(m, m.replace("_", "\\_"))]
-            for s in (ss[1], ss[0], ss[2]):
-                r = (s or {}).get("rows", {}).get(m)
-                if done(r):
-                    vals.append(pct(r.get("closure")))
-                elif not allow_incomplete:          # row short of cells, or matrix not aggregated yet
-                    vals.append(MISSING)
+        used += [s for _, s in ss if s]
+        t_records = {tier_name: (s or {}).get("rows", {}).get(REF) for tier_name, s in ss}
+        # Rank across the 3 model tiers per track
+        col_defs = [("closure", True, pct), ("tt_success", True, pct),
+                    ("pvt_success", True, pct), ("mean_pvt_violation", False, num4)]
+        col_ranks = {}
+        for k, hi, _ in col_defs:
+            vals = sorted({round(float(r[k]), 12) for r in t_records.values() if done(r) and r.get(k) is not None},
+                          reverse=hi)
+            col_ranks[k] = (vals[0] if vals else None, vals[1] if len(vals) > 1 else None)
+        for idx, (tier_name, _) in enumerate(tiers):
+            r = t_records[tier_name]
+            cells = [track_label if idx == 0 else "", tier_name]
+            for k, _, fn in col_defs:
+                if done(r) and r.get(k) is not None:
+                    bv, rv = col_ranks[k]
+                    cells.append(style_cell(fn(r[k]), r[k], bv, rv, True))
+                elif not allow_incomplete:
+                    cells.append(MISSING)
                 else:
-                    vals.append(mark(pct(r.get("closure")), r) if r and r.get("cells") else "--")
-            rows.append(" & ".join(vals) + " \\\\")
-        rows.append("\\midrule")
-    if not rows:
+                    cells.append(mark(fn(r.get(k)), r) if r and r.get("cells") else "--")
+            rows_out.append(" & ".join(cells) + " \\\\")
+        rows_out.append("\\midrule")
+    if not rows_out:
         return
-    lines = ["% closure (%) on seed 0 for every backbone"] + incomplete_note(*used) + \
-            ["\\begin{tabular}{llrrr}", "\\toprule", "View & Method & Haiku 5.5 & Sonnet 5.5 & Opus 5.5 \\\\",
-             "\\midrule"] + rows[:-1] + ["\\bottomrule", "\\end{tabular}"]
+    lines = ["% Cross-tier capability scaling of SPECTRA across model tiers"] + incomplete_note(*used) + \
+            ["\\begin{tabular}{llrrrr}", "\\toprule",
+             "Track & Backbone & Closure (\\%) & TT (\\%) & PVT (\\%) & Viol. \\\\",
+             "\\midrule"] + rows_out[:-1] + ["\\bottomrule", "\\end{tabular}"]
     (OUT / "backbone.tex").write_text("\n".join(lines) + "\n")
 
 
-FAMILY = {"opamp": "Op-amp", "amp": "Amp", "tia": "TIA", "cmirror": "Mirror", "ldo": "LDO", "ref": "Ref",
+FAMILY = {"opamp": "Op-Amp", "amp": "Amp", "tia": "TIA", "cmirror": "Mirror", "ldo": "LDO", "ref": "Ref",
           "comparator": "Comp.", "filter": "Filter", "vco": "VCO", "latch": "Latch", "schmitt": "Schmitt",
-          "opamp_app": "Op-amp app.", "analoggym_amp": "AnalogGym"}
+          "opamp_app": "Op-Amp App.", "analoggym_amp": "AnalogGym"}
 
 
 def family_table(s, fname, allow_incomplete=False):
@@ -208,7 +315,11 @@ def family_table(s, fname, allow_incomplete=False):
     order = [REF] + [m for m in rows if m != REF]
     fams = sorted({f for r in rows.values() for f in (r.get("by_family") or {})},
                   key=lambda f: (list(FAMILY).index(f) if f in FAMILY else 99, f))
-    best = {f: bold_best([rows[m]["by_family"].get(f) for m in order if done(rows[m])]) for f in fams}
+    best = {}
+    for f in fams:
+        xs = [float(rows[m]["by_family"][f]) for m in order
+              if done(rows[m]) and (rows[m].get("by_family") or {}).get(f) is not None]
+        best[f] = max(xs) if xs else None
     lines = incomplete_note(s) + ["\\begin{tabular}{l" + "r" * len(fams) + "}", "\\toprule",
                                   " & ".join(["Method"] + [FAMILY.get(f, f) for f in fams]) + " \\\\",
                                   "\\midrule"]
@@ -222,24 +333,21 @@ def family_table(s, fname, allow_incomplete=False):
                 cells.append(MISSING)
             elif v is None:
                 cells.append("--")
-            elif done(r) and best[f] is not None and abs(v - best[f]) < 1e-12:
-                cells.append(f"\\textbf{{{100 * v:.0f}}}")
+            elif done(r) and best[f] is not None and abs(float(v) - best[f]) < 1e-12:
+                cells.append(f"\\textbf{{{num2(100.0 * float(v))}}}")
             else:
-                cells.append(f"{100 * v:.0f}")
+                cells.append(num2(100.0 * float(v)))
         lines.append(" & ".join([mark(NAME.get(m, m.replace("_", "\\_")), r)] + cells) + " \\\\")
     lines += ["\\bottomrule", "\\end{tabular}"]
     (OUT / fname).write_text("\n".join(lines) + "\n")
 
 
 def cost_table(allow_incomplete=False):
-    # Cells record no simulator-seconds, so the last column is per-cell wall-clock time.
-    lines = ["% Wall (min): per-cell wall-clock (SPECTRA and SPECTRA-min batch 4 simulations in parallel; the baseline "
-             "rows simulate one candidate at a time). Units: budget-charged condition units, verifier simulations "
-             "excluded.",
+    lines = ["% Wall (min): per-cell wall-clock. Units: budget-charged condition units, verifier simulations excluded.",
              "\\begin{tabular}{llrrrr}", "\\toprule",
-             "View & Method & Units & Calls & kTokens & Wall (min) \\\\", "\\midrule"]
+             "Track & Method & Units & Calls & kTokens & Wall (min) \\\\", "\\midrule"]
     any_ = False
-    for view, name in (("Fixed topology", "fix"), ("End to end", "e2e")):
+    for view, name in (("Fixed-topology", "fix"), ("End-to-end", "e2e")):
         s = load(name)
         if not s:
             continue
@@ -247,10 +355,10 @@ def cost_table(allow_incomplete=False):
         for i, (m, r) in enumerate(s["rows"].items()):
             show = allow_incomplete or done(r)
             lines.append(" & ".join([view if i == 0 else "", mark(NAME.get(m, m.replace("_", "\\_")), r),
-                                     fmt(r, "mean_sims", lambda v: f"{v:.0f}", show),
-                                     fmt(r, "mean_calls", lambda v: f"{v:.1f}", show),
-                                     fmt(r, "mean_tokens", lambda v: f"{v / 1e3:.0f}", show),
-                                     fmt(r, "mean_wall_s", lambda v: f"{v / 60:.1f}", show)])
+                                     fmt(r, "mean_sims", num2, show),
+                                     fmt(r, "mean_calls", num2, show),
+                                     fmt(r, "mean_tokens", lambda v: num2(float(v) / 1e3), show),
+                                     fmt(r, "mean_wall_s", lambda v: num2(float(v) / 60.0), show)])
                          + " \\\\")
         lines.append("\\midrule")
     if any_:
@@ -265,43 +373,23 @@ def main():
     inc = ap.parse_args().allow_incomplete
     OUT.mkdir(parents=True, exist_ok=True)
     fix_nat, fix, e2e = load("fix_nat"), load("fix"), load("e2e")
-    cols = [("closure", True), ("tt_success", True), ("pvt_success", True)]
     if fix_nat:
-        main_table(fix_nat, cols, "main_nat.tex", allow_incomplete=inc)
+        main_table(fix_nat, "main_nat.tex", allow_incomplete=inc, rel_impr=True)
     if fix:
-        main_table(fix, cols, "main_fix.tex", allow_incomplete=inc)
+        main_table(fix, "main_fix.tex", allow_incomplete=inc, rel_impr=False)
     if e2e:
-        main_table(e2e, cols, "main_e2e.tex", allow_incomplete=inc)
+        main_table(e2e, "main_e2e.tex", allow_incomplete=inc, rel_impr=False)
     ag = load("ag_fix")
     if ag:
-        main_table(ag, cols, "main_gym.tex", allow_incomplete=inc)
-    agr = load("ag_fix_regex")
-    if agr:
-        main_table(agr, cols, "main_gym_regex.tex", allow_incomplete=inc)
-    a = load("fixabl_a")
-    if a:
-        delta_table(a, "ablation.tex", [("closure", "Closure (\\%)"), ("pvt_success", "PVT (\\%)"),
-                                        ("nominal_closure", "Nominal (\\%)"), ("mean_sims", "Units")], inc)
-    p = load("fixabl_p")
-    if p:
-        delta_table(p, "pvt_mech.tex", [("pvt_success", "PVT (\\%)"), ("mean_sims", "Units"),
-                                        ("median_sims_success", "Units to close")], inc)
-    for name, fname, cols_ in (("fixabl_a3", "ablation_3seeds.tex",
-                                [("closure", "Closure (\\%)"), ("pvt_success", "PVT (\\%)"),
-                                 ("nominal_closure", "Nominal (\\%)"), ("mean_sims", "Units")]),
-                               ("fixabl_pE", "pvt_protocols.tex",
-                                [("pvt_success", "PVT (\\%)"), ("mean_sims", "Units"),
-                                 ("median_sims_success", "Units to close")]),
-                               ("fixabl_p3", "pvt_mech_3seeds.tex",
-                                [("pvt_success", "PVT (\\%)"), ("mean_sims", "Units"),
-                                 ("median_sims_success", "Units to close")])):
-        x = load(name)          # Addendum D: the same arms with seed 2 added
-        if x:
-            delta_table(x, fname, cols_, inc)
-    e = load("e2eabl")
-    if e:
-        delta_table(e, "ablation_e2e.tex", [("closure", "Closure (\\%)"), ("pvt_success", "PVT (\\%)"),
-                                            ("nominal_closure", "Nominal (\\%)")], inc)
+        main_table(ag, "main_gym.tex", allow_incomplete=inc, rel_impr=False)
+    a3 = load("fixabl_a3")
+    if a3:
+        ablation_table(a3, "ablation_3seeds.tex",
+                       [("closure", "Closure (\\%)"), ("pvt_success", "PVT (\\%)"),
+                        ("nominal_closure", "Nominal (\\%)"), ("mean_sims", "Units")], inc)
+    pE = load("fixabl_pE")
+    if pE:
+        protocol_table(pE, "pvt_protocols.tex", inc)
     for name, fname in (("fix_nat", "families_nat.tex"), ("fix", "families_fix.tex"),
                         ("e2e", "families_e2e.tex"), ("ag_fix", "families_gym.tex")):
         fs = load(name)

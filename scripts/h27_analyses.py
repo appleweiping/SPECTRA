@@ -319,13 +319,13 @@ def main():
         macros["MedianFailingConds"] = f"{fc['median_failing']:.0f}"
         c0, n0, f0 = fc["top_conditions"][0]
         macros["TopFailCond"] = c0.replace("_", "/").replace("C/", "\\,$^\\circ$C/")
-        macros["TopFailCondPct"] = f"{100 * f0:.0f}\\%"
+        macros["TopFailCondPct"] = f"{100 * f0:.2f}\\%"
     src = out["suite_rank_correlation"]
-    macros["SuiteSpearman"] = f"{src['spearman']:.2f}"
-    macros["SuiteKendall"] = f"{src['kendall']:.2f}"
-    macros["SuiteSpearmanP"] = f"{src['spearman_p']:.3f}"
-    macros["SuiteKendallP"] = f"{src['kendall_p']:.3f}"
-    macros["SuiteSpearmanModelRows"] = f"{src['spearman_model_rows']:.2f}"
+    macros["SuiteSpearman"] = f"{src['spearman']:.4f}"
+    macros["SuiteKendall"] = f"{src['kendall']:.4f}"
+    macros["SuiteSpearmanP"] = f"{src['spearman_p']:.4f}"
+    macros["SuiteKendallP"] = f"{src['kendall_p']:.4f}"
+    macros["SuiteSpearmanModelRows"] = f"{src['spearman_model_rows']:.4f}"
     macros["SuiteNModelRows"] = str(len(src["model_rows"]))
     for view, pre in (("fix", "Fix"), ("e2e", "Ete")):
         ap = out[f"all_pairs_{view}"]
@@ -337,18 +337,18 @@ def main():
         tu = out[f"template_test_unflagged_{view}"]
         macros[f"TmplUnflagged{pre}Ahead"] = str(sum(1 for t in tu.values() if t and t.get("p_holm", 1) < 0.05
                                                      and t["mean_template_diff"] > 0))
-    macros["UsdHeldOut"] = f"{sum(v['usd'] for k, v in out['usd'].items() if k.startswith('H27')):.0f}"
-    macros["UsdFix"] = f"{out['usd']['H27_FIX']['usd']:.0f}"
-    macros["UsdAll"] = f"{sum(v['usd'] for v in out['usd'].values()):.0f}"
-    macros["UsdEte"] = f"{out['usd']['H27_E2E']['usd']:.0f}"
+    macros["UsdHeldOut"] = f"{sum(v['usd'] for k, v in out['usd'].items() if k.startswith('H27')):.2f}"
+    macros["UsdFix"] = f"{out['usd']['H27_FIX']['usd']:.2f}"
+    macros["UsdAll"] = f"{sum(v['usd'] for v in out['usd'].values()):.2f}"
+    macros["UsdEte"] = f"{out['usd']['H27_E2E']['usd']:.2f}"
     cr = out["closure_route_fix"]
     if cr["closed"]:
-        macros["SpectraClosedIntentPct"] = f"{100 * cr['closed_by_final_space'].get('intent', 0) / cr['closed']:.0f}\\%"
-        macros["SpectraClosedAfterPolishPct"] = f"{100 * cr['closed_after_polish'] / cr['closed']:.0f}\\%"
+        macros["SpectraClosedIntentPct"] = f"{100 * cr['closed_by_final_space'].get('intent', 0) / cr['closed']:.2f}\\%"
+        macros["SpectraClosedAfterPolishPct"] = f"{100 * cr['closed_after_polish'] / cr['closed']:.2f}\\%"
     if cr["edits"]:
-        macros["SpectraEditAcceptPct"] = f"{100 * cr['edits_accepted'] / cr['edits']:.0f}\\%"
+        macros["SpectraEditAcceptPct"] = f"{100 * cr['edits_accepted'] / cr['edits']:.2f}\\%"
     if cr["cells"]:
-        macros["SpectraRawFallbackPct"] = f"{100 * cr['cells_with_raw_fallback'] / cr['cells']:.1f}\\%"
+        macros["SpectraRawFallbackPct"] = f"{100 * cr['cells_with_raw_fallback'] / cr['cells']:.2f}\\%"
     macros["NHeldDominated"] = str(len(sep["dominated_by_v1"]))
     macros["NHeldNearVOne"] = str(len(sep["within_15pct_of_v1"]))
     macros["NHeldDegenerate"] = str(len(sep["degenerate_opamp_app"]))

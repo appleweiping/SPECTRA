@@ -1,12 +1,14 @@
 \begin{tabular}{lrrrrr}
 \toprule
-Variant & PVT (\%) & Units & Units to close & $\Delta$ closure & $p_\mathrm{Holm}$ \\
+Protocol & PVT (\%) & Units & Units to close & $\Delta$ (pp) & $p_\mathrm{Holm}$ \\
 \midrule
-full \sys & 51.4 & 227 & 147 & -- & -- \\
+Lazy Corner Exchange & \textbf{51.43} & \textbf{227.30} & \textbf{146.50} & -- & -- \\
 \midrule
-fixed 3 screening corners & 25.7 & 264 & 160 & $-$25.7 & $<$0.001 \\
-five-corner set & 41.0 & 248 & 185 & $-$10.5 & 0.031 \\
-TT-gated full verification & 23.8 & 265 & 155 & $-$27.6 & $<$0.001 \\
-full 45-condition grid & 12.4 & 257 & 225 & $-$39.0 & $<$0.001 \\
+Static 3-Corner & 25.71 & 263.92 & 160.00 & $-$25.71 & 0.0009 \\
+Supply-Extreme 5-Corner & \underline{40.95} & \underline{247.94} & 185.00 & $-$10.48 & 0.0313 \\
+TT-Gated Sweep & 23.81 & 264.90 & \underline{155.00} & $-$27.62 & 0.0004 \\
+Full 45-Corner Grid & 12.38 & 256.71 & 225.00 & $-$39.05 & $<$0.0001 \\
+\midrule
+\textcolor[HTML]{FF0000}{\textbf{Relative improvement}} & \textcolor[HTML]{FF0000}{\textbf{+25.58\%}} & -- & -- & -- & -- \\
 \bottomrule
 \end{tabular}

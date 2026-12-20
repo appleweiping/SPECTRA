@@ -667,7 +667,7 @@
   },
   "ado_llm": {
    "templates": 27,
-   "mean_template_diff": 0.013580246913580243,
+   "mean_template_diff": 0.013580246913580242,
    "p": 0.79551,
    "p_holm": 0.79551
   },
@@ -1202,7 +1202,7 @@
  "template_test_unflagged_e2e": {
   "direct": {
    "templates": 21,
-   "mean_template_diff": -0.0328042328042328,
+   "mean_template_diff": -0.03280423280423281,
    "p": 0.61936,
    "p_holm": 1.0
   },
