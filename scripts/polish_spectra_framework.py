@@ -22,6 +22,7 @@ from collections import deque
 import math
 from pathlib import Path
 import shutil
+import subprocess
 
 import matplotlib
 matplotlib.use("Agg")
@@ -36,7 +37,7 @@ ROOT = Path(__file__).resolve().parents[1]
 SHARED_FIGS = ROOT / "paper" / "shared" / "figs"
 PAPER_FIGS = ROOT / "paper" / "figs"
 ASSETS_DIR = PAPER_FIGS / "assets"
-BASE_BACKUP = Path(r"D:\Temp\spectra_framework_raw_base.png")
+BASE_BACKUP = Path(r"D:\Temp\raw_base_spectra.png")
 FUNNEL_ASSET = ASSETS_DIR / "scalar_funnel_icon.png"
 
 
@@ -155,10 +156,12 @@ def main() -> None:
         }
     )
 
-    src_current = SHARED_FIGS / "framework.png"
     if not BASE_BACKUP.is_file():
-        ASSETS_DIR.mkdir(parents=True, exist_ok=True)
-        shutil.copy2(src_current, BASE_BACKUP)
+        BASE_BACKUP.parent.mkdir(parents=True, exist_ok=True)
+        raw_bytes = subprocess.check_output(
+            ["git", "-C", str(ROOT), "show", "d8d2093a1:paper/shared/figs/framework.png"]
+        )
+        BASE_BACKUP.write_bytes(raw_bytes)
 
     arr = np.array(Image.open(BASE_BACKUP).convert("RGB"), dtype=np.uint8)
     h, w, _ = arr.shape
@@ -174,14 +177,15 @@ def main() -> None:
     s1_inr = (483.0, 965.0, 839.0, 1389.5)
 
     erase_rrect_band(arr, *s1_inl, r=26.0, half_band=7.5, protect_box=(74, 988, 441, 1381))
-    # Clean sliced top corner fragments on S1_InL (Comments #3 & #4)
-    arr[957:993, 57:93] = 255     # Top-left sliced corner (Comment #4)
-    arr[957:993, 422:456] = 255   # Top-right sliced corner (Comment #3 left)
+    # Clean sliced top corner fragments & inner corner anti-aliased speck on S1_InL
+    arr[957:993, 57:93] = 255     # Top-left sliced corner
+    arr[957:993, 422:456] = 255   # Top-right sliced corner
+    arr[1378:1386, 433:444] = 255 # Bottom-right inner arc remnant (clear of Static ERC at x<=426)
     # Remove floating ghost smudges between 'Design-Intent Program' (bottom y<=1021) and CodeBox (top y>=1037)
     arr[1024:1036, 110:415] = 255
 
     erase_rrect_band(arr, *s1_inr, r=26.0, half_band=7.5, protect_box=(503, 983, 828, 1381))
-    arr[957:982, 476:504] = 255   # Top-left corner (Comment #3 right; stops safely above/left of 'BSIM4')
+    arr[957:992, 476:501] = 255   # Top-left corner (stops 6px left of 'BSIM4' at x=507)
     arr[957:992, 813:846] = 255   # Top-right corner
 
     # Clean S1_InL -> S1_InR small horizontal arrow so we redraw it crisply centered in gap (449..483)
@@ -230,7 +234,7 @@ def main() -> None:
 
     ax.imshow(arr, extent=(0.0, float(w), float(h), 0.0), interpolation="antialiased", zorder=1)
 
-    C_DARK_DASH = "#233142"
+    C_DARK_DASH = "#1C2937"
     C_BLACK = "#0B0F17"
     C_SLATE = "#233142"
     C_CORAL = "#DF6C53"
@@ -309,10 +313,84 @@ def main() -> None:
             )
         )
 
-    # 5a. Re-stroke Stage 1 inner dashed sub-boxes & crisp connecting arrow
-    inner_dash = (0, (4.8, 3.1))
-    draw_rbox(*s1_inl, ec=C_DARK_DASH, lw_px=4.8, r_px=26.0, ls=inner_dash, zorder=5)
-    draw_rbox(*s1_inr, ec=C_DARK_DASH, lw_px=4.8, r_px=26.0, ls=inner_dash, zorder=5)
+    def draw_phase_locked_dashed_rbox(
+        x0: float,
+        y0: float,
+        x1: float,
+        y1: float,
+        ec: str,
+        lw_px: float = 4.8,
+        r_px: float = 26.0,
+        target_period_px: float = 38.0,
+        visual_dash_px: float = 21.5,
+        zorder: int = 5,
+    ) -> None:
+        """Draw a closed rounded-rectangle dashed border with 100% uniform arc-length dash/gap spacing
+        around all 4 straight edges and all 4 rounded corners (zero seam collision at start/end)."""
+        top_len = (x1 - r_px) - (x0 + r_px)
+        right_len = (y1 - r_px) - (y0 + r_px)
+        bot_len = top_len
+        left_len = right_len
+        arc_len = 0.5 * math.pi * r_px
+        perim = top_len + right_len + bot_len + left_len + 4.0 * arc_len
+
+        # Cumulants starting at top-left arc start (x0, y0 + r_px) going clockwise:
+        # 0: TL arc -> 1: Top edge -> 2: TR arc -> 3: Right edge -> 4: BR arc -> 5: Bottom edge -> 6: BL arc -> 7: Left edge
+        segs = [
+            ("arc", (x0 + r_px, y0 + r_px), math.pi, 1.5 * math.pi, arc_len),
+            ("line", (x0 + r_px, y0), (x1 - r_px, y0), 0.0, top_len),
+            ("arc", (x1 - r_px, y0 + r_px), 1.5 * math.pi, 2.0 * math.pi, arc_len),
+            ("line", (x1, y0 + r_px), (x1, y1 - r_px), 0.0, right_len),
+            ("arc", (x1 - r_px, y1 - r_px), 0.0, 0.5 * math.pi, arc_len),
+            ("line", (x1 - r_px, y1), (x0 + r_px, y1), 0.0, bot_len),
+            ("arc", (x0 + r_px, y1 - r_px), 0.5 * math.pi, math.pi, arc_len),
+            ("line", (x0, y1 - r_px), (x0, y0 + r_px), 0.0, left_len),
+        ]
+
+        def point_at_s(s_val: float) -> tuple[float, float]:
+            s_mod = s_val % perim
+            acc = 0.0
+            for kind, p_a, p_b, p_c, slen in segs:
+                if s_mod <= acc + slen + 1e-7:
+                    t = max(0.0, min(1.0, (s_mod - acc) / max(slen, 1e-9)))
+                    if kind == "line":
+                        return (p_a[0] + t * (p_b[0] - p_a[0]), p_a[1] + t * (p_b[1] - p_a[1]))
+                    ang = p_b + t * (p_c - p_b)
+                    return (p_a[0] + r_px * math.cos(ang), p_a[1] + r_px * math.sin(ang))
+                acc += slen
+            return (x0, y0 + r_px)
+
+        n_dashes = max(8, int(round(perim / target_period_px)))
+        period = perim / n_dashes
+        # Subtract round-cap extension (lw_px total across both ends) so visual ink length == visual_dash_px
+        center_dash_len = max(4.0, visual_dash_px - lw_px)
+        # Center dash #0 symmetrically on the 45-deg midpoint of the top-left corner arc
+        s_offset = 0.5 * arc_len - 0.5 * center_dash_len
+
+        for i in range(n_dashes):
+            s0 = s_offset + i * period
+            s1 = s0 + center_dash_len
+            n_pts = max(6, int(math.ceil(center_dash_len / 1.5)) + 1)
+            pts = [point_at_s(s0 + (s1 - s0) * (k / (n_pts - 1))) for k in range(n_pts)]
+            xs_p = [pt[0] for pt in pts]
+            ys_p = [pt[1] for pt in pts]
+            ax.plot(
+                xs_p,
+                ys_p,
+                color=ec,
+                linewidth=pt_for_px(lw_px),
+                solid_capstyle="round",
+                solid_joinstyle="round",
+                zorder=zorder,
+            )
+
+    # 5a. Re-stroke Stage 1 inner dashed sub-boxes with phase-locked uniform spacing & crisp connecting arrow
+    draw_phase_locked_dashed_rbox(
+        *s1_inl, ec=C_DARK_DASH, lw_px=4.8, r_px=26.0, target_period_px=38.0, visual_dash_px=21.2, zorder=5
+    )
+    draw_phase_locked_dashed_rbox(
+        *s1_inr, ec=C_DARK_DASH, lw_px=4.8, r_px=26.0, target_period_px=38.0, visual_dash_px=21.2, zorder=5
+    )
     draw_solid_arrow(453.0, 1166.0, 479.0, 1166.0, color=C_BLACK, lw_px=4.6, hl_px=13.5, hw_px=13.5)
 
     # 5b. Re-stroke Top Box 4 ('Scalar Cost Feedback') + 4-channel compression funnel + J(w)
