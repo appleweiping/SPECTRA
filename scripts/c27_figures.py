@@ -29,7 +29,7 @@ LABEL = {"spectra": "SPECTRA", "anaflow": "AnaFlow-style", "autosizer": "AutoSiz
          "amsgen": "AMSnet-KG-style", "spectra_min": "SPECTRA-min"}
 FAMILY = {"opamp": "Op-Amp", "amp": "Amp", "tia": "TIA", "cmirror": "Mirror", "ldo": "LDO", "ref": "Ref",
           "comparator": "Comp.", "latch": "Latch", "vco": "VCO", "filter": "Filter", "schmitt": "Schmitt",
-          "opamp_app": "Op-Amp App."}
+          "opamp_app": "Op-Amp\nApp."}
 
 
 def style(ax):
