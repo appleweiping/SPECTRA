@@ -6,7 +6,7 @@
  "SbxMissing": "0",
  "NFailDesigns": "590",
  "MedianFailingConds": "20",
- "TopFailCond": "ff/125\\,$^\\circ$C/1.98V",
+ "TopFailCond": "\\ensuremath{\\mathrm{FF}/125^\\circ\\mathrm{C}/1.98\\,\\mathrm{V}}",
  "TopFailCondPct": "77.29\\%",
  "SuiteSpearman": "0.6391",
  "SuiteKendall": "0.4598",

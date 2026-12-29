@@ -318,7 +318,10 @@ def main():
         macros["NFailDesigns"] = str(fc["designs"])
         macros["MedianFailingConds"] = f"{fc['median_failing']:.0f}"
         c0, n0, f0 = fc["top_conditions"][0]
-        macros["TopFailCond"] = c0.replace("_", "/").replace("C/", "\\,$^\\circ$C/")
+        p_raw, t_raw, v_raw = c0.split("_")
+        t_tex = t_raw.replace("C", r"^\circ\mathrm{C}")
+        v_tex = v_raw.replace("V", r"\,\mathrm{V}")
+        macros["TopFailCond"] = f"\\ensuremath{{\\mathrm{{{p_raw.upper()}}}/{t_tex}/{v_tex}}}"
         macros["TopFailCondPct"] = f"{100 * f0:.2f}\\%"
     src = out["suite_rank_correlation"]
     macros["SuiteSpearman"] = f"{src['spearman']:.4f}"

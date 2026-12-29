@@ -4,7 +4,7 @@
  "bode_cell": "results/raw/H27_FIX/spectra@claude-sonnet-5-5/H-opamp-02/s1.json",
  "task": "H-opamp-02",
  "bode_task": "H-opamp-02",
- "corner_grid_pass": "45/45",
+ "corner_grid_pass": "45 of 45 corners",
  "active_corners": [
   "tt_27C_1.8V",
   "ss_125C_1.62V",

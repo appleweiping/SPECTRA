@@ -1,3 +1,6 @@
+\pdfinfoomitdate=1
+\pdftrailerid{}
+\pdfsuppressptexinfo=-1
 \documentclass{article}
 
 \usepackage{microtype}
@@ -16,16 +19,25 @@
 \usepackage{mathtools}
 \usepackage{amsthm}
 \usepackage[capitalize,noabbrev]{cleveref}
+\crefname{appendix}{Appendix}{Appendices}
+\Crefname{appendix}{Appendix}{Appendices}
 \usepackage{multirow}
 \usepackage{enumitem}
 \usepackage{xspace}
 \usepackage{algorithm}
 \usepackage{algorithmic}
+\usepackage{balance}
 
-\hypersetup{
-  pdftitle={SPECTRA: Symbolic Program Execution and Corner-Targeted Robust Analog Optimization},
-  pdfauthor={Anonymous Authors}
+\AtBeginDocument{%
+  \hypersetup{pdfinfo={},pdfauthor={},pdftitle={},pdfsubject={},pdfkeywords={},pdfcreator={},pdfproducer={}}%
 }
+\interfootnotelinepenalty=10000
+\setcounter{topnumber}{2}
+\setcounter{bottomnumber}{2}
+\setcounter{totalnumber}{6}
+\renewcommand{\topfraction}{0.92}
+\renewcommand{\bottomfraction}{0.85}
+\renewcommand{\textfraction}{0.06}
 
 \theoremstyle{plain}
 \newtheorem{proposition}{Proposition}
@@ -65,9 +77,9 @@
 }
 \ExplSyntaxOff
 
-\newcommand{\sys}{\textsc{SPECTRA}\xspace}
-\newcommand{\bench}{\textsc{SPECTRA-Bench}\xspace}
-\newcommand{\benchH}{\textsc{SPECTRA-Bench-H}\xspace}
+\newcommand{\sys}{\textup{\textsc{SPECTRA}}\xspace}
+\newcommand{\bench}{\textup{\textsc{SPECTRA-Bench}}\xspace}
+\newcommand{\benchH}{\textup{\textsc{SPECTRA-Bench-H}}\xspace}
 
 \icmltitlerunning{SPECTRA: Symbolic Program Execution and Corner-Targeted Robust Analog Optimization}
 
@@ -100,6 +112,8 @@
 \input{sections/results}
 \input{sections/conclusion}
 
+\clearpage
+\nobalance
 \section*{Impact Statement}
 This paper presents work whose goal is to advance machine learning for engineering design automation. Automated transistor-level exploration can lower the barrier to custom analog and mixed-signal design for small research groups and education. All reported results are schematic-level SPICE simulations on an open foundry process; fabricated silicon still requires layout parasitic extraction, physical verification, and foundry sign-off.
 
@@ -108,6 +122,8 @@ This paper presents work whose goal is to advance machine learning for engineeri
 
 \newpage
 \appendix
+\crefalias{section}{appendix}
+\crefalias{subsection}{appendix}
 \onecolumn
 \input{../shared/appendix_proofs}
 \input{../shared/appendix_impl}
@@ -116,7 +132,6 @@ This paper presents work whose goal is to advance machine learning for engineeri
 \input{../shared/appendix_repro}
 \input{../shared/appendix_limitations}
 \input{../shared/appendix_profiles}
-\input{../shared/appendix_factorial}
 \input{sections/appendix}
 
 \end{document}

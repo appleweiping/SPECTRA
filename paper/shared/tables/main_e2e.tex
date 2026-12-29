@@ -1,12 +1,12 @@
-\begin{tabular}{lrrrrrrrrr}
+\begin{tabular}{lrrrrrrrrrrrr}
 \toprule
-Method & Closure (\%) & TT (\%) & PVT (\%) & Viol. & Units & Calls & W/T/L & $p_\mathrm{Holm}$ & $p^\mathrm{PVT}_\mathrm{Holm}$ \\
+Method & Closure (\%) & 95\% CI & TT (\%) & PVT (\%) & Viol. & Units & Calls & W & T & L & $p_\mathrm{Holm}$ & $p^\mathrm{PVT}_\mathrm{Holm}$ \\
 \midrule
-\sys (ours) & 37.85\,\tiny[28.33,49.69] & 68.36 & 37.14 & 0.8341 & 328.06 & 7.53 & -- & -- & -- \\
+\sys (ours) & 37.85 & [28.33, 49.69] & 68.36 & 37.14 & 0.8341 & 328.06 & 7.53 & -- & -- & -- & -- & -- \\
 \midrule
-AnalogCoder-style & \textbf{50.85}\,\tiny[38.33,64.18] & \underline{73.45} & \underline{53.33} & \underline{0.4827} & 107.07 & 8.07 & 8/30/21 & 0.0150 & 0.0418 \\
-Gen+TPE & \underline{48.02}\,\tiny[33.89,62.50] & 70.62 & \textbf{55.24} & \textbf{0.3441} & 152.72 & 7.57 & 6/37/16 & 0.0978 & 0.0352 \\
-AMSnet-KG-style (privileged) & 43.50\,\tiny[27.01,58.19] & \textbf{76.27} & 38.10 & 0.4928 & 354.51 & 1.79 & 21/15/23 & 0.4645 & 0.9071 \\
-\sys-min & 9.60\,\tiny[3.89,17.12] & 33.33 & 13.33 & 1.2816 & 254.62 & 1.33 & 30/26/3 & $<$0.0001 & 0.0002 \\
+AnalogCoder-style & \textbf{50.85} & [38.33, 64.18] & \underline{73.45} & \underline{53.33} & \underline{0.4827} & 107.07 & 8.07 & 8 & 30 & 21 & 0.0150 & 0.0418 \\
+Gen+TPE & \underline{48.02} & [33.89, 62.50] & 70.62 & \textbf{55.24} & \textbf{0.3441} & 152.72 & 7.57 & 6 & 37 & 16 & 0.0978 & 0.0352 \\
+AMSnet-KG-style (privileged) & 43.50 & [27.01, 58.19] & \textbf{76.27} & 38.10 & 0.4928 & 354.51 & 1.79 & 21 & 15 & 23 & 0.4645 & 0.9071 \\
+\sys\emph{-min} & 9.60 & [3.89, 17.12] & 33.33 & 13.33 & 1.2816 & 254.62 & 1.33 & 30 & 26 & 3 & $<$0.0001 & 0.0002 \\
 \bottomrule
 \end{tabular}

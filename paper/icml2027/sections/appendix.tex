@@ -1,64 +1,19 @@
-% ICML 2027 Appendix: complete algorithm, condition-shift model, shared-exchange control and architectural ablations,
-% per-family breakdowns, cost accounting, corner-forecast & fault localization, matched Pelgrom yield, AnalogGym transfer, and qualitative traces.
+% ICML 2027 Appendix: shared-exchange control, per-family breakdowns, cost accounting,
+% corner-forecast accuracy, matched Pelgrom yield, AnalogGym transfer, and qualitative traces.
 
-\section{Algorithm}
-\label{app:alg}
-\Cref{alg:spectra} summarizes one fixed-topology run of \sys; open-topology end-to-end settings appear in \cref{tab:app-hparams}.
-
-\begin{algorithm}[ht]
-\caption{One \sys run, fixed-topology track (hyperparameters in \cref{tab:app-hparams})}
-\label{alg:spectra}
-\small
-\begin{algorithmic}[1]
-\STATE $P\leftarrow$ model(specification, template, cards); $A\leftarrow\{c_{\mathrm{TT}}\}$
-\WHILE{condition units remain}
-  \STATE run a tranche of TPE or trust-region CMA-ES on $J_A$ (\cref{eq:restricted}) over $\Theta_P$ ($\mathcal{W}$ after raw-polish switch); refit shift model online
-  \IF{a candidate $\theta$ satisfies $V_A(\theta)=0$}
-    \STATE simulate $\mathcal{C}\setminus A$ in decreasing $\hat V_c(\theta)$, $b$ corners per batch, halting at the first failing batch
-    \STATE \textbf{if} no batch failed \textbf{then return} $N_\theta$
-    \STATE promote violated corners into $A$; evict lowest-forecast non-TT members if $|A|>K_{\max}$
-  \ENDIF
-  \STATE \textbf{if} two tranches stall without improvement \textbf{or} $< B_{\mathrm{sim}}/4$ units remain \textbf{then} switch once to local raw box $\mathcal{W}$ around lifted incumbent
-  \STATE $a\leftarrow$ model($P$, four-channel diagnosis of incumbent, cards, trace); after switch, $a$ proposes raw coordinates
-  \STATE \textbf{if} $a=$\,\textsc{Edit}$(P')$ and a bounded TPE trial of $P'$ beats the incumbent \textbf{then} $P\leftarrow P'$
-  \STATE \textbf{if} $a=$\,\textsc{Refine} \textbf{then} update bounds or center of $\Theta_P$
-\ENDWHILE
-\STATE \textbf{return} best candidate (typical-corner pass first, then lowest violation)
-\end{algorithmic}
-\end{algorithm}
-
-\section{Condition-Shift Model}
-\label{app:cxmodel}
-\label{app:protocols}
-Let $g_s$ denote the scale transform in which constraint shortfall $v_s$ is linear ($\log_{10}$ for scale metrics; linear otherwise). For condition $c$ with process $p(c)$, temperature $t(c)$, and supply $u(c)$, the main-effects corner-shift surrogate
-\begin{equation}
-g_s(m_{s,c})-g_s(m_{s,c_{\mathrm{TT}}})=\alpha_{s,p(c)}+\beta_{s,t(c)}+\gamma_{s,u(c)}+\varepsilon
-\label{eq:shift}
-\end{equation}
-fits eight parameters per constraint relative to $c_{\mathrm{TT}}$ via ridge regression ($\lambda_{r}=0.3$) across all non-typical simulations observed within the run. Given a candidate's measurements at $c_{\mathrm{TT}}$, \cref{eq:shift} produces violation forecasts $\hat V_c(\theta)$ for all $c\in\mathcal{C}\setminus A$ to order separation-oracle batches, populate the guard band in \cref{eq:restricted}, and guide capacity eviction when $|A|>K_{\max}$; ties and pre-fit steps follow the additive prior in \cref{app:impl}.
-
-\section{Controlled Shared-Exchange Comparison and Architectural Ablations}
+\section{Controlled Shared-Exchange Comparison and Flagged-Task Sensitivity}
 \label{app:shared}
+\label{app:factorial}
 
 \begin{table}[ht]
 \centering
-\caption{Controlled shared-exchange fixed-topology comparison on \benchH (\NHeld{} tasks across three independent runs, 1,770 cells with Claude Sonnet 5.5), where all nine external baselines are equipped with \sys's Lazy Corner Exchange engine.}
+\caption{Controlled shared-exchange fixed-topology comparison on \benchH (\NHeld{} tasks across three independent runs, 1,770 cells with Claude Sonnet~5.5), where all nine external baselines share \sys's Lazy Corner Exchange engine. Bold marks best and underline runner-up in each quality column.}
 \label{tab:app-shared}
 \small
 \resizebox{\textwidth}{!}{\input{../shared/tables/main_fix}}
 \end{table}
 
-\textbf{Controlled shared-exchange comparison.} When \sys's Lazy Corner Exchange is transplanted into every external fixed-topology baseline across three independent runs (\cref{tab:app-shared}), external optimizers gain substantially (\cref{tab:proto}), compressing top-tier spread: ADO-LLM-style closes \FixAdoLlmClosure{}, \sys \FixSpectraClosure{} (\FixSpectraClosureCI{}), and GLOVA-style \FixGlovaClosure{} (PVT closure: GLOVA-style \FixGlovaPvtsuccess{}, \sys \FixSpectraPvtsuccess{}, ADO-LLM-style \FixAdoLlmPvtsuccess{}). Even under this shared-protocol control, \sys significantly outperforms AnalogCoder-style ($p_{\mathrm{Holm}}$ \FixAnalogCoderP{}), ATLAS-style (\FixAtlasP{}), and TPE ($p_{\mathrm{Holm}}=\FixTpeP{}$) at the task level, beats seven of nine baselines under template-level sign-flip permutation testing ($p_{\mathrm{Holm}}\le\TmplFixAnaFlowP{}$), and achieves the lowest nominal TT violation among all ten methods (\FixSpectraTTViol{}), while matching ADO-LLM-style ($\Delta=$ \nmneg{\FixAdoLlmDiff} points, \nmneg{\FixAdoLlmDiffCI}) and GLOVA-style ($\Delta=$ \nmneg{\FixGlovaDiff} points, \nmneg{\FixGlovaDiffCI}).
-
-\begin{table}[ht]
-\centering
-\caption{Architectural module ablations of \sys on fixed topologies (\benchH, \NHeld{} tasks across three independent runs; $\Delta$ = variant minus Full \sys).}
-\label{tab:app-abl-all}
-\small
-\input{../shared/tables/ablation_3seeds}
-\end{table}
-
-\textbf{Architectural module ablations and held-out sensitivity.} \Cref{tab:app-abl-all} evaluates single-module removals from Full \sys (\FixAblThreeSpectraClosure{} closure, \FixAblThreeSpectraPvtsuccess{} PVT) across three independent runs. Every architectural removal reduces overall closure—by \FixAblThreeMinDrop{}--\FixAblThreeMaxDrop{} percentage points—lowering closure to \FixAblThreeNoDiagClosure{} without four-channel diagnosis, \FixAblThreeNoRefineClosure{} without \textsc{Refine} tranches (where PVT closure drops sharply to \FixAblThreeNoRefinePvtsuccess{}), \FixAblThreeNoIntentClosure{} without $g_m/I_D$ intent programs (increasing mean budget consumption from \FixAblThreeSpectraSims{} to \FixAblThreeNoIntentSims{} condition units), and \FixAblThreeNoPolishClosure{} without late-stage local raw polish. Furthermore, excluding the \NHeldFlagged{} held-out tasks flagged for v1 reference proximity (\NHeldDominated{} target-dominated, \NHeldNearVOne{} within 15\%) or small-gain application windows (\NHeldDegenerate{} tasks; \cref{app:datasheet}) leaves \SensFixTasks{} tasks where the same top three methods lead under shared exchange (GLOVA-style \SensFixGlova{}, ADO-LLM-style \SensFixAdoLlm{}, \sys \SensFixSpectra{}).
+\textbf{Controlled shared-exchange comparison and sensitivity.} When \sys's Lazy Corner Exchange is transplanted into every external fixed-topology baseline across three independent runs (\cref{tab:app-shared}), external optimizers gain substantially (\cref{tab:proto}), compressing top-tier spread: ADO-LLM-style closes \FixAdoLlmClosure{}, \sys \FixSpectraClosure{} (\FixSpectraClosureCI{}), and GLOVA-style \FixGlovaClosure{} (PVT closure: GLOVA-style \FixGlovaPvtsuccess{}, \sys \FixSpectraPvtsuccess{}, ADO-LLM-style \FixAdoLlmPvtsuccess{}). Even under this shared-protocol control, \sys statistically outperforms AnalogCoder-style ($p_{\mathrm{Holm}}$ \FixAnalogCoderP{}), ATLAS-style (\FixAtlasP{}), and TPE ($p_{\mathrm{Holm}}=\FixTpeP{}$) at the task level, outperforms seven of nine baselines under template-level sign-flip permutation testing ($p_{\mathrm{Holm}}\le\TmplFixAnaFlowP{}$), and attains the lowest nominal TT violation among all ten methods (\FixSpectraTTViol{}), while matching ADO-LLM-style ($\Delta=$ \nmneg{\FixAdoLlmDiff} points, \nmneg{\FixAdoLlmDiffCI}) and GLOVA-style ($\Delta=$ \nmneg{\FixGlovaDiff} points, \nmneg{\FixGlovaDiffCI}). Excluding the \NHeldFlagged{} unique held-out tasks flagged as the union of \NHeldDominated{} target-dominated by v1, \NHeldNearVOne{} within 15\% on shared targets, and \NHeldDegenerate{} small-gain or unity-follower application tasks (\cref{app:datasheet}) leaves \SensFixTasks{} tasks where the same top three methods lead under shared exchange (GLOVA-style \SensFixGlova{}, ADO-LLM-style \SensFixAdoLlm{}, \sys \SensFixSpectra{}). Complementing \cref{tab:factorial} in \cref{sec:cx-exp}, our four-arm $\lambda=0$ factorial confirms that optimizing at $c_{\mathrm{TT}}$ with early-exit verification alone closes \FacFEEOnlyPvt{} whereas adding active-set promotion reaches \FacFPromEEPvt{} ($\FacFPromWithEarlyExitDiff{}$ percentage points, $p_{\mathrm{Holm}}=\FacFPromWithEarlyExitP{}$).
 
 \section{Per-Family Breakdowns and Cost Accounting}
 \label{app:families}
@@ -66,7 +21,7 @@ fits eight parameters per constraint relative to $c_{\mathrm{TT}}$ via ridge reg
 
 \begin{table}[ht]
 \centering
-\caption{Per-family fixed-topology closure (\%) on \benchH across \NHeldFamilies{} SKY130 circuit families under (a)~native baseline protocols (two independent runs) and (b)~shared Lazy Corner Exchange (three independent runs). Bold: highest in family.}
+\caption{Per-family fixed-topology closure (\%) on \benchH across \NHeldFamilies{} SKY130 circuit families under (a)~native baseline protocols (two independent runs) and (b)~shared Lazy Corner Exchange (three independent runs). Bold marks best and underline marks runner-up in each family.}
 \label{tab:app-fam-all}
 \textbf{(a) Fixed-topology sizing, native baseline protocols}\\[2pt]
 \resizebox{\textwidth}{!}{\input{../shared/tables/families_nat}}\\[6pt]
@@ -76,7 +31,7 @@ fits eight parameters per constraint relative to $c_{\mathrm{TT}}$ via ridge reg
 
 \begin{table}[ht]
 \centering
-\caption{Mean budget-charged condition units, LLM calls, thousands of tokens, and wall-clock minutes per cell on \benchH across three independent runs.}
+\caption{Mean budget-charged condition units, LLM calls, thousands of tokens, and wall-clock minutes per cell on \benchH across three independent runs. Bold marks lowest and underline runner-up per track.}
 \label{tab:app-cost}
 \input{../shared/tables/cost}
 \end{table}
@@ -95,9 +50,9 @@ fits eight parameters per constraint relative to $c_{\mathrm{TT}}$ via ridge reg
 \label{fig:app-verify}
 \end{figure}
 
-\Cref{tab:app-fam-all} details per-family closure across all \NHeldFamilies{} SKY130 circuit families, while \cref{tab:app-cost} and \cref{fig:app-anytime,fig:app-verify} report per-cell compute costs and rejection efficiency. Under native baseline protocols (\cref{tab:app-fam-all}a), \sys achieves best or tied-best closure on nine of twelve families (amplifiers, op-amps, current mirrors, comparators, StrongARM latches, ring VCOs, active filters, Schmitt triggers, and closed-loop op-amp applications).
+\Cref{tab:app-fam-all} details per-family closure across all \NHeldFamilies{} SKY130 circuit families, while \cref{tab:app-cost} and \cref{fig:app-anytime,fig:app-verify} report per-cell compute costs and rejection efficiency. Under native baseline protocols (\cref{tab:app-fam-all}a), \sys achieves best or tied-best closure on nine of twelve families (amplifiers, op-amps, current mirrors, comparators, StrongARM latches, ring VCOs, active filters, and closed-loop op-amp applications, plus runner-up on LDOs and references).
 
-\section{Corner-Forecast, Fault Localization, Matched Mismatch Yield, and AnalogGym Transfer}
+\section{Corner-Forecast Accuracy, Matched Mismatch Yield, and AnalogGym Transfer}
 \label{app:forecast}
 \label{app:mc}
 \label{app:analoggym}
@@ -105,49 +60,50 @@ fits eight parameters per constraint relative to $c_{\mathrm{TT}}$ via ridge reg
 
 \begin{table}[ht]
 \centering
-\caption{Out-of-loop corner-forecast evaluation across \CxDesigns{} nominal-passing designs (\CxFailDesigns{} failing PVT) after $k$ observed non-TT corners.}
+\caption{Out-of-loop corner-forecast evaluation across \CxDesigns{} nominal-passing designs (\CxFailDesigns{} failing PVT) after $k$ observed non-TT corners. Bold marks best and underline runner-up.}
 \label{tab:app-forecast}
+\resizebox{\textwidth}{!}{%
 \begin{tabular}{lrrrrrr}
 \toprule
-$k$ & Spearman $\rho$ & Top-3 recall & First fail (forecast) & First fail (prior) & First batch differs & All-zero forecast \\
+$k$ & Spearman $\rho$ & Top-3 recall (\%) & First fail (forecast) & First fail (prior) & First batch differs (\%) & All-zero forecast (\%) \\
 \midrule
-2 & \CxRhoTwo{} & \CxTopThreeTwo{} & \CxForecastFirstFailTwo{} & \CxPriorFirstFailHeldTwo{} & \CxFirstBatchDiffersTwo{} & \CxAllZeroTwo{} \\
-4 & \CxRhoFour{} & \CxTopThreeFour{} & \CxForecastFirstFailFour{} & \CxPriorFirstFailHeldFour{} & \CxFirstBatchDiffersFour{} & \CxAllZeroFour{} \\
-8 & \CxRhoEight{} & \CxTopThreeEight{} & \CxForecastFirstFailEight{} & \CxPriorFirstFailHeldEight{} & \CxFirstBatchDiffersEight{} & \CxAllZeroEight{} \\
-\bottomrule
-\end{tabular}
-\end{table}
-
-\textbf{Corner-forecast and fault-localization accuracy.} Across \CxDesigns{} nominal-passing designs (\cref{tab:app-forecast}), online ridge shift forecasting improves rank correlation from \CxRhoTwo{} ($k=2$) to \CxRhoEight{} ($k=8$) and encounters the first failing corner earlier than the static prior at every horizon (\CxForecastFirstFailEight{} vs.\ \CxPriorFirstFailHeldEight{} at $k=8$). Furthermore, on an independent diagnostic benchmark injecting \EFourCases{} single-device sizing and wiring faults across 28 SKY130 templates, \sys's four-channel diagnosis achieves \EFourSpectraTopThree{} Top-3 root-cause fault localization (\EFourSpectraTopOne{} Top-1) with Claude Opus 5.5, substantially outperforming deterministic rule heuristics (\EFourRuleTopThree{} Top-3, \EFourRuleTopOne{} Top-1).
-
-\begin{table}[ht]
-\centering
-\caption{Matched Pelgrom local-mismatch yield comparison (\McSamples{} Monte Carlo samples at $c_{\mathrm{TT}}$) on tasks co-closed under \NPVT{}-corner PVT by both \sys and each top external baseline, overall and excluding dynamic-offset StrongARM latches.}
-\label{tab:app-mc}
-\small
-\resizebox{\textwidth}{!}{%
-\begin{tabular}{lrrrrr}
-\toprule
-Baseline & Co-closed tasks & \sys yield & Baseline yield & Non-latch tasks & Non-latch yield (\sys / Baseline) \\
-\midrule
-ADO-LLM-style & \McCommonAdoLlmN{} & \McCommonAdoLlmSpectra{} & \McCommonAdoLlmRow{} & \McCommonAdoLlmNonLatchN{} & \McCommonAdoLlmNonLatchSpectra{} / \McCommonAdoLlmNonLatchRow{} \\
-GLOVA-style & \McCommonGlovaN{} & \McCommonGlovaSpectra{} & \McCommonGlovaRow{} & \McCommonGlovaNonLatchN{} & \McCommonGlovaNonLatchSpectra{} / \McCommonGlovaNonLatchRow{} \\
-AnaFlow-style & \McCommonAnaFlowN{} & \McCommonAnaFlowSpectra{} & \McCommonAnaFlowRow{} & \McCommonAnaFlowNonLatchN{} & \McCommonAnaFlowNonLatchSpectra{} / \McCommonAnaFlowNonLatchRow{} \\
-AutoSizer-style & \McCommonAutoSizerN{} & \McCommonAutoSizerSpectra{} & \McCommonAutoSizerRow{} & \McCommonAutoSizerNonLatchN{} & \McCommonAutoSizerNonLatchSpectra{} / \McCommonAutoSizerNonLatchRow{} \\
+2 & 0.3902 & 25.34 & 3.21 & 3.45 & 26.60 & 71.80 \\
+4 & \underline{0.5809} & \underline{31.19} & \underline{2.65} & \underline{3.29} & \underline{39.40} & \underline{59.80} \\
+8 & \textbf{0.7350} & \textbf{51.71} & \textbf{2.09} & \textbf{2.82} & \textbf{44.60} & \textbf{52.60} \\
 \bottomrule
 \end{tabular}}
 \end{table}
 
-\textbf{Matched Pelgrom mismatch yield.} Across \sys's \McSpectraDesigns{} PVT-closed designs in the single-run Monte Carlo evaluation (\McSamples{} Pelgrom local-mismatch samples~\cite{pelgrom1989matching} per circuit), \McSpectraGeNinety{} exceed 90\% yield (\McSpectraYield{} unconditioned mean, reflecting \sys's 100.00\% PVT closure on offset-sensitive StrongARM latches whose mismatch yield is \McLatchYieldMin{}--\McLatchYieldMax{} across all sizers; \cref{app:profiles}). When compared strictly on identical tasks co-closed under \NPVT{}-corner PVT (\cref{tab:app-mc}), \sys matches every top baseline within $1.33$--$2.40$ percentage points and achieves \McCommonAdoLlmNonLatchSpectra{} non-latch yield alongside ADO-LLM-style (\McCommonAdoLlmNonLatchRow{}).
+\textbf{Corner-forecast accuracy.} Across \CxDesigns{} nominal-passing designs (\cref{tab:app-forecast}), online ridge shift forecasting in \cref{eq:shift} raises rank correlation from \CxRhoTwo{} ($k=2$) to \CxRhoEight{} ($k=8$) and encounters the first failing corner earlier than the static prior at every horizon (\CxForecastFirstFailEight{} vs.\ \CxPriorFirstFailHeldEight{} at $k=8$), complementing the \EFourCases{}-fault localization results in \cref{tab:e4-faults}.
 
 \begin{table}[ht]
 \centering
-\caption{AnalogGym third-party transfer suite (\NGymTasks{} certified tasks across \NGymTopologies{} three-stage amplifier topologies over three independent runs, shared Lazy Corner Exchange).}
+\caption{Matched Pelgrom local-mismatch yield comparison (\%, \McSamples{} Monte Carlo samples at $c_{\mathrm{TT}}$) on tasks co-closed under \NPVT{}-corner PVT by both \sys and each top external baseline, overall and excluding dynamic-offset StrongARM latches.}
+\label{tab:app-mc}
+\small
+\resizebox{\textwidth}{!}{%
+\begin{tabular}{lrrrrrr}
+\toprule
+Baseline & Co-closed tasks & \sys yield (\%) & Baseline yield (\%) & Non-latch tasks & Non-latch \sys (\%) & Non-latch Baseline (\%) \\
+\midrule
+ADO-LLM-style & \textbf{12} & \textbf{67.75} & \textbf{69.08} & \textbf{9} & \textbf{87.78} & \textbf{89.11} \\
+GLOVA-style & \underline{10} & 56.70 & 59.10 & \underline{7} & 77.71 & 81.14 \\
+AnaFlow-style & \underline{10} & \underline{62.40} & \underline{64.70} & \underline{7} & \underline{85.86} & \underline{88.43} \\
+AutoSizer-style & 8 & 53.00 & 54.37 & 5 & 80.20 & 82.40 \\
+\bottomrule
+\end{tabular}}
+\end{table}
+
+\textbf{Matched Pelgrom mismatch yield.} Across \sys's \McSpectraDesigns{} PVT-closed designs in the single-run Monte Carlo evaluation (\McSamples{} Pelgrom local-mismatch samples~\cite{pelgrom1989matching} per circuit), \McSpectraGeNinety{} exceed 90\% yield (\McSpectraYield{} unconditioned mean, reflecting \sys's $100.00\%$ PVT closure on offset-sensitive StrongARM latches whose mismatch yield is \McLatchYieldMin{}--\McLatchYieldMax{} across all sizers; \cref{app:profiles}). When compared strictly on identical tasks co-closed under \NPVT{}-corner PVT (\cref{tab:app-mc}), \sys matches every top baseline within $1.33$--$2.40$ percentage points and achieves \McCommonAdoLlmNonLatchSpectra{} non-latch yield alongside ADO-LLM-style (\McCommonAdoLlmNonLatchRow{}).
+
+\begin{table}[ht]
+\centering
+\caption{AnalogGym third-party transfer suite (\NGymTasks{} certified tasks across \NGymTopologies{} three-stage amplifier topologies over three independent runs, shared Lazy Corner Exchange). Bold marks best and underline runner-up in each quality column.}
 \label{tab:app-gym}
 \resizebox{\textwidth}{!}{\input{../shared/tables/main_gym}}
 \end{table}
 
-\textbf{AnalogGym transfer and pre-freeze development validation.} \Cref{tab:app-gym} reports the complete AnalogGym transfer comparison across three independent runs, where \sys closes \GymSpectraClosure{} (\GymSpectraTtsuccess{} nominal TT pass) and significantly beats ATLAS-style ($p_{\mathrm{Holm}}$ \GymAtlasP{}), CMA-ES ($p_{\mathrm{Holm}}=\GymCmaesP{}$), and TPE ($p_{\mathrm{Holm}}=\GymTpeP{}$), while AutoSizer-style reaches \GymAutoSizerClosure{} under shared Lazy Corner Exchange ($p_{\mathrm{Holm}}=\GymAutoSizerP{}$). Suite-level rankings correlate at Spearman $\rho=\SuiteSpearman{}$ ($p=\SuiteSpearmanP{}$) across all ten methods. On the disjoint pre-freeze \NDevTasks{}-task development split used solely to select multivariate TPE (\DevTpeClosed{}/\DevTpeCells{}, \DevTpeClosure{}) over Latin-hypercube initialization (\DevLhsClosed{}/\DevLhsCells{}, \DevLhsClosure{}), and on v1 development tasks (\VOneSpectraClosure{} vs.\ \VOneDirectClosure{}), all design choices preceded generation of \benchH.
+\textbf{AnalogGym transfer and pre-freeze development validation.} \Cref{tab:app-gym} reports the complete AnalogGym transfer comparison across three independent runs, where \sys closes \GymSpectraClosure{} (\GymSpectraTtsuccess{} nominal TT pass) and statistically outperforms ATLAS-style ($p_{\mathrm{Holm}}$ \GymAtlasP{}), CMA-ES ($p_{\mathrm{Holm}}=\GymCmaesP{}$), and TPE ($p_{\mathrm{Holm}}=\GymTpeP{}$), while AutoSizer-style reaches \GymAutoSizerClosure{} under shared Lazy Corner Exchange ($p_{\mathrm{Holm}}=\GymAutoSizerP{}$). Suite-level rankings correlate at Spearman $\rho=\SuiteSpearman{}$ ($p=\SuiteSpearmanP{}$) across all ten methods. On the disjoint pre-freeze \NDevTasks{}-task development split used solely to select multivariate TPE (\DevTpeClosed{} of \DevTpeCells{} tasks, \DevTpeClosure{}) over Latin-hypercube initialization (\DevLhsClosed{} of \DevLhsCells{} tasks, \DevLhsClosure{}), and on v1 development tasks (\VOneSpectraClosure{} vs.\ \VOneDirectClosure{}), all design choices preceded generation of \benchH.
 
 \section{Qualitative Execution Traces}
 \label{app:examples}

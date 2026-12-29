@@ -1,61 +1,107 @@
 \section{EMPIRICAL STUDY AND BENCHMARK FINDINGS}
 \label{sec:results}
 
-We organize our study around the primary native-protocol benchmark comparison (Section~\ref{sec:res-main}) followed by three empirical laws uncovered by \bench across corner-verification protocols, symbolic $g_m/I_D$ manifolds vs.\ call volume, and cross-tier scaling and topology transfer (Sections~\ref{sec:res-protocol}--\ref{sec:res-e2e}). Full breakdowns and secondary diagnostics appear in Appendix~\ref{app:results}.
+We structure our analysis around the primary native-protocol benchmark comparison (Section~\ref{sec:res-main}) followed by three empirical findings uncovered by \bench across corner-verification protocols (Section~\ref{sec:res-protocol}), symbolic $g_m/I_D$ manifolds under shared-exchange and open-topology controls (Section~\ref{sec:res-calls}), and cross-tier capability scaling, AnalogGym transfer, and compute cost (Section~\ref{sec:res-e2e}). Secondary rankings, per-family matrices, and flagged-task audits appear in Appendix~\ref{app:results}.
 
-\begin{table}[t]
+\begin{table}[!t]
 \centering
-\caption{Main fixed-topology benchmark on \benchH (\NHeld{} certified SKY130 tasks, \NHeldRobust{} \NPVT{}-corner robust, matched native baseline protocols across two independent runs, 1,180 cells over 10 methods). Closure (\pctsign) with 95\pctsign\ template-bootstrap interval, nominal TT pass (\pctsign), \NPVT{}-corner PVT closure (\pctsign), mean worst-corner violation on robust tasks, mean condition units and LLM calls per cell, task-level W/T/L of \sys, and Holm-adjusted Wilcoxon $p$-values. Bold: best in column; underlined: runner-up external baseline; red bottom row: relative improvement of \sys over the strongest baseline.}
+\caption{Fixed-topology benchmark on \benchH (\NHeld{} SKY130 tasks: \NHeldRobust{} \NPVT{}-PVT robust, \NHeldNominal{} nominal; matched native protocols, 1,180 cells). Bold: best; underline: runner-up per quality column; W, T, L list task wins, ties, and losses of \sys.}
 \label{tab:main}
-\footnotesize
-\setlength{\tabcolsep}{3.3pt}
-\input{../shared/tables/main_nat}
+\resizebox{\textwidth}{!}{\input{../shared/tables/main_nat}}
 \end{table}
 
 \subsection{Native-Protocol Benchmark Comparison}
 \label{sec:res-main}
-Table~\ref{tab:main} evaluates all ten fixed-topology methods when external frameworks run their native Static 3-Corner protocol against \sys~\citep{anon2027spectra}. \sys ranks \textbf{first across every primary endpoint}: overall closure (\NatSpectraClosure{}, 95\% CI \NatSpectraClosureCI{}), nominal TT pass (\NatSpectraTtsuccess{}), \NPVT{}-corner PVT closure (\NatSpectraPvtsuccess{}), and lowest worst-case PVT violation (\NatSpectraPVTViol{}, reducing violation by $41.08\%$ relative to runner-up Artisan-style at \NatArtisanPVTViol{} and nearly $2\times$ below ADO-LLM-style at \NatAdoLlmPVTViol{}). Under exact task-level Wilcoxon signed-rank tests with Holm correction across the nine baselines, \sys significantly outperforms \textbf{eight of nine methods}: ATLAS-style ($p_{\mathrm{Holm}}$ \NatAtlasP{}), AnalogCoder-style (\pH\NatAnalogCoderP), TPE (\pH\NatTpeP), GLOVA-style (\pH\NatGlovaP), AutoSizer-style (\pH\NatAutoSizerP), CMA-ES (\pH\NatCmaesP), AnaFlow-style (\pH\NatAnaFlowP), and Artisan-style (\pH\NatArtisanP), while also leading ADO-LLM-style (\NatAdoLlmClosure{}, W/T/L \NatAdoLlmTaskWTL{}) by \sgn{\NatAdoLlmDiff} overall closure points and \sgn{\NatAdoLlmPvtDiff} PVT points ($+12.50\%$ relative gain) with fewer LLM calls (\NatSpectraCalls{} vs.\ \NatAdoLlmCalls{}). Notably, scoring robust tasks at $c_{\mathrm{TT}}$ alone overestimates closure by $30$--$62$ percentage points across methods (\NatGlovaTtsuccess{} TT vs.\ \NatGlovaPvtsuccess{} PVT for GLOVA-style), showing why \NPVT{}-corner sign-off matters.
+Table~\ref{tab:main} evaluates all ten fixed-topology methods when external frameworks run their native Static 3-Corner protocol against \sys~\citep{anon2027spectra} across all \NHeld{} held-out tasks (\NHeldRobust{} robust and \NHeldNominal{} nominal). External methods fall into three mechanistic failure regimes:
+(i)~optimizer-free netlist prompting (AnalogCoder-style, \NatAnalogCoderClosure{}) averages \NatAnalogCoderCalls{} LLM calls yet tests only \NatAnalogCoderSims{} condition units without numerical local refinement;
+(ii)~zero-call raw-$(W,L)$ optimizers (ATLAS-style, TPE, and CMA-ES, \NatAtlasClosure{}--\NatCmaesClosure{}) distort current-mirror ratios and $V_{\mathrm{dsat}}$ saturation headroom across 15--28 raw dimensions; and
+(iii)~LLM-seeded raw-box searchers under Static 3-Corner screening (GLOVA-style, AutoSizer-style, Artisan-style, and AnaFlow-style, \NatGlovaClosure{}--\NatAnaFlowClosure{}) pass nominal $c_{\mathrm{TT}}$ frequently (\NatArtisanTtsuccess{}--\NatAutoSizerTtsuccess{}) yet fail unscreened hot $1.98\,\mathrm{V}$ corners (\NatGlovaPvtsuccess{}--\NatArtisanPvtsuccess{} PVT), showing that nominal-only scoring overestimates robust closure by $30$--$62$ percentage points.
+\sys attains the highest overall closure (\NatSpectraClosure{}, 95\% CI \NatSpectraClosureCI{}), nominal TT pass rate (\NatSpectraTtsuccess{}), and \NPVT{}-corner PVT sign-off (\NatSpectraPvtsuccess{}), statistically outperforming every baseline except ADO-LLM-style under Holm-adjusted Wilcoxon testing ($p_{\mathrm{Holm}} \le \NatArtisanP{}$), while nearly halving mean normalized worst-corner shortfall relative to ADO-LLM-style (\NatSpectraPVTViol{} vs.\ \NatAdoLlmPVTViol{}, \NatAdoLlmTaskWins{} task wins, \NatAdoLlmTaskTies{} ties, and \NatAdoLlmTaskLosses{} losses) at fewer LLM calls (\NatSpectraCalls{} vs.\ \NatAdoLlmCalls{}).
 
 \subsection{Finding 1: Corner-Verification Protocols Govern Robust Closure and Rank Order}
 \label{sec:res-protocol}
+\label{app:factorial}
 
-\begin{table}[t]
+\begin{table}[!t]
 \centering
-\caption{Plug-and-play transfer of Lazy Corner Exchange across nine inner-loop searchers on the \NHeldRobust{} robust tasks (two independent runs): \NPVT{}-corner PVT closure (\pctsign) under Static 3-Corner vs.\ Lazy Corner Exchange, gain $\Delta$ (pp), task W/T/L, and Holm-adjusted Wilcoxon $p$-value.}
+\caption{Corner protocols around \sys (left, three runs) and $2\times 2$ factorial at $\lambda=0$ (right, three runs) on \NHeldRobust{} robust tasks.}
+\label{tab:pvt}
+\resizebox{\textwidth}{!}{%
+\begin{tabular}{@{}c@{\hspace{1.2em}}c@{}}
+\textit{(a) Five corner protocols around \sys} & \textit{(b) Four-arm $2\times 2$ factorial ($\lambda=0$)} \\[2pt]
+\input{../shared/tables/pvt_protocols} & \input{../shared/tables/pvt_factorial}
+\end{tabular}}
+\end{table}
+
+\begin{table}[!t]
+\centering
+\caption{Transplanting Lazy Corner Exchange across nine inner-loop searchers on \NHeldRobust{} robust tasks (two runs). Bold: best; underline: runner-up; W, T, L denote task wins, ties, and losses.}
 \label{tab:protocol}
 \footnotesize
 \setlength{\tabcolsep}{4pt}
 \input{../shared/tables/protocol_study}
 \end{table}
 
-Varying only the corner-checking protocol across inner-loop searchers (Table~\ref{tab:protocol}; optimizer-free AnalogCoder-style proposes $\le 12$ LLM points without inner active-set optimization) demonstrates that how a harness budgets corner simulations alters robust closure as strongly as the optimizer itself. Replacing Static 3-Corner with Lazy Corner Exchange lifts GLOVA-style by \sgn{\ProtoGlovaDelta} points (\ProtoGlovaFixed{} $\to$ \ProtoGlovaExchange{}, \pH\ProtoGlovaPHolm, propelling it from eighth to first in PVT closure), \sys by \sgn{\ProtoSpectraDelta} points (\pH\ProtoSpectraPHolm; $+25.58\%$ relative improvement over Supply-Extreme 5-Corner across three independent runs, \pH\PvtAblEPvtClassicP), TPE by \sgn{\ProtoTpeDelta} points, AutoSizer-style by \sgn{\ProtoAutoSizerDelta} points, and CMA-ES by \sgn{\ProtoCmaesDelta} points, raising mean external inner-loop PVT closure from \ProtoExtMeanFixed{} to \ProtoExtMeanExchange{}. Secondary sweeps further confirm that Full 45-Corner Grid collapses to $\le\ProtoSpectraFull{}$ across all tested searchers ($p_{\mathrm{Holm}}$ \ProtoSpectraPFull{}), while TT-Gated Sweep—spending \VerUnitsPvtArmPvtTTGate{} verification units per run—trails Lazy Corner Exchange across every tested row (\pH\ProtoSpectraPTTGate, \ProtoGlovaPTTGate, \ProtoAdoLlmPTTGate, and \ProtoTpePTTGate). Physical failure profiling across \NFailDesigns{} nominal-passing designs explains why: circuits fail a median of \MedianFailingConds{} of 44 non-TT corners—led by hot high-supply corner \TopFailCond{} (\TopFailCondPct{})—so batch-of-4 early exit rejects infeasible candidates in \CxPriorFirstFail{} simulations on average, while a $2\times 2$ factorial confirms additive gains from active-set promotion (\sgn{\FacFMainPromDiff} points, \pRaw\FacFMainPromP) and early exit (\sgn{\FacFMainEarlyExitDiff} points, \pRaw\FacFMainEarlyExitP; Appendix~\ref{app:factorial}).
+\begin{figure}[!t]
+\centering
+\includegraphics[width=0.45\linewidth]{../shared/figs/fix_verify_cost.pdf}\hfill
+\includegraphics[width=0.45\linewidth]{../shared/figs/e2e_verify_cost.pdf}
+\caption{Mean conditions simulated per rejected verification under shared batch-of-4 early-exit checking on robust tasks—fixed-topology sizing (left) and end-to-end synthesis (right)—compared against a 44-corner non-TT sweep.}
+\label{fig:verify-cost}
+\end{figure}
 
-\subsection{Finding 2: Symbolic \texorpdfstring{$g_m/I_D$}{gm/Id} Manifolds Outweigh Raw Model-Call Volume}
+Varying only the corner-checking protocol across inner-loop searchers (Tables~\ref{tab:pvt}--\ref{tab:protocol} and Figure~\ref{fig:verify-cost}) demonstrates that simulation-budget allocation across corners governs robust closure as strongly as the optimizer itself. Full 45-Corner Grid (\PvtAblEPvtFullPvtsuccess{} on \sys, $\le\ProtoSpectraFull{}$ across all tested searchers, $p_{\mathrm{Holm}}$ \ProtoSpectraPFull{}) exhausts \BudgetSims{} condition units in at most six candidate evaluations; TT-Gated Sweep (\PvtAblEPvtTTGatePvtsuccess{}) wastes \VerUnitsPvtArmPvtTTGate{} verification units per run sweeping all 44 non-TT corners on flawed nominal candidates without returning active constraints; and Static 3-Corner (\PvtAblEPvtFixedPvtsuccess{}) and Supply-Extreme 5-Corner (\PvtAblEPvtClassicPvtsuccess{}, \pH\PvtAblEPvtClassicP) miss circuit-dependent hot $1.98\,\mathrm{V}$ failures. Across \NFailDesigns{} nominal-passing designs that fail sign-off (Appendix~\ref{app:profiles}), circuits violate a median of \MedianFailingConds{} of 44 non-TT corners simultaneously—led by \TopFailCond{} (\TopFailCondPct{})—so batch-of-4 early exit rejects infeasible candidates after \CxPriorFirstFail{} simulations on average (Figure~\ref{fig:verify-cost}), while the $2\times 2$ factorial in Table~\ref{tab:pvt}b confirms additive main effects (\sgn{\FacFInteractionDiff} interaction, \pRaw\FacFInteractionP) from active-set promotion (\sgn{\FacFMainPromDiff} points, \pRaw\FacFMainPromP) and early exit (\sgn{\FacFMainEarlyExitDiff} points, \pRaw\FacFMainEarlyExitP). Transplanted across external searchers (Table~\ref{tab:protocol}), Lazy Corner Exchange boosts GLOVA-style by \sgn{\ProtoGlovaDelta} points (\ProtoGlovaFixed{} $\to$ \ProtoGlovaExchange{}, \ProtoGlovaWins{} wins, \ProtoGlovaTies{} ties, and zero losses, \pH\ProtoGlovaPHolm, moving it from eighth to first in PVT closure because its local Gaussian trust region rapidly exploits newly promoted $1.98\,\mathrm{V}$ corners), TPE by \sgn{\ProtoTpeDelta} points, AutoSizer-style by \sgn{\ProtoAutoSizerDelta} points, and CMA-ES by \sgn{\ProtoCmaesDelta} points, whereas ADO-LLM-style gains \sgn{\ProtoAdoLlmDelta} points because its global GP-UCB surrogate already explores high-margin regions broadly, lifting mean external PVT closure from \ProtoExtMeanFixed{} to \ProtoExtMeanExchange{}.
+
+\subsection{Finding 2: Symbolic \texorpdfstring{$g_m/I_D$}{gm/Id} Manifolds, Shared-Exchange Control, and Open-Topology Trade-Offs}
 \label{sec:res-calls}
 \label{sec:res-resolve}
 
-\begin{figure}[t]
+\begin{figure}[!t]
 \centering
-\includegraphics[width=0.92\linewidth]{../shared/figs/nat_anytime.pdf}
-\caption{Anytime closure on \benchH versus condition units (left) and LLM calls (right) under native baseline protocols.}
+\includegraphics[width=0.70\linewidth]{../shared/figs/nat_anytime.pdf}\\[2pt]
+\includegraphics[width=0.70\linewidth]{../shared/figs/nat_families.pdf}
+\caption{Anytime closure trajectories versus condition units and LLM calls (top) and per-family closure (\pctsign) across \NHeldFamilies{} SKY130 circuit families (bottom) on \benchH under native baseline screening protocols.}
 \label{fig:anytime-nat}
+\label{fig:nat-families}
 \end{figure}
 
-Figure~\ref{fig:anytime-nat} reveals that raw LLM call count does not drive closure: AnalogCoder-style consumes \NatAnalogCoderCalls{} calls per run yet closes only \NatAnalogCoderClosure{} because without an inner numerical solver it tests just \NatAnalogCoderSims{} condition units, whereas zero-call classical optimizers (TPE \NatTpeClosure{}, CMA-ES \NatCmaesClosure{}, ATLAS-style \NatAtlasClosure{}; uniform random floor \FixFloorRandomClosure{}) stall in unstructured raw $(W,L)$ boxes. Hybrid methods combining compact LLM structural priors with inner numerical optimization lead, and \sys achieves \SpectraClosedIntentPct{} of its closures directly inside its low-dimensional $g_m/I_D$ program manifold at just \NatSpectraCalls{} calls per run. When all external baselines are additionally gifted shared Lazy Corner Exchange across three independent runs (Appendix~\ref{app:results}), ADO-LLM-style (\FixAdoLlmClosure{}), \sys (\FixSpectraClosure{}), and GLOVA-style (\FixGlovaClosure{}) form a tight top cluster accounting for $100.00\%$ of bootstrap rank-1 probability (\RankFixGlovaFirst{}, \RankFixAdoLlmFirst{}, \RankFixSpectraFirst{}), separating \AllPairsFixSeparated{} of \AllPairsFixPairs{} method pairs while leaving \FixClosedByNone{} frontier tasks unsolved by every method as headroom for future research.
+\begin{table}[!t]
+\centering
+\caption{Controlled shared-exchange fixed-topology sizing (top, 1,770 cells) and Claude Sonnet~5.5 open-topology end-to-end synthesis (bottom, 885 cells) on \benchH across three runs. Bold: best; underline: runner-up per quality column.}
+\label{tab:shared-fix}
+\footnotesize
+\textit{(a) Fixed-topology sizing with shared Lazy Corner Exchange (1,770 cells, three runs)}\\[1pt]
+\resizebox{\textwidth}{!}{\input{../shared/tables/main_fix}}\\[3pt]
+\textit{(b) Open-topology end-to-end synthesis on Claude Sonnet~5.5 (885 cells, three runs)}\\[1pt]
+\resizebox{\textwidth}{!}{\input{../shared/tables/main_e2e}}
+\end{table}
 
-\subsection{Finding 3: Cross-Tier Capability Scaling and Cross-Suite Transfer}
+Figure~\ref{fig:anytime-nat} shows that symbolic physical parameterization outweighs raw LLM call volume: \sys achieves \SpectraClosedIntentPct{} of its closures directly inside its $g_m/I_D$ program manifold at \NatSpectraCalls{} calls per run, reaching $100.00\%$ closure on current mirrors, StrongARM latches, and closed-loop op-amp applications and $90.00\%$ on comparators. When all external baselines are additionally equipped with \sys's Lazy Corner Exchange across 1,770 cells in Table~\ref{tab:shared-fix} (panel~a), ADO-LLM-style (\FixAdoLlmClosure{}), \sys (\FixSpectraClosure{}), and GLOVA-style (\FixGlovaClosure{}) form a statistically unseparated top cluster (\pH\FixAdoLlmP) with bootstrap rank-1 shares of \RankFixGlovaFirst{}, \RankFixAdoLlmFirst{}, and \RankFixSpectraFirst{}—capturing every bootstrap rank-1 draw, with $0.00\%$ for all remaining methods (Appendix~\ref{app:results})—while \sys outperforms seven of nine baselines under template-level sign-flip testing (\pHle\TmplFixAnaFlowP), attains the lowest nominal TT violation (\FixSpectraTTViol{}), separates \AllPairsFixSeparated{} of \AllPairsFixPairs{} method pairs, and leaves \FixClosedByNone{} frontier tasks unsolved by every method. Conversely, in open-topology end-to-end synthesis on mid-tier Claude Sonnet~5.5 in Table~\ref{tab:shared-fix} (panel~b), raw-netlist AnalogCoder-style (\EteDirectClosure{}) and Gen+TPE (\EteGenTpeClosure{}) surpass Sonnet~5.5 \sys (\EteSpectraClosure{}, \pH\EteDirectP{} task-level; \pH\TmplEteDirectP{} template-level) because jointly inventing unfamiliar circuit topologies and bug-free analytical $g_m/I_D$ sizing programs from scratch exceeds mid-tier code-reasoning reliability before frontier model scaling.
+
+\subsection{Finding 3: Cross-Tier Scaling, AnalogGym Transfer, and Compute Accounting}
 \label{sec:res-e2e}
 \label{sec:res-transfer}
 
-\begin{table}[t]
+\begin{table}[!t]
 \centering
-\caption{Cross-tier capability scaling of \sys across Claude Haiku 5.5, Claude Sonnet 5.5, and Claude Opus 5.5 on \benchH (\NHeld{} tasks, matched single-run evaluation): closure (\pctsign), nominal TT pass (\pctsign), \NPVT{}-corner PVT closure (\pctsign), and worst-corner violation.}
+\caption{Capability scaling of \sys across model tiers (left, \NHeld{} tasks) and per-cell compute cost across three runs on \benchH (right).}
 \label{tab:findings}
-\footnotesize
-\setlength{\tabcolsep}{4pt}
-\input{../shared/tables/backbone}
+\label{tab:cost}
+\label{tab:app-cost}
+\resizebox{\textwidth}{!}{%
+\begin{tabular}{@{}c@{\hspace{1.0em}}c@{}}
+\textit{(a) Cross-tier capability scaling of \sys} & \textit{(b) Per-cell resource accounting across methods} \\[2pt]
+\input{../shared/tables/backbone} & \input{../shared/tables/cost}
+\end{tabular}}
 \end{table}
 
-\textbf{Phase transition in open-topology synthesis.} Across model tiers (Table~\ref{tab:findings}), \sys scales monotonically on every metric: fixed-topology closure rises from \BbFtHaikuSpectraClosure{} (Claude Haiku 5.5) to \BbFtSonnetSpectraClosure{} (Claude Sonnet 5.5) and \textbf{\BbFtOpusSpectraClosure{}} (Claude Opus 5.5, lowering worst-corner violation to \BbFtOpusSpectraPVTViol{} and surpassing matched Claude Opus 5.5 runs of AnaFlow-style at \BbFtOpusAnaFlowClosure{} and AutoSizer-style at \BbFtOpusAutoSizerClosure{}). In open-topology end-to-end synthesis, mid-tier Claude Sonnet 5.5 faces a steeper barrier when jointly inventing topologies and analytical $g_m/I_D$ equations (\EteSpectraClosure{} vs.\ \EteDirectClosure{} for AnalogCoder-style across three independent runs; Appendix~\ref{app:results}), whereas scaling to Claude Opus 5.5 triggers a \textbf{+\BbEteOpusSonnetSpectraGain{}-point phase transition} (\BbEteSonnetSpectraClosure{} $\to$ \textbf{\BbEteOpusSpectraClosure{}}, \BbEteOpusSpectraPvtsuccess{} \NPVT{}-corner PVT closure), cutting worst-corner PVT violation nearly in half versus direct generation (\BbEteOpusSpectraPVTViol{} vs.\ \BbEteOpusDirectPVTViol{}).
+\begin{table}[!t]
+\centering
+\caption{AnalogGym third-party transfer benchmark (\NGymTasks{} SKY130 tasks: \NGymRobust{} \NPVT{}-PVT robust, 16 nominal across \NGymTopologies{} three-stage amplifier topologies; three runs, shared Lazy Corner Exchange). Bold: best; underline: runner-up per quality column.}
+\label{tab:gym}
+\resizebox{\textwidth}{!}{\input{../shared/tables/main_gym}}
+\end{table}
 
-\textbf{Cross-suite transfer and local mismatch.} Evaluating all ten fixed-topology methods on the \NGymTasks{}-task AnalogGym suite (under shared Lazy Corner Exchange; Appendix~\ref{app:res-gym}) shows \sys closing \GymSpectraClosure{} (\GymSpectraClosedIntentPct{} inside the intent manifold, beating ATLAS-style, CMA-ES, and TPE at \pHle\GymTpeP), while AutoSizer-style reaches \GymAutoSizerClosure{}: overall suite rankings correlate at Spearman $\rho=\SuiteSpearman{}$ (\pRaw\SuiteSpearmanP), driven primarily by zero-call optimizers ($\rho=\SuiteSpearmanModelRows{}$ among LLM-guided rows). Finally, \McSamples{}-sample Pelgrom mismatch verification confirms $>85\%$--$90\%$ yield on closed non-latch blocks (\McCommonAdoLlmNonLatchSpectra{} vs.\ \McCommonAdoLlmNonLatchRow{} on co-closed tasks with ADO-LLM-style), while exposing severe dynamic offset sensitivity (\McLatchYieldMin{}--\McLatchYieldMax{} yield) on StrongARM latches across sizers (Appendix~\ref{app:profiles}).
+\textbf{Capability scaling and resource efficiency.} Across Claude Haiku~5.5, Sonnet~5.5, and Opus~5.5 in Table~\ref{tab:findings} (panel~a), \sys improves monotonically on every metric: fixed-topology closure rises from \BbFtHaikuSpectraClosure{} to \BbFtSonnetSpectraClosure{} and \BbFtOpusSpectraClosure{} (PVT violation down to \BbFtOpusSpectraPVTViol{}, outperforming matched Opus~5.5 runs of AnaFlow-style at \BbFtOpusAnaFlowClosure{} and AutoSizer-style at \BbFtOpusAutoSizerClosure{}), while open-topology synthesis produces a $+\BbEteOpusSonnetSpectraGain{}$-percentage-point gain from \BbEteSonnetSpectraClosure{} to \BbEteOpusSpectraClosure{} (\BbEteOpusSpectraPvtsuccess{} PVT, halving worst-corner violation relative to direct netlist generation at \BbEteOpusSpectraPVTViol{} vs.\ \BbEteOpusDirectPVTViol{}) because Opus~5.5 synthesizes physically consistent multi-stage $g_m/I_D$ equations. Table~\ref{tab:findings} (panel~b) summarizes per-cell compute across the \NRunCells{} held-out and \GymRunCells{} AnalogGym cells (6,570 cells, \NLLMCallsTotal{} held-out calls, \NSimUnitsTotal{} condition units, \UsdAll{} USD list-price equivalent), where fixed-topology \sys averages \FixSpectraWall{} wall-clock minutes and \FixSpectraKTok{}k tokens per evaluated cell.
+
+\textbf{Third-party AnalogGym transfer and Pelgrom mismatch.} Evaluating all ten sizers across three runs on the \NGymTasks{}-task AnalogGym transfer suite under shared Lazy Corner Exchange (Table~\ref{tab:gym}) confirms strong cross-suite rank correlation with \benchH (Spearman $\rho=\SuiteSpearman{}$, \pRaw\SuiteSpearmanP; $\rho=\SuiteSpearmanModelRows{}$ among LLM-guided rows): AutoSizer-style (\GymAutoSizerClosure{}) and ADO-LLM-style (\GymAdoLlmClosure{}) lead raw-box tuning on three-stage compensation networks, while \sys closes \GymSpectraClosure{} (\GymSpectraTtsuccess{} TT pass, \GymSpectraClosedIntentPct{} inside the $g_m/I_D$ intent manifold), statistically outperforming ATLAS-style, CMA-ES, and TPE (\pHle\GymTpeP). Finally, \McSamples{}-sample Pelgrom mismatch verification confirms $80.20\%$--$89.11\%$ yield on co-closed non-latch circuits (\McCommonAdoLlmNonLatchSpectra{} vs.\ \McCommonAdoLlmNonLatchRow{} alongside ADO-LLM-style), while exposing intrinsic dynamic-offset sensitivity (\McLatchYieldMin{}--\McLatchYieldMax{} yield) on regenerative StrongARM latches across every evaluated sizing method (Appendix~\ref{app:profiles}).

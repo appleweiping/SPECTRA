@@ -1,3 +1,6 @@
+\pdfinfoomitdate=1
+\pdftrailerid{}
+\pdfsuppressptexinfo=-1
 \documentclass[sigconf,review,anonymous]{acmart}
 \settopmatter{printacmref=false}
 \acmConference[ICCAD '27]{IEEE/ACM International Conference on Computer-Aided Design}{October--November 2027}{San Jose, CA, USA}
@@ -12,8 +15,8 @@
 \usepackage{adjustbox}
 \usepackage{algorithm}
 \usepackage{algpseudocode}
-\hypersetup{pdfinfo={Title={SPECTRA: Symbolic Program Execution and Corner-Targeted Robust Analog Sizing}, Author={Anonymous Author(s)}, Creator={LaTeX}, Producer={pdfTeX}}}
-\AtBeginDocument{\hypersetup{pdfauthor={Anonymous Author(s)},pdftitle={SPECTRA: Symbolic Program Execution and Corner-Targeted Robust Analog Sizing}}}
+\usepackage{balance}
+\AtBeginDocument{\hypersetup{pdfinfo={},pdfauthor={},pdftitle={},pdfsubject={},pdfkeywords={},pdfcreator={},pdfproducer={}}}
 
 \setlength{\emergencystretch}{1.5em}
 
@@ -24,7 +27,7 @@
 
 \newif\ifwithappendix
 \ifdefined\SPECTRASUBMISSION\withappendixfalse\else\withappendixtrue\fi
-\newcommand{\appref}[1]{\ifwithappendix Appendix~\ref{#1}\else the supplementary material\fi}
+\newcommand{\appref}[1]{\ifwithappendix Appendix~\ref{#1}\else the companion technical report (\path{SPECTRA_Technical_Report.pdf})\fi}
 
 \ExplSyntaxOn
 \NewDocumentCommand{\nozero}{m}{
@@ -58,17 +61,13 @@
 \input{sections/experiments}
 \input{sections/conclusion}
 
-\ifwithappendix
+\clearpage
+\nobalance
 \bibliographystyle{ACM-Reference-Format}
 \bibliography{../refs}
-\else
-\renewcommand{\bibliofont}{\scriptsize}
-\setlength{\bibsep}{0.3pt plus 0.1pt minus 0.1pt}
-\bibliographystyle{ACM-Reference-Format}
-\bibliography{../refs}
-\fi
 
 \ifwithappendix
+\clearpage
 \appendix
 \input{sections/appendix}
 \fi

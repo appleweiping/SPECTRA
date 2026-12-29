@@ -131,6 +131,8 @@ def emit_summary(lines, prefix, summary, allow_incomplete=False):
         nc(f"{prefix}{a}Calls", r.get("mean_calls"), num(r.get("mean_calls"), 2), ok[m])
         kt = (r.get("mean_tokens") / 1000.0) if r.get("mean_tokens") is not None else None
         nc(f"{prefix}{a}KTok", kt, num(kt, 2), ok[m])
+        wm = (r.get("mean_wall_s") / 60.0) if r.get("mean_wall_s") is not None else None
+        nc(f"{prefix}{a}Wall", wm, num(wm, 2), ok[m])
         lines.append(f"\\newcommand{{\\{prefix}{a}Cells}}{{{r.get('cells')}}}")
         lines.append(f"\\newcommand{{\\{prefix}{a}Expected}}{{{r.get('expected', MISSING)}}}")
     ref = summary.get("ref", "spectra")
@@ -141,12 +143,13 @@ def emit_summary(lines, prefix, summary, allow_incomplete=False):
             ties = t["task_n"] - t["task_wins"] - t["task_losses"]
             nc(f"{prefix}{a}{infix}P", t.get("holm_p"), pval(t.get("holm_p")), valid)
             nc(f"{prefix}{a}{infix}WilcoxonP", t.get("wilcoxon_p"), pval(t.get("wilcoxon_p")), valid)
-            wtl = f"{t['task_wins']}/{ties}/{t['task_losses']}"
-            lines.append(f"\\newcommand{{\\{prefix}{a}{infix}TaskWTL}}{{{wtl if valid else MISSING}}}")
+            lines.append(f"\\newcommand{{\\{prefix}{a}{infix}TaskWins}}{{{t['task_wins'] if valid else MISSING}}}")
+            lines.append(f"\\newcommand{{\\{prefix}{a}{infix}TaskTies}}{{{ties if valid else MISSING}}}")
+            lines.append(f"\\newcommand{{\\{prefix}{a}{infix}TaskLosses}}{{{t['task_losses'] if valid else MISSING}}}")
             nc(f"{prefix}{a}{infix}SignP", t.get("task_sign_p"), pval(t.get("task_sign_p")), valid)
             if not infix:
-                cwl = f"{t['wins']}/{t['losses']}"
-                lines.append(f"\\newcommand{{\\{prefix}{a}CellWL}}{{{cwl if valid else MISSING}}}")
+                lines.append(f"\\newcommand{{\\{prefix}{a}CellWins}}{{{t['wins'] if valid else MISSING}}}")
+                lines.append(f"\\newcommand{{\\{prefix}{a}CellLosses}}{{{t['losses'] if valid else MISSING}}}")
 
 
 def main():
@@ -352,7 +355,9 @@ def main():
             q = r.get("p_holm")
             if q is not None:
                 lines.append(f"\\newcommand{{\\Proto{a_}PHolm}}{{{pval(q) if ok else MISSING}}}")
-            lines.append(f"\\newcommand{{\\Proto{a_}WTL}}{{{r['wins']}/{r['ties']}/{r['losses']}}}")
+            lines.append(f"\\newcommand{{\\Proto{a_}Wins}}{{{r['wins']}}}")
+            lines.append(f"\\newcommand{{\\Proto{a_}Ties}}{{{r['ties']}}}")
+            lines.append(f"\\newcommand{{\\Proto{a_}Losses}}{{{r['losses']}}}")
             for tag, key in (("classic5", "Classic"), ("ttgate", "TTGate"), ("fullgrid", "Full")):
                 if f"p_vs_{tag}" in r and r.get(f"p_holm_vs_{tag}") is not None:
                     lines.append(f"\\newcommand{{\\Proto{a_}P{key}}}{{{pval(r[f'p_holm_vs_{tag}'])}}}")
@@ -361,15 +366,23 @@ def main():
         if ext:
             lines.append(f"\\newcommand{{\\ProtoExtMeanExchange}}{{{pct(sum(r['pvt_exchange'] for r in ext) / len(ext))}}}")
             lines.append(f"\\newcommand{{\\ProtoExtMeanFixed}}{{{pct(sum(r['pvt_fixed3'] for r in ext) / len(ext))}}}")
-    n_cache = n_markup = n_scratch = 0
-    for f in (ROOT / "data" / "llm_cache").glob("*/*.json"):
+    import concurrent.futures as _cf
+
+    def _scan_cache_file(fp):
         try:
-            t = json.loads(f.read_text()).get("text") or ""
+            t = json.loads(fp.read_text(encoding="utf-8", errors="ignore")).get("text") or ""
         except (OSError, ValueError):
-            continue
-        n_cache += 1
-        n_markup += ("<invoke name=" in t) or ("<function_calls>" in t)
-        n_scratch += "scratchpad" in t
+            return (0, 0, 0)
+        return (1, int(("<invoke name=" in t) or ("<function_calls>" in t)), int("scratchpad" in t))
+
+    cache_files = list((ROOT / "data" / "llm_cache").glob("*/*.json"))
+    n_cache = n_markup = n_scratch = 0
+    if cache_files:
+        with _cf.ThreadPoolExecutor(max_workers=24) as _ex:
+            for c1, c2, c3 in _ex.map(_scan_cache_file, cache_files):
+                n_cache += c1
+                n_markup += c2
+                n_scratch += c3
     if n_cache:
         lines += [f"\\newcommand{{\\NCacheResponses}}{{{intf(n_cache)}}}",
                   f"\\newcommand{{\\NCacheToolMarkup}}{{{n_markup}}}",
@@ -387,7 +400,8 @@ def main():
             lines += [f"\\newcommand{{\\FacF{name}Diff}}{{{sgn(100.0 * e['diff'])}}}",
                       f"\\newcommand{{\\FacF{name}CI}}{{{f'[{sgn(100.0 * ci[0])}, {sgn(100.0 * ci[1])}]' if ci else MISSING}}}",
                       f"\\newcommand{{\\FacF{name}P}}{{{pval(e['p_holm'])}}}",
-                      f"\\newcommand{{\\FacF{name}WL}}{{{e['wins']}/{e['losses']}}}"]
+                      f"\\newcommand{{\\FacF{name}Wins}}{{{e['wins']}}}",
+                      f"\\newcommand{{\\FacF{name}Losses}}{{{e['losses']}}}"]
         for name, e in (ff.get("secondary") or {}).items():
             ci = e.get("ci")
             lines += [f"\\newcommand{{\\FacF{name}Diff}}{{{sgn(100.0 * e['diff'])}}}",

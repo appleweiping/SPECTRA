@@ -25,12 +25,12 @@ This supplementary section reports the complete shared-exchange fixed-topology c
 \input{../shared/tables/main_fix}
 \end{table*}
 
-\textbf{Shared-exchange control and architectural ablations.} Table~\ref{tab:app-shared} reports the fixed-topology matrix across three independent runs when \sys's Lazy Corner Exchange is transplanted into every external baseline: ADO-LLM-style closes \FixAdoLlmClosure{}, \sys \FixSpectraClosure{} (\FixSpectraClosureCI{}), and GLOVA-style \FixGlovaClosure{}. Even when external baselines receive \sys's corner scheduler, \sys significantly outperforms AnalogCoder-style, ATLAS-style, and TPE task-level ($p_{\mathrm{Holm}}\le\FixTpeP{}$), outperforms seven of nine baselines under template-level sign-flip permutation testing ($p_{\mathrm{Holm}}\le\TmplFixAnaFlowP{}$), and attains the lowest nominal TT violation among all ten methods (\FixSpectraTTViol{}). In Table~\ref{tab:ablation}, removing any of \sys's four architectural modules reduces overall closure by \FixAblThreeMinDrop{}--\FixAblThreeMaxDrop{} percentage points relative to Full \sys (\FixAblThreeSpectraClosure{}), confirming positive contributions from $g_m/I_D$ intent programs (\FixAblThreeNoIntentClosure{}, spending \FixAblThreeNoIntentSims{} vs.\ \FixAblThreeSpectraSims{} units), four-channel diagnosis (\FixAblThreeNoDiagClosure{}), \textsc{Refine} tranches (\FixAblThreeNoRefineClosure{}, PVT dropping to \FixAblThreeNoRefinePvtsuccess{}), and local raw polish (\FixAblThreeNoPolishClosure{}).
+\textbf{Shared-exchange control and architectural ablations.} Table~\ref{tab:app-shared} reports the fixed-topology matrix across three independent runs when \sys's Lazy Corner Exchange is transplanted into every external baseline: ADO-LLM-style closes \FixAdoLlmClosure{}, \sys \FixSpectraClosure{} (\FixSpectraClosureCI{}), and GLOVA-style \FixGlovaClosure{}. Even when external baselines receive \sys's corner scheduler, \sys significantly outperforms AnalogCoder-style, ATLAS-style, and TPE task-level ($p_{\mathrm{Holm}}\le\FixTpeP{}$), outperforms seven of nine baselines under template-level sign-flip permutation testing ($p_{\mathrm{Holm}}\le\TmplFixAnaFlowP{}$), and attains the lowest nominal TT violation among all ten methods (\FixSpectraTTViol{}). In Table~\ref{tab:app-ablation}, removing any of \sys's four architectural modules reduces overall closure by \FixAblThreeMinDrop{}--\FixAblThreeMaxDrop{} percentage points relative to Full \sys (\FixAblThreeSpectraClosure{}), confirming positive contributions from $g_m/I_D$ intent programs (\FixAblThreeNoIntentClosure{}, spending \FixAblThreeNoIntentSims{} vs.\ \FixAblThreeSpectraSims{} units), four-channel diagnosis (\FixAblThreeNoDiagClosure{}), \textsc{Refine} tranches (\FixAblThreeNoRefineClosure{}, PVT dropping to \FixAblThreeNoRefinePvtsuccess{}), and local raw polish (\FixAblThreeNoPolishClosure{}).
 
 \begin{table}[!htb]
 \centering
 \caption{Architectural module ablations of \sys on fixed topologies (\NHeld{} tasks across three independent runs; $\Delta$ = variant minus Full \sys).}
-\label{tab:ablation}
+\label{tab:app-ablation}
 \resizebox{\columnwidth}{!}{\input{../shared/tables/ablation_3seeds}}
 \end{table}
 
@@ -62,26 +62,26 @@ $k$ & Spearman $\rho$ & Top-3 recall & First fail (forecast) & First fail (prior
 \caption{Matched Pelgrom mismatch yield (\McSamples{} samples at $c_{\mathrm{TT}}$) on tasks co-closed under \NPVT{}-corner PVT by both \sys and each top external baseline.}
 \label{tab:app-mc}
 \resizebox{\columnwidth}{!}{%
-\begin{tabular}{lrrrr}
+\begin{tabular}{lrrrrr}
 \toprule
-Baseline & Co-closed & \sys yield & Baseline yield & Non-latch (\sys / Base.) \\
+Baseline & Co-closed & \sys yield & Baseline yield & Non-latch \sys & Non-latch Base. \\
 \midrule
-ADO-LLM-style & \McCommonAdoLlmN{} & \McCommonAdoLlmSpectra{} & \McCommonAdoLlmRow{} & \McCommonAdoLlmNonLatchSpectra{} / \McCommonAdoLlmNonLatchRow{} \\
-GLOVA-style & \McCommonGlovaN{} & \McCommonGlovaSpectra{} & \McCommonGlovaRow{} & \McCommonGlovaNonLatchSpectra{} / \McCommonGlovaNonLatchRow{} \\
-AnaFlow-style & \McCommonAnaFlowN{} & \McCommonAnaFlowSpectra{} & \McCommonAnaFlowRow{} & \McCommonAnaFlowNonLatchSpectra{} / \McCommonAnaFlowNonLatchRow{} \\
-AutoSizer-style & \McCommonAutoSizerN{} & \McCommonAutoSizerSpectra{} & \McCommonAutoSizerRow{} & \McCommonAutoSizerNonLatchSpectra{} / \McCommonAutoSizerNonLatchRow{} \\
+ADO-LLM-style & \McCommonAdoLlmN{} & \McCommonAdoLlmSpectra{} & \McCommonAdoLlmRow{} & \McCommonAdoLlmNonLatchSpectra{} & \McCommonAdoLlmNonLatchRow{} \\
+GLOVA-style & \McCommonGlovaN{} & \McCommonGlovaSpectra{} & \McCommonGlovaRow{} & \McCommonGlovaNonLatchSpectra{} & \McCommonGlovaNonLatchRow{} \\
+AnaFlow-style & \McCommonAnaFlowN{} & \McCommonAnaFlowSpectra{} & \McCommonAnaFlowRow{} & \McCommonAnaFlowNonLatchSpectra{} & \McCommonAnaFlowNonLatchRow{} \\
+AutoSizer-style & \McCommonAutoSizerN{} & \McCommonAutoSizerSpectra{} & \McCommonAutoSizerRow{} & \McCommonAutoSizerNonLatchSpectra{} & \McCommonAutoSizerNonLatchRow{} \\
 \bottomrule
 \end{tabular}}
 \end{table}
 
-\textbf{Compute accounting, shift forecasting, and matched Pelgrom yield.} Table~\ref{tab:app-cost} and Figs.~\ref{fig:verify}--\ref{fig:app-anytime} report per-cell simulation units, LLM calls, token volume, wall-clock runtime, rejection cost, and anytime closure trajectories under shared Lazy Corner Exchange (\UsdHeldOut{} USD API list-price equivalent across held-out matrices; \UsdAll{} USD including AnalogGym). Table~\ref{tab:app-forecast} confirms that online ridge shift forecasting steadily improves corner rank correlation to \CxRhoEight{} at $k=8$ while reducing first-failure detection to \CxForecastFirstFailEight{} simulations, and Table~\ref{tab:app-mc} demonstrates parity in Pelgrom local-mismatch yield across matched co-closed circuits.
+\textbf{Compute accounting, shift forecasting, and matched Pelgrom yield.} Table~\ref{tab:app-cost} and Figs.~\ref{fig:app-verify}--\ref{fig:app-anytime} report per-cell simulation units, LLM calls, token volume, wall-clock runtime, rejection cost, and anytime closure trajectories under shared Lazy Corner Exchange (\UsdHeldOut{} USD API list-price equivalent across held-out matrices; \UsdAll{} USD including AnalogGym). Table~\ref{tab:app-forecast} confirms that online ridge shift forecasting steadily improves corner rank correlation to \CxRhoEight{} at $k=8$ while reducing first-failure detection to \CxForecastFirstFailEight{} simulations, and Table~\ref{tab:app-mc} demonstrates parity in Pelgrom local-mismatch yield across matched co-closed circuits.
 
 \begin{figure}[!htb]
 \centering
 \includegraphics[width=0.88\columnwidth]{../shared/figs/fix_verify_cost.pdf}
 \caption{Mean conditions simulated per failed verification check under shared batch early-exit checking on robust tasks.}
 \Description{Bar chart showing mean conditions simulated per failed check around 3.5-5 vs 44 for full sweep.}
-\label{fig:verify}
+\label{fig:app-verify}
 \end{figure}
 
 \begin{figure*}[!htb]
