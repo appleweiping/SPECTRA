@@ -9,27 +9,27 @@
 \label{fig:framework}
 \end{figure*}
 
-\subsection{Task Definition and Three-Stage Architecture}
+\subsection{Task Formulation and Architecture Overview}
 \label{sec:problem}
-A sizing task $\mathcal{T}=(x,\mathcal{P},\mathcal{E},\mathcal{S},\mathcal{C})$ supplies a natural-language datasheet specification $x$, port interface $\mathcal{P}$ with testbench loads and biases, testbench suite $\mathcal{E}$ covering DC, AC, transient, and noise analyses, quantitative constraints $\mathcal{S}=\{(s,\circ_s,\tau_s)\}$, and target corner set $\mathcal{C}$: either nominal $\{c_{\mathrm{TT}}\}$ ($\mathrm{TT}, 27^\circ\mathrm{C}, 1.80\,\mathrm{V}$) or all \NPVT{} PVT corners $\{\mathrm{TT,FF,SS,SF,FS}\}\times\{-40,27,125^\circ\mathrm{C}\}\times\{1.62,1.80,1.98\,\mathrm{V}\}$. On fixed topologies, a parametric netlist $N(\mathbf{w})$ over $D$ raw geometry variables $\mathbf{w}\in\mathcal{W}\subset\mathbb{R}^D$ is provided. Under hard caps of $B_{\mathrm{LLM}}$ LLM calls and $B_{\mathrm{sim}}$ condition units—charging one condition unit per evaluation of $\mathcal{E}$ at one corner—an independent out-of-loop verifier tests the returned SKY130 netlist across all $c\in\mathcal{C}$. Fig.~\ref{fig:framework} illustrates the closed-loop workflow across \sys's three coupled stages: Stage~1 (Symbolic $g_m/I_D$ Intent Compilation), Stage~2 (Four-Channel Diagnosis and Bilevel Repair), and Stage~3 (Lazy Corner Exchange and \NPVT{}-PVT Sign-Off).
+A sizing task $\mathcal{T}=(x,\mathcal{P},\mathcal{E},\mathcal{S},\mathcal{C})$ supplies a natural-language datasheet specification $x$, port interface $\mathcal{P}$ with external loads and reference biases, SPICE testbench suite $\mathcal{E}$ covering DC, AC, transient, and noise analyses, quantitative constraints $\mathcal{S}=\{(s,\circ_s,\tau_s)\}$ with $\circ_s\in\{\ge,\le,\text{range}\}$, and target corner set $\mathcal{C}$: either nominal $\{c_{\mathrm{TT}}\}$ ($\mathrm{TT}, 27^\circ\mathrm{C}, 1.80\,\mathrm{V}$) or all \NPVT{} PVT corners $\{\mathrm{TT,FF,SS,SF,FS}\}\times\{-40,27,125^\circ\mathrm{C}\}\times\{1.62,1.80,1.98\,\mathrm{V}\}$. On fixed topologies, a parametric netlist $N(\mathbf{w})$ over $D$ raw geometry variables $\mathbf{w}\in\mathcal{W}\subset\mathbb{R}^D$ is provided; in open-topology end-to-end synthesis, $\mathcal{W}$ and $N(\cdot)$ are withheld so the agent constructs connectivity and sizing jointly. Under hard budgets of $B_{\mathrm{LLM}}$ language-model calls and $B_{\mathrm{sim}}$ condition units, charging one unit per evaluation of $\mathcal{E}$ at one corner, an independent out-of-loop verifier tests the returned SKY130 BSIM4 netlist across all $c\in\mathcal{C}$. Fig.~\ref{fig:framework} summarizes \sys's closed-loop architecture across three coupled modules: Stage~1 (Symbolic $g_m/I_D$ Intent Compilation), Stage~2 (Four-Channel Diagnosis and Bilevel Repair), and Stage~3 (Lazy Corner Exchange and \NPVT{}-PVT Sign-Off).
 
 \subsection{Stage 1: Symbolic \texorpdfstring{$g_m/I_D$}{gm/Id} Intent Compilation}
 \label{sec:intent}
 \label{sec:lut}
-Instead of perturbing raw micrometer dimensions independently, the language model synthesizes an executable Python design-intent program $P$ declaring bounded physical variables \texttt{PARAMS} ($\theta\in\Theta_P\subset\mathbb{R}^d$ with $d\ll D$, automatically log-scaled across wide dynamic ranges) and a deterministic constructor—\texttt{lift(p, lut, spec)} on fixed topologies or \texttt{design(p, lut, spec)} end to end—emitting both device geometry $N(\theta)$ and analytical metric predictions $\hat m_s(\theta)$. Because $P$ re-executes for every inner candidate $\theta\in\Theta_P$, differential symmetry, current-mirror ratios, and compensation elements ($R_z=k_z/g_m$) hold by construction.
+Instead of perturbing raw micrometer dimensions independently, the language model synthesizes an executable Python design-intent program $P$ declaring bounded physical variables \texttt{PARAMS} ($\theta\in\Theta_P\subset\mathbb{R}^d$ with $d\ll D$, automatically log-scaled across wide dynamic ranges) and a deterministic constructor, \texttt{lift(p, lut, spec)} on fixed topologies or \texttt{design(p, lut, spec)} end to end, emitting both device geometry $N(\theta)$ and analytical metric predictions $\hat m_s(\theta)$. Because $P$ re-executes for every inner candidate $\theta\in\Theta_P$, differential-pair symmetry, current-mirror ratios, and Miller nulling tracking ($R_z=k_z/g_m$) hold by construction.
 
-Transistors are sized through 30 pre-characterized BSIM4 lookup tables spanning SKY130 1.8\,V nFET and pFET devices across all five process corners and three temperatures. Calling \texttt{lut.size(dev, gm\_id, L, Id, vds, vsb)} interpolates $(\ln L, V_{DS}, V_{SB})$, inverts $g_m/I_D(V_{GS})=g_m/I_D^\star$ on the strong-inversion side of the peak, and scales device width via Eq.~\eqref{eq:lut}:
+Transistors are sized through 30 pre-characterized BSIM4 lookup tables spanning SKY130 1.8\,V nFET and pFET devices across all five process corners and three temperatures. Calling \texttt{lut.size(dev, gm\_id, L, Id, vds, vsb)} interpolates $(\ln L, V_{DS}, V_{SB})$, inverts $g_m/I_D(V_{GS})=g_m/I_D^\star$ on the strong-inversion side of the transconductance-efficiency peak, and scales device width via Eq.~\eqref{eq:lut}:
 \begin{equation}
 W = W_{\mathrm{ref}}\,I_D\,/\,I_{D,\mathrm{ref}}(V_{GS}^{\star};\,L,V_{DS},V_{SB}),
 \label{eq:lut}
 \end{equation}
-returning $(V_{GS}, V_{th}, V_{\mathrm{dsat}}, g_m, g_{ds}, f_T)$ and terminal capacitances (\texttt{lut.at(corner, temp)} queries corner-specific tables). Static electrical-rule checking (ERC) rejects floating nodes, missing DC paths, illegal bulk ties, and out-of-bounds geometry prior to SPICE invocation at zero simulation cost.
+returning $(V_{GS}, V_{th}, V_{\mathrm{dsat}}, g_m, g_{ds}, f_T)$ and terminal capacitances while \texttt{lut.at(corner, temp)} exposes corner-specific tables. Static electrical-rule checking (ERC) rejects floating nodes, missing DC paths, illegal bulk ties, and out-of-bounds geometry prior to SPICE invocation at zero simulation cost.
 
 \subsection{Stage 2: Four-Channel Diagnosis and Bilevel Repair}
 \label{sec:eval}
 \label{sec:diag}
 \label{sec:repair}
-Batched \texttt{ngspice} evaluation extracts per-corner performance metrics $m_{s,c}$ and $c_{\mathrm{TT}}$ transistor operating points. With target direction $\sigma_s\in\{+1,-1\}$, shortfall cap $v_{\max}=2$, and scale transform $g_s$ ($\log_{10}$ for scale metrics; $m/|\tau_s|$ otherwise), the normalized constraint shortfall and worst-corner violation over $C\subseteq\mathcal{C}$ are defined by Eq.~\eqref{eq:viol}:
+Batched \texttt{ngspice} evaluation extracts per-corner performance metrics $m_{s,c}$ and $c_{\mathrm{TT}}$ transistor operating points. With target direction $\sigma_s\in\{+1,-1\}$, shortfall cap $v_{\max}=2$, and scale transform $g_s$ ($\log_{10}$ for scale metrics; $m/|\tau_s|$ otherwise), the normalized constraint shortfall and worst-corner violation over $C\subseteq\mathcal{C}$ follow Eq.~\eqref{eq:viol}:
 \begin{equation}
 \begin{aligned}
 v_s(m) &= \min\!\Big(v_{\max},\;\big[\sigma_s\big(g_s(\tau_s)-g_s(m)\big)\big]_+\Big),\\[-1pt]
@@ -37,17 +37,17 @@ V_{C}(N) &= \max_{c\in C}\;\textstyle\sum_{s\in\mathcal{S}} v_s\big(m_{s,c}(N)\b
 \end{aligned}
 \label{eq:viol}
 \end{equation}
-so exact \NPVT{}-corner sign-off corresponds to $V_{45}(N) \equiv V_{\mathcal{C}}(N) = 0$ for $|\mathcal{C}|=\NPVT{}$ in Eq.~\eqref{eq:viol}, matching the sign-off criterion in Stage~3 of Fig.~\ref{fig:framework} (augmented internally during search by a smooth logarithmic tail over uncapped shortfalls $\tilde v_{s,c}$ so search gradients never vanish far from feasibility).
+so exact \NPVT{}-corner sign-off corresponds to $V_{45}(N) \equiv V_{\mathcal{C}}(N) = 0$ for $|\mathcal{C}|=\NPVT{}$ in Eq.~\eqref{eq:viol}, matching Stage~3 of Fig.~\ref{fig:framework}.
 
-\textbf{Four-channel diagnostic stack.} Failed incumbents are converted at zero LLM cost into the four diagnostic channels shown in Stage~2 of Fig.~\ref{fig:framework}:
+\textbf{Four-channel diagnostic stack.} Failed incumbents are converted at zero LLM cost into four structured channels:
 (C1)~\emph{Shortfall}, tabulating specification targets, simulated metrics $m_{s,c}$, analytical predictions $\hat m_s$, and normalized shortfalls $v_s$ across active corners;
-(C2)~\emph{$V_{\mathrm{dsat}}$ / OP}, classifying every MOSFET at $c_{\mathrm{TT}}$ into cutoff, subthreshold, triode ($V_{DS}<V_{\mathrm{dsat}}$), edge-of-saturation ($V_{DS}-V_{\mathrm{dsat}}<\Delta V_{\mathrm{head}}$), or saturation alongside $g_m/I_D$ and $g_m/g_{ds}$, linked to violated specs via 17 topology-aware rules;
+(C2)~\emph{$V_{\mathrm{dsat}}$ / OP}, classifying every MOSFET at $c_{\mathrm{TT}}$ into cutoff, subthreshold, triode ($V_{DS}<V_{\mathrm{dsat}}$), edge-of-saturation ($V_{DS}-V_{\mathrm{dsat}}<\Delta V_{\mathrm{head}}$), or saturation alongside $g_m/I_D$ and intrinsic gain $g_m/g_{ds}$, linked to violated specs via 17 topology-aware rules;
 (C3)~\emph{Mismatch}, flagging metrics where relative analytical error $|\hat m_s-m_s|/|m_s|$ exceeds $\tau_{\mathrm{err}}$ to isolate mis-modeled symbolic equations; and
-(C4)~\emph{Sensitivity}, computing least-squares violation slopes across archived candidates (or local finite-difference probes on open-topology tasks).
+(C4)~\emph{Sensitivity}, computing least-squares violation slopes across archived candidates or finite-difference probes on open topologies.
 
-\textbf{Hierarchical bilevel repair.} Conditioned on channels (C1)--(C4) and retrieved family knowledge cards after each numerical tranche, the language model selects either \textsc{Edit} (proposing a revised program $P'$, accepted on fixed topologies iff a bounded TPE trial improves upon the incumbent) or \textsc{Refine} (re-centering or rescaling $\Theta_P$ when equations hold). Inner numerical tranches alternate global multivariate TPE~\cite{bergstra2011tpe,akiba2019optuna} with adaptive trust-region CMA-ES~\cite{hansen2016cma} initialized at box radius $r_0$ (expanding by $\gamma_{\mathrm{exp}}>1$ on progress, contracting by $\gamma_{\mathrm{con}}<1$ on stalls, and resetting to global exploration when $J_A\ge 1$), transitioning upon late-budget plateau to a bounded local raw-box polish around the lifted incumbent.
+\textbf{Hierarchical bilevel repair.} Conditioned on channels (C1)--(C4) and family knowledge cards after each numerical tranche, the language model selects either \textsc{Edit}, proposing a revised program $P'$ accepted on fixed topologies iff a bounded TPE trial improves upon the incumbent, or \textsc{Refine}, re-centering or rescaling $\Theta_P$ when analytical equations remain accurate. Inner numerical tranches alternate global multivariate TPE~\cite{bergstra2011tpe,akiba2019optuna} with adaptive trust-region CMA-ES~\cite{hansen2016cma} initialized at box radius $r_0$, expanding by $\gamma_{\mathrm{exp}}>1$ on progress, contracting by $\gamma_{\mathrm{con}}<1$ on stalls, and resetting to global exploration when $J_A\ge 1$.
 
-\subsection{Stage 3: Lazy Corner Exchange and \NPVT{}-PVT Sign-Off}
+\subsection{Stage 3: Lazy Corner Exchange and Deployment Flow}
 \label{sec:cx}
 \label{sec:budget}
 Directly minimizing $V_{\mathcal{C}}(N(\theta))$ in Eq.~\eqref{eq:viol} via full-grid sweeps inflates inner-loop cost by $|\mathcal{C}|\times$, whereas static corner subsets miss circuit-dependent binding corners. Lazy Corner Exchange adapts Blankenship--Falk scenario exchange~\cite{blankenship1976infinitely,mutapcic2009cutting} to a charged SPICE budget (Algorithm~\ref{alg:spectra}). Search evaluates candidates solely on a compact active set $A\subseteq\mathcal{C}$ initialized to $\{c_{\mathrm{TT}}\}$ with capacity $|A|\le K_{\max}$. For unsimulated corners $c\notin A$ with process $p(c)$, temperature $t(c)$, and supply $u(c)$, an online main-effects ridge surrogate ($\lambda_r=0.3$) fits metric shifts relative to $c_{\mathrm{TT}}$ across all non-TT simulations observed within the run via Eq.~\eqref{eq:shift}:
@@ -55,12 +55,12 @@ Directly minimizing $V_{\mathcal{C}}(N(\theta))$ in Eq.~\eqref{eq:viol} via full
 g_s(m_{s,c}) - g_s(m_{s,c_{\mathrm{TT}}}) = \alpha_{s,p(c)} + \beta_{s,t(c)} + \gamma_{s,u(c)} + \varepsilon,
 \label{eq:shift}
 \end{equation}
-yielding violation forecasts $\hat V_c(\theta)$ that populate the guarded restricted objective in Eq.~\eqref{eq:restricted}:
+producing violation forecasts $\hat V_c(\theta)$ for the guarded restricted objective in Eq.~\eqref{eq:restricted}:
 \begin{equation}
 J_A(\theta)=\max\Big(\max_{c\in A}V_{c}(\theta),\;\lambda\max_{c\notin A}\hat V_c(\theta)\Big),
 \label{eq:restricted}
 \end{equation}
-with guard weight $\lambda\in(0,1)$. Whenever an inner candidate satisfies $V_A(\theta)=0$, the separation oracle simulates $\mathcal{C}\setminus A$ in decreasing $\hat V_c(\theta)$ (domain-prior tie-break) in batches of $b$ corners, halting after the first failing batch and promoting violated corners into $A$. Together with program lifting, this bilevel loop reduces per-iteration sample cost from $O(D\,|\mathcal{C}|)$ raw full-grid sweeps to $O(d\,|A|)$ invariant-preserving simulations with $d\ll D$ and $|A|\le K_{\max}\ll |\mathcal{C}|$.
+with guard weight $\lambda\in(0,1)$. Whenever an inner candidate satisfies $V_A(\theta)=0$, the separation oracle simulates $\mathcal{C}\setminus A$ in decreasing $\hat V_c(\theta)$ (domain-prior tie-break) in batches of $b$ corners, halting after the first failing batch and promoting violated corners into $A$. Coupled with program lifting, per-iteration sample cost drops from $O(D\,|\mathcal{C}|)$ raw full-grid sweeps to $O(d\,|A|)$ invariant-preserving simulations with $d\ll D$ and $|A|\le K_{\max}\ll |\mathcal{C}|$.
 
 \begin{proposition}[Bounded rejection cost]
 \label{prop:cost}
@@ -72,7 +72,9 @@ Let a candidate violate a nonempty subset $F\subseteq\mathcal{C}\setminus A$ amo
 With uncapped active set $A$, guard weight $\lambda=0$, and an exact inner solver returning $\theta\in\Theta_P$ with $V_A(\theta)=0$ whenever one exists, Lazy Corner Exchange either returns a globally feasible design $V_{\mathcal{C}}(\theta)=0$ or certifies infeasibility over $\Theta_P$ in at most $|\mathcal{C}|-1$ oracle rejections.
 \end{proposition}
 
-Complete formal proofs of Propositions~\ref{prop:cost} and~\ref{prop:term} are provided in \appref{app:proofs}. Because nominal-passing designs that fail sign-off violate a median of $|F|=\MedianFailingConds{}$ non-TT corners simultaneously, Proposition~\ref{prop:cost} guarantees an order-of-magnitude reduction in rejection cost even before Eq.~\eqref{eq:shift} converges.
+Formal proofs of Propositions~\ref{prop:cost} and~\ref{prop:term} appear in \appref{app:proofs}; because failing nominal-passing SKY130 designs violate a median of $|F|=\MedianFailingConds{}$ non-TT corners simultaneously, batch early exit cuts rejection cost sharply even before Eq.~\eqref{eq:shift} converges.
+
+\textbf{Optimization objective and training-vs.-deployment boundary.} \sys is strictly training-free: no language-model parameters, reinforcement-learning policies, or cross-task neural surrogates are trained or fine-tuned. Offline preparation pre-characterizes only the 30 device-level SKY130 BSIM4 lookup tables once from foundry MOSFET decks alongside frozen backbone weights, static ERC rules, and diagnostic thresholds. At test-time deployment on an unseen circuit specification, inner optimization minimizes $J_A(\theta)$ in Eq.~\eqref{eq:restricted} augmented far from feasibility by a smooth logarithmic tail $\tfrac{1}{4}\max_c\sum_s\log(1+[\tilde v_{s,c}-2]_+)$ over uncapped shortfalls $\tilde v_{s,c}$ so search gradients remain informative when capped shortfalls saturate, transitioning once upon late-budget stall to a bounded local raw-box polish around the lifted incumbent, while all ridge parameters in Eq.~\eqref{eq:shift} fit online solely from within-run SPICE evaluations and final sign-off $V_{45}(N)=0$ executes strictly out of loop.
 
 \begin{algorithm}[t]
 \caption{Complete Bilevel \sys Loop (Fixed-Topology Track)}
